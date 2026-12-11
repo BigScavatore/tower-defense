@@ -1,0 +1,184 @@
+class_name GameMap
+extends Node2D
+## Griglia della mappa: settori, percorsi, giacimenti, caselle occupate.
+## Solo dati e domande sulla griglia; il disegno del terreno è affidato al TileMapLayer.
+
+const TILE := 16
+enum Tile { GRASS, GRASS2, PATH, ORE, VOID, TRAIL }
+const SECTORS_DIR := "res://data/sectors/"
+
+## id -> SectorData
+var sectors: Dictionary = {}
+## id -> true per i settori aperti
+var open_sectors: Dictionary = {}
+var bounds := Rect2i()
+var path_cells: Dictionary = {}
+var ore_cells: Dictionary = {}
+## Vector2i -> struttura che occupa la casella
+var occupied: Dictionary = {}
+
+@onready var terrain: TileMapLayer = $Terrain
+@onready var locked_overlay: Node2D = $Overlay
+
+
+func setup() -> void:
+	sectors.clear()
+	for s in DataLoader.load_dir(SECTORS_DIR):
+		sectors[s.id] = s
+		bounds = s.rect if bounds.size == Vector2i.ZERO else bounds.merge(s.rect)
+	reset_sectors()
+	_build_tileset()
+	_paint()
+
+
+func reset_sectors() -> void:
+	open_sectors.clear()
+	occupied.clear()
+	for s in sectors.values():
+		if s.start_open:
+			open_sectors[s.id] = true
+	path_cells.clear()
+	ore_cells.clear()
+	for s in sectors.values():
+		for c in expand_path(s.path):
+			path_cells[c] = true
+		for p in s.ore:
+			ore_cells[Vector2i(p)] = true
+	if locked_overlay:
+		locked_overlay.queue_redraw()
+
+
+func _build_tileset() -> void:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(TILE, TILE)
+	var src := TileSetAtlasSource.new()
+	src.texture = Art.tiles()
+	src.texture_region_size = Vector2i(TILE, TILE)
+	for i in 6:
+		src.create_tile(Vector2i(i, 0))
+	ts.add_source(src, 0)
+	terrain.tile_set = ts
+
+
+## Ridisegna il terreno: i percorsi attivi sono sabbia, quelli futuri un sentiero tratteggiato.
+func repaint() -> void:
+	_paint()
+	if locked_overlay:
+		locked_overlay.queue_redraw()
+
+
+func _paint() -> void:
+	terrain.clear()
+	var active := {}
+	for lane in active_lanes():
+		for p in lane["points"]:
+			active[world_to_cell(p)] = true
+	for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x, bounds.end.x):
+			var c := Vector2i(x, y)
+			if sector_of(c) == &"":
+				continue
+			var t := Tile.GRASS if (x * 7 + y * 13) % 5 != 0 else Tile.GRASS2
+			if path_cells.has(c):
+				t = Tile.PATH if active.has(c) else Tile.TRAIL
+			elif ore_cells.has(c):
+				t = Tile.ORE
+			terrain.set_cell(c, 0, Vector2i(t, 0))
+
+
+static func expand_path(points: PackedVector2Array) -> Array:
+	var out: Array = []
+	for i in range(points.size() - 1):
+		var a := Vector2i(points[i])
+		var b := Vector2i(points[i + 1])
+		var step := Vector2i(signi(b.x - a.x), signi(b.y - a.y))
+		var c := a
+		out.append(c)
+		while c != b:
+			c += step
+			out.append(c)
+	return out
+
+
+# --- domande sulla griglia ---------------------------------------------------
+
+func cell_to_world(c: Vector2i) -> Vector2:
+	return Vector2(c * TILE) + Vector2(TILE, TILE) * 0.5
+
+
+func world_to_cell(p: Vector2) -> Vector2i:
+	return Vector2i(floori(p.x / TILE), floori(p.y / TILE))
+
+
+func sector_of(c: Vector2i) -> StringName:
+	for s in sectors.values():
+		if s.rect.has_point(c):
+			return s.id
+	return &""
+
+
+func is_open(c: Vector2i) -> bool:
+	return open_sectors.has(sector_of(c))
+
+
+## Restituisce "" se si può costruire, altrimenti il motivo (per l'anteprima).
+func build_block_reason(c: Vector2i, d: StructureData) -> String:
+	for y in d.size.y:
+		for x in d.size.x:
+			var cc := c + Vector2i(x, y)
+			if sector_of(cc) == &"":
+				return "Fuori mappa"
+			if not is_open(cc):
+				return "Settore bloccato"
+			if path_cells.has(cc):
+				return "Sul percorso" if active_path_cell(cc) else "Percorso futuro"
+			if occupied.has(cc):
+				return "Casella occupata"
+			if d.requires_ore and not ore_cells.has(cc):
+				return "Serve un giacimento"
+			if not d.requires_ore and ore_cells.has(cc):
+				return "Giacimento: solo Miniere"
+	return ""
+
+
+func active_path_cell(c: Vector2i) -> bool:
+	for lane in active_lanes():
+		for p in lane["points"]:
+			if world_to_cell(p) == c:
+				return true
+	return false
+
+
+func structure_at(c: Vector2i) -> Node:
+	return occupied.get(c, null)
+
+
+func occupy(s: Node, c: Vector2i, size: Vector2i) -> void:
+	for y in size.y:
+		for x in size.x:
+			occupied[c + Vector2i(x, y)] = s
+
+
+func free_cells(s: Node) -> void:
+	for k in occupied.keys():
+		if occupied[k] == s:
+			occupied.erase(k)
+
+
+## Percorsi attivi: un percorso per ogni settore aperto non sostituito da un altro.
+func active_lanes() -> Array:
+	var superseded := {}
+	for id in open_sectors:
+		var s: SectorData = sectors[id]
+		if s.supersedes != &"":
+			superseded[s.supersedes] = true
+	var lanes: Array = []
+	for id in open_sectors:
+		var s: SectorData = sectors[id]
+		if superseded.has(id) or s.path.size() < 2:
+			continue
+		var pts := PackedVector2Array()
+		for c in expand_path(s.path):
+			pts.append(cell_to_world(c))
+		lanes.append({"sector": id, "points": pts, "hp_mult": s.risk_hp_mult})
+	return lanes

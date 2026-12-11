@@ -1,0 +1,75 @@
+class_name UITheme
+## Tema dell'interfaccia costruito dalla tavolozza. Carattere pixel solo per i titoli.
+
+const TITLE_FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"
+
+static var _title_font: Font
+
+
+static func title_font() -> Font:
+	if _title_font == null:
+		_title_font = load(TITLE_FONT_PATH)
+	return _title_font
+
+
+static func panel_style(bg := Palette.NIGHT, border := Palette.STEEL, alpha := 0.94) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(bg, alpha)
+	sb.border_color = border
+	sb.set_border_width_all(2)
+	sb.set_content_margin_all(8)
+	return sb
+
+
+static func build() -> Theme:
+	var t := Theme.new()
+	t.default_font_size = 15
+	t.set_color("font_color", "Label", Palette.WHITE)
+	t.set_stylebox("panel", "PanelContainer", panel_style())
+	t.set_stylebox("panel", "Panel", panel_style())
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.set_border_width_all(2)
+		sb.set_content_margin_all(6)
+		match state:
+			"normal":
+				sb.bg_color = Palette.SLATE
+				sb.border_color = Palette.STEEL
+			"hover":
+				sb.bg_color = Palette.SLATE.lightened(0.15)
+				sb.border_color = Palette.FOG
+			"pressed":
+				sb.bg_color = Palette.BLUE.darkened(0.2)
+				sb.border_color = Palette.WHITE
+			"disabled":
+				sb.bg_color = Palette.NIGHT
+				sb.border_color = Palette.SLATE
+			"focus":
+				sb.bg_color = Color(0, 0, 0, 0)
+				sb.border_color = Color(Palette.WHITE, 0.0)
+		t.set_stylebox(state, "Button", sb)
+	t.set_color("font_color", "Button", Palette.WHITE)
+	t.set_color("font_hover_color", "Button", Palette.WHITE)
+	t.set_color("font_pressed_color", "Button", Palette.WHITE)
+	t.set_color("font_disabled_color", "Button", Palette.STEEL)
+	t.set_stylebox("panel", "TooltipPanel", panel_style(Palette.INK, Palette.FOG, 0.97))
+	t.set_color("font_color", "TooltipLabel", Palette.WHITE)
+	t.set_font_size("font_size", "TooltipLabel", 14)
+	return t
+
+
+static func title_label(text: String, size := 16, color := Palette.WHITE) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", title_font())
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l
+
+
+static func label(text: String, size := 15, color := Palette.WHITE) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	return l

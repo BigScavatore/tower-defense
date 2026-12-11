@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="WaveCurve" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_curve.gd" id="1"]
+[ext_resource type="Resource" path="res://data/enemies/basic.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+base_count = 6
+count_per_wave = 2.0
+count_growth = 1.04
+hp_growth_per_wave = 0.12
+event_every = 5
+event_count_mult = 1.6
+event_hp_mult = 1.25
+spawn_interval = 1.0
+spawn_interval_min = 0.35
+spawn_interval_decay = 0.97
+enemies = [ExtResource("2")]
+enemy_start_wave = PackedInt32Array(1)
+enemy_weight = PackedFloat32Array(1)
+enemy_weight_growth = PackedFloat32Array(0)

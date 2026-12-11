@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="StructureData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/structure_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"machinegun"
+display_name = "Mitragliera"
+description = "Economica e veloce. Danno basso, usa munizioni leggere. Poco efficace sui Corazzati."
+category = 0
+unlock_flag = &"start"
+menu_order = 1
+cost = 40
+upkeep = 4
+energy_use = 1.0
+ammo_type = 1
+ammo_per_shot = 1.0
+ammo_capacity = 40.0
+fire_range = 3.0
+damage = 4.0
+fire_rate = 4.0
+targets_ground = true
+targets_air = false
+max_health = 100.0
+wear_per_shot = 0.04
+shape = 0
+palette_color = &"yellow"
+sprite_name = "tower_machinegun"

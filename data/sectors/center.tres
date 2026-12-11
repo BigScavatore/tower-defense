@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SectorData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sector_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"center"
+display_name = "Settore Centrale"
+direction = ""
+description = "La zona della Base."
+rect = Rect2i(16, 12, 16, 12)
+path = PackedVector2Array(16, 13, 18, 13, 18, 21, 21, 21, 21, 17, 22, 17)
+ore = PackedVector2Array(29, 14, 17, 17)
+risk = 1
+risk_hp_mult = 1.0
+supersedes = &""
+start_open = true

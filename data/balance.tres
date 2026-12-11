@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GameBalance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/game_balance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+start_money = 150.0
+base_max_health = 20
+base_cell = Vector2i(23, 17)
+pylon_loss = 0.02
+refill_interval = 1.0
+transport_cost_per_tile = 0.02
+red_waves_for_shutdown = 2
+shutdown_fraction = 0.3
+demolish_refund = 0.5
+repair_cost_factor = 0.6
+wear_threshold = 0.5
+contact_radius = 1.0

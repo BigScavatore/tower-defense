@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"basic"
+display_name = "Base"
+description = "Nemico equilibrato."
+max_health = 30.0
+speed = 1.4
+bounty = 4
+base_damage = 1
+flying = false
+light_ammo_reduction = 0.0
+structure_dps = 2.0
+palette_color = &"red"
+sprite_name = "enemy_basic"

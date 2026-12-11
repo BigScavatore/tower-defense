@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SectorData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sector_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"west"
+display_name = "Canyon Ovest"
+direction = "O"
+description = "Allunga il percorso attuale: l'ingresso ovest si sposta più lontano dalla Base."
+rect = Rect2i(0, 12, 16, 12)
+path = PackedVector2Array(0, 20, 6, 20, 6, 14, 11, 14, 11, 13, 18, 13, 18, 21, 21, 21, 21, 17, 22, 17)
+ore = PackedVector2Array(3, 16, 9, 18)
+risk = 2
+risk_hp_mult = 1.2
+supersedes = &"center"
+start_open = false
