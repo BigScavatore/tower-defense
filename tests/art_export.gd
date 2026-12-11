@@ -10,6 +10,8 @@ func _initialize() -> void:
 	var DL = load("res://scripts/data/data_loader.gd")
 	var t0 := Time.get_ticks_msec()
 	var texs := {"tiles": Art.tiles(), "portrait_engineer": Art.portrait(), "icon_lock": Art.lock_icon()}
+	for k in Art.DECOR_KINDS:
+		texs["decor_" + k] = Art.decor(k)
 	for n in ["energy", "ammo", "wrench", "stop"]:
 		texs["icon_" + n] = Art.icon(n)
 	for d in DL.load_dir("res://data/structures/"):
