@@ -726,7 +726,7 @@ static func portrait() -> Texture2D:
 	return _fetch("portrait_engineer", func():
 		var art := _read_pixelart("portrait_engineer")
 		var img: Image = _pixelart_image(art["base"])
-		img.resize(img.get_width() * 3, img.get_height() * 3, Image.INTERPOLATE_NEAREST)
+		img.resize(img.get_width() * 2, img.get_height() * 2, Image.INTERPOLATE_NEAREST)
 		return img)
 
 
