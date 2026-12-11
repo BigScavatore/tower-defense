@@ -27,9 +27,9 @@ Una casella misura **64x64 px** a schermo (32x32 pixel di disegno, ingranditi x2
 | `building_depot Deposito |
 | `building_mine Miniera |
 | `enemy_basic.png` / `enemy_basic_hurt.png` (+ `_b` per la seconda posa) | 64x96 | Fante (normale / ferito) |
-| `enemy_fast.png` / `enemy_fast_hurt Veloce |
-| `enemy_armored.png` / `enemy_armored_hurt Corazzato |
-| `enemy_flying.png` / `enemy_flying_hurt Volante |
+| `enemy_fast.png` / `enemy_fast_hurt.png` | 64x96 | Veloce |
+| `enemy_armored.png` / `enemy_armored_hurt.png` | 64x96 | Corazzato |
+| `enemy_flying.png` / `enemy_flying_hurt.png` | 64x96 | Volante |
 | `icon_energy.png` | 24x24 | Fulmine: niente energia |
 | `icon_ammo.png` | 24x24 | Cassa barrata: niente munizioni |
 | `icon_wrench.png` | 24x24 | Chiave: usura sotto il 50% |
