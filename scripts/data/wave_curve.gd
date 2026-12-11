@@ -7,6 +7,8 @@ extends Resource
 ## Crescita esponenziale del numero di nemici (1.0 = lineare).
 @export var count_growth := 1.04
 @export var hp_growth_per_wave := 0.12
+## Le taglie crescono con la vita dei nemici: taglia x (1 + scaling x (molt. vita − 1)).
+@export var bounty_hp_scaling := 0.5
 @export var event_every := 5
 @export var event_count_mult := 1.6
 @export var event_hp_mult := 1.25

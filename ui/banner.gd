@@ -23,7 +23,9 @@ func _ready() -> void:
 	modulate.a = 0.0
 	add_to_group("banner")
 	EventBus.wave_started.connect(_on_wave_started)
-	EventBus.prep_started.connect(func(w): show_banner("PREPARAZIONE", "Costruisci con calma, poi avvia l'ondata %d" % w, Palette.GREEN, 1.6))
+	EventBus.prep_started.connect(func(w):
+		if w == 1:
+			show_banner("PREPARAZIONE", "Costruisci con calma, poi avvia l'ondata %d" % w, Palette.GREEN, 1.6))
 	EventBus.wave_preview_ready.connect(func(i): _preview = i)
 
 

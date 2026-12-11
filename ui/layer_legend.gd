@@ -79,4 +79,13 @@ func _refresh() -> void:
 			if empty > 0:
 				_line("%d torri senza munizioni (arancione)" % empty, Palette.ORANGE)
 			_line("Arancio: fabbrica → deposito · sabbia: deposito → torre", Palette.FOG)
+		"heat_pass", "heat_death", "heat_breach":
+			_box.add_child(UITheme.title_label("MAPPA DI CALORE", 10, Palette.ORANGE))
+			var names := {"heat_pass": ["Passaggi", "dove i nemici passano più tempo", Palette.YELLOW],
+				"heat_death": ["Uccisioni", "dove i nemici muoiono", Palette.RED],
+				"heat_breach": ["Sfondamenti", "il percorso dei nemici che hanno raggiunto la Base", Palette.PURPLE]}
+			for k in ["heat_pass", "heat_death", "heat_breach"]:
+				var cur: bool = k == layer
+				_line(("▶ " if cur else "   ") + "%s: %s" % [names[k][0], names[k][1]], names[k][2] if cur else Palette.STEEL)
+			_line("Premi H per passare alla vista successiva", Palette.FOG)
 	reset_size()

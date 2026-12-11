@@ -5,6 +5,8 @@ extends Node2D
 var data: EnemyData
 var hp := 1.0
 var max_hp := 1.0
+## Taglia pagata all'uccisione (cresce con la vita, vedi WaveCurve).
+var bounty := 0
 var points := PackedVector2Array()
 var target_base := Vector2.ZERO
 var lane_sector: StringName
@@ -18,6 +20,7 @@ var _slow_time := 0.0
 
 func setup(d: EnemyData, lane: Dictionary, hp_mult: float, base_pos: Vector2) -> void:
 	data = d
+	bounty = d.bounty
 	max_hp = d.max_health * hp_mult
 	hp = max_hp
 	points = lane["points"]

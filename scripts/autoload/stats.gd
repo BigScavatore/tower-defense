@@ -18,6 +18,8 @@ var last_ledger: Dictionary = {}
 var history: Array = []
 ## uid -> scheda della struttura
 var records: Dictionary = {}
+## Mappa di calore: tipo ("pass", "death", "breach") -> {Vector2i: valore}
+var heat: Dictionary = {"pass": {}, "death": {}, "breach": {}}
 
 
 func _ready() -> void:
@@ -34,6 +36,7 @@ func reset() -> void:
 	ledger.clear()
 	history.clear()
 	records.clear()
+	heat = {"pass": {}, "death": {}, "breach": {}}
 
 
 func record(uid: int) -> Dictionary:

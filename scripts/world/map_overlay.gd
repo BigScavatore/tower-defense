@@ -33,6 +33,12 @@ func _draw() -> void:
 			if s.path.size() > 0:
 				var e := Vector2(Vector2i(s.path[0]) * t) + Vector2(8, 8)
 				draw_circle(e, 6.0, Color(Palette.RED, 0.9))
+	# Ingressi in arrivo (settore appena aperto): riquadro giallo tratteggiato.
+	for lane in map.upcoming_lanes():
+		var a: Vector2 = lane["points"][0]
+		var k := 0.5 + 0.5 * sin(_t * 6.0)
+		draw_rect(Rect2(a - Vector2(8, 8), Vector2(16, 16)), Color(Palette.YELLOW, 0.25 + 0.4 * k))
+		draw_rect(Rect2(a - Vector2(8, 8), Vector2(16, 16)), Palette.YELLOW, false, 1.0)
 	# Ingressi attivi: freccia rossa lampeggiante sulla prima casella del percorso.
 	var blink := 0.6 + 0.4 * sin(_t * 4.0)
 	for lane in map.active_lanes():

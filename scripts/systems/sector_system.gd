@@ -7,6 +7,7 @@ func _ready() -> void:
 
 
 func _on_prep_started(w: int) -> void:
+	GameState.world.map.repaint()
 	var every := GameState.balance.sector_choice_every
 	var map: GameMap = GameState.world.map
 	if every > 0 and w % every == 0 and not map.locked_sectors().is_empty() and not GameState.pending_sector_choice:
@@ -33,3 +34,6 @@ func open_sector(id: StringName) -> void:
 	GameState.world.map.open_sector(id)
 	GameState.pending_sector_choice = false
 	EventBus.sector_opened.emit(id)
+	var s: SectorData = GameState.world.map.sectors[id]
+	EventBus.engineer_says.emit("Settore aperto: " + s.display_name,
+		"Prepara le difese: dalla prossima ondata i nemici entreranno anche dal riquadro giallo lampeggiante.")

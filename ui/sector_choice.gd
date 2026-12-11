@@ -62,6 +62,7 @@ func _card(o: Dictionary) -> Control:
 		entry += " (sposta quello attuale, percorso più lungo)"
 	else:
 		entry += " (un ingresso in più)"
+	entry += ", attivo dalla prossima ondata"
 	var e := UITheme.label(entry, 13, Palette.RED.lightened(0.2))
 	e.autowrap_mode = TextServer.AUTOWRAP_WORD
 	c.add_child(e)

@@ -28,7 +28,7 @@ func _ready() -> void:
 		_buttons[id] = b
 	EventBus.layer_changed.connect(func(cur):
 		for k in _buttons:
-			_buttons[k].set_pressed_no_signal(k == cur))
+			_buttons[k].set_pressed_no_signal(k == cur or (k == "heat" and cur.begins_with("heat"))))
 
 
 func _process(_d: float) -> void:

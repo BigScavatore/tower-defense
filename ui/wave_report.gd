@@ -38,7 +38,7 @@ func _on_wave_closed(w: int) -> void:
 		if lw.is_empty():
 			continue
 		var cpk: float = lw["cost"] / lw["kills"] if lw["kills"] > 0 else INF
-		if lw["kills"] > 0 and cpk < best_v:
+		if lw["kills"] > 0 and (cpk < best_v or (cpk == best_v and lw["kills"] > Stats.last_wave(best.uid)["kills"])):
 			best_v = cpk
 			best = s
 		var wv: float = cpk if cpk < INF else 1e9 + lw["cost"]
@@ -46,10 +46,12 @@ func _on_wave_closed(w: int) -> void:
 			worst_v = wv
 			worst = s
 	if best:
-		_box.add_child(UITheme.label("Torre migliore:  %s — %d uccisioni, %.1f per uccisione" % [Advisor.label(best), Stats.last_wave(best.uid)["kills"], best_v], 15, Palette.GREEN))
+		var bk: int = Stats.last_wave(best.uid)["kills"]
+		var btxt := "%d uccisioni, %.1f per uccisione" % [bk, best_v] if best_v > 0.0 else "%d uccisioni a costo zero" % bk
+		_box.add_child(UITheme.label("Torre migliore:  %s — %s" % [Advisor.label(best), btxt], 15, Palette.GREEN))
 	if worst and worst != best:
 		var lw := Stats.last_wave(worst.uid)
-		var txt := "%d uccisioni, %.1f per uccisione" % [lw["kills"], worst_v] if lw["kills"] > 0 else "nessuna uccisione (costo %d)" % int(lw["cost"])
+		var txt := "%d uccisioni, %.1f per uccisione" % [lw["kills"], worst_v] if lw["kills"] > 0 else ("nessuna uccisione (costo %d)" % int(lw["cost"]) if lw["cost"] >= 1.0 else "nessuna uccisione")
 		_box.add_child(UITheme.label("Torre peggiore:  %s — %s" % [Advisor.label(worst), txt], 15, Palette.RED))
 	_box.add_child(UITheme.label("Sprechi principali:", 15, Palette.WHITE))
 	var wastes := _wastes(last.get("ledger", {}))
@@ -69,6 +71,7 @@ func _on_wave_closed(w: int) -> void:
 	row.add_child(open)
 	var close := Button.new()
 	close.text = "Chiudi"
+	close.tooltip_text = "Chiudi il rapporto e torna alla preparazione."
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(func(): visible = false)
 	row.add_child(close)

@@ -29,8 +29,8 @@ func _footprint(cell: Vector2i, size: Vector2i, col: Color, fill := 0.35) -> voi
 
 
 func _draw() -> void:
-	var sel: Structure = state.get("selected")
-	if sel and is_instance_valid(sel):
+	var sel = state.get("selected")
+	if sel != null and is_instance_valid(sel):
 		_footprint(sel.cell, sel.data.size, Palette.YELLOW, 0.0)
 		_range_circle(sel.center(), sel.data.fire_range, Palette.YELLOW)
 		_range_circle(sel.center(), sel.data.depot_radius, Palette.SAND)
@@ -39,15 +39,17 @@ func _draw() -> void:
 		return
 	var mode: int = state.get("mode", Mode.INSPECT)
 	var cell: Vector2i = state.get("cell", Vector2i.ZERO)
-	var hover: Structure = state.get("hover")
+	var hover = state.get("hover")
+	if hover != null and not is_instance_valid(hover):
+		hover = null
 	match mode:
 		Mode.INSPECT:
-			if hover and is_instance_valid(hover):
+			if hover:
 				_footprint(hover.cell, hover.data.size, Palette.WHITE, 0.12)
 			else:
 				_footprint(cell, Vector2i.ONE, Palette.WHITE, 0.0)
 		Mode.DEMOLISH:
-			if hover and is_instance_valid(hover) and hover.data.category != StructureData.Category.BASE:
+			if hover and hover.data.category != StructureData.Category.BASE:
 				_footprint(hover.cell, hover.data.size, Palette.RED, 0.45)
 			else:
 				_footprint(cell, Vector2i.ONE, Palette.RED, 0.0)

@@ -19,6 +19,9 @@ func _draw() -> void:
 	match layer:
 		"network": _draw_network()
 		"supply": _draw_supply()
+		"heat_pass": _draw_heat("pass", Palette.YELLOW)
+		"heat_death": _draw_heat("death", Palette.RED)
+		"heat_breach": _draw_heat("breach", Palette.PURPLE)
 
 
 func _draw_network() -> void:
@@ -80,3 +83,19 @@ func _draw_supply() -> void:
 		# barra della scorta interna
 		draw_rect(Rect2(r.position + Vector2(2, 14), Vector2(12, 2)), Palette.INK)
 		draw_rect(Rect2(r.position + Vector2(2, 14), Vector2(12 * clampf(s.ammo / maxf(s.data.ammo_capacity, 1), 0, 1), 2)), Palette.YELLOW)
+
+
+func _draw_heat(kind: String, col: Color) -> void:
+	draw_rect(Rect2(-4000, -4000, 8000, 8000), Color(Palette.INK, 0.45))
+	var g: Dictionary = Stats.heat.get(kind, {})
+	var mx := 0.0
+	for v in g.values():
+		mx = maxf(mx, v)
+	if mx <= 0.0:
+		return
+	for c in g:
+		var k: float = sqrt(g[c] / mx)
+		var r := Rect2(Vector2(c * GameMap.TILE), Vector2(GameMap.TILE, GameMap.TILE))
+		draw_rect(r, Color(col, 0.15 + 0.7 * k))
+		if k > 0.75:
+			draw_rect(r, Palette.WHITE, false, 1.0)

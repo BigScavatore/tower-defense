@@ -68,7 +68,10 @@ func build_wave(n: int) -> Array:
 		list[j] = tmp
 	var out: Array = []
 	for i in list.size():
-		out.append({"enemy": list[i], "lane": lanes[i % lanes.size()], "hp_mult": hp_mult})
+		var lane: Dictionary = lanes[i % lanes.size()]
+		var total_hp: float = hp_mult * lane.get("hp_mult", 1.0)
+		out.append({"enemy": list[i], "lane": lane, "hp_mult": hp_mult,
+			"bounty": int(round(list[i].bounty * (1.0 + curve.bounty_hp_scaling * (total_hp - 1.0))))})
 	return out
 
 
@@ -85,7 +88,7 @@ func emit_preview() -> void:
 	for x in list:
 		var d: EnemyData = x["enemy"]
 		by_type[d.display_name] = by_type.get(d.display_name, 0) + 1
-		bounty += d.bounty
+		bounty += x["bounty"]
 	EventBus.wave_preview_ready.emit({
 		"wave": n, "count": list.size(), "by_type": by_type, "bounty": bounty,
 		"event": is_event_wave(n),
@@ -105,7 +108,8 @@ func _physics_process(delta: float) -> void:
 	_timer -= delta
 	while _timer <= 0.0 and not _queue.is_empty():
 		var x: Dictionary = _queue.pop_front()
-		GameState.world.spawn_enemy(x["enemy"], x["lane"], x["hp_mult"])
+		var e: Node = GameState.world.spawn_enemy(x["enemy"], x["lane"], x["hp_mult"])
+		e.bounty = x["bounty"]
 		_timer += _interval
 	if _queue.is_empty() and GameState.enemies.is_empty():
 		_active = false

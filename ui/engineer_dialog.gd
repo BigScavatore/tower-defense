@@ -11,9 +11,11 @@ var _more: Label
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_left = 8
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	offset_left = -280
+	offset_right = 280
 	offset_bottom = -84
 	offset_top = -84
 	custom_minimum_size = Vector2(560, 0)

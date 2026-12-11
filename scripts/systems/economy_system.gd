@@ -21,7 +21,7 @@ func _ready() -> void:
 
 
 func _on_enemy_killed(enemy: Node, _killer: Node) -> void:
-	GameState.add_money(enemy.data.bounty, &"taglie")
+	GameState.add_money(enemy.bounty, &"taglie")
 
 
 func mine_income(s: Structure) -> float:

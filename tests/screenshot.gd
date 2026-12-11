@@ -10,6 +10,7 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out := args[0] if args.size() > 0 else "user://shot.png"
 	var secs := float(args[1]) if args.size() > 1 else 6.0
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://savegame.json"))
 	var main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	for i in 5:
@@ -44,6 +45,15 @@ func _run() -> void:
 		gs.world.place_structure(gs.defs[&"cannon"], Vector2i(26, 14))
 		main.set_layer("supply")
 		gs.start_wave()
+	if scenario.begins_with("heat"):
+		for w in 2:
+			Engine.time_scale = 6.0
+			gs.start_wave()
+			while gs.phase == gs.Phase.WAVE:
+				await process_frame
+		Engine.time_scale = 1.0
+		for i in int(scenario.substr(4)):
+			bus.request_layer.emit("heat")
 	if scenario == "report" or scenario.begins_with("overview"):
 		gs.money += 500
 		gs.world.place_structure(gs.defs[&"depot"], Vector2i(17, 16))

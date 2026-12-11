@@ -63,12 +63,12 @@ leggibile per il giocatore.
 - Il calcolo della rete gira 4 volte al secondo e subito dopo ogni costruzione/demolizione.
 
 ## Munizioni (Tappa 4)
-- **Un solo tipo di scorta nei depositi** ("munizioni"): le torri leggere consumano 1 unità a
-  colpo, il Cannone (pesante) 4. Più semplice da leggere di due magazzini separati; la
+- **Un solo tipo di scorta nei depositi** ("munizioni"): ogni torre consuma una quantità per
+  colpo scritta nei dati (Mitragliera 0,25, Antiaereo 0,4, Cannone pesante 1). Più semplice da leggere di due magazzini separati; la
   differenza leggere/pesanti resta nel danno contro i Corazzati.
 - La Fabbrica trasforma **soldi** in munizioni (costo per unità nei dati); il minerale produce
   reddito tramite le Miniere.
-- La **Base ha un piccolo deposito con produzione propria** (40 unità, 0,8/s, raggio 4): le
+- La **Base ha un piccolo deposito con produzione propria** (60 unità, 1,5/s, raggio 4): le
   torri vicino alla Base non restano a secco appena compaiono le munizioni.
 - Rifornimento e produzione avvengono **solo durante l'ondata**, una volta al secondo
   (la preparazione non ha tempo). Una torre nuova arriva con la scorta piena; un deposito nuovo
@@ -133,3 +133,19 @@ leggibile per il giocatore.
   è nel suggerimento e nell'avviso grande di inizio ondata.
 - I pulsanti dei livelli di visualizzazione sono in alto a sinistra (la barra in basso resta
   per modalità e fasi) e compaiono solo quando il livello serve.
+
+## Mappa di calore, salvataggio, rifinitura (Tappa 8)
+- Mappa di calore con tre viste, una alla volta, tasto H a rotazione: **Passaggi** (tempo
+  trascorso dai nemici in ogni casella), **Uccisioni** (dove muoiono), **Sfondamenti** (caselle
+  attraversate dai nemici che poi hanno raggiunto la Base). I dati sono cumulativi su tutta la
+  partita e vengono salvati.
+- Salvataggio in `user://savegame.json`, automatico all'inizio di ogni preparazione; all'avvio
+  la partita viene ricaricata da sola. "Nuova partita" (nella Panoramica, con conferma, o a
+  Base distrutta) cancella il salvataggio. Se si chiude il gioco a Base distrutta, al riavvio
+  si riparte dall'ultima preparazione salvata.
+- **Un settore appena aperto attiva il suo ingresso dall'ondata successiva**: c'è sempre una
+  preparazione per difendere il nuovo ingresso, segnato da un riquadro giallo lampeggiante.
+- Le **taglie crescono con la vita dei nemici** (parametro `bounty_hp_scaling` della curva):
+  altrimenti le ondate avanzate diventano impossibili da finanziare.
+- L'avviso grande "Preparazione" compare solo all'ondata 1: dopo, al suo posto c'è il rapporto.
+- Il dialogo dell'ingegnera sta in basso al centro per non coprire il menu Costruisci.

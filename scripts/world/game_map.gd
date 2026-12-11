@@ -9,7 +9,8 @@ const SECTORS_DIR := "res://data/sectors/"
 
 ## id -> SectorData
 var sectors: Dictionary = {}
-## id -> true per i settori aperti
+## id -> ondata in cui il settore è stato aperto (0 = aperto dall'inizio).
+## L'ingresso nemico di un settore diventa attivo dall'ondata successiva all'apertura.
 var open_sectors: Dictionary = {}
 var bounds := Rect2i()
 var path_cells: Dictionary = {}
@@ -36,7 +37,7 @@ func reset_sectors() -> void:
 	occupied.clear()
 	for s in sectors.values():
 		if s.start_open:
-			open_sectors[s.id] = true
+			open_sectors[s.id] = 0
 	path_cells.clear()
 	ore_cells.clear()
 	for s in sectors.values():
@@ -51,8 +52,13 @@ func reset_sectors() -> void:
 func open_sector(id: StringName) -> void:
 	if not sectors.has(id) or open_sectors.has(id):
 		return
-	open_sectors[id] = true
+	open_sectors[id] = GameState.wave
 	repaint()
+
+
+## L'ingresso del settore è già attivo?
+func lane_active(id: StringName) -> bool:
+	return open_sectors.has(id) and (open_sectors[id] == 0 or GameState.wave > open_sectors[id])
 
 
 func locked_sectors() -> Array:
@@ -178,15 +184,24 @@ func free_cells(s: Node) -> void:
 
 ## Percorsi attivi: un percorso per ogni settore aperto non sostituito da un altro.
 func active_lanes() -> Array:
+	return _lanes(false)
+
+
+## Ingressi di settori aperti che si attiveranno alla prossima ondata.
+func upcoming_lanes() -> Array:
+	return _lanes(true)
+
+
+func _lanes(upcoming: bool) -> Array:
 	var superseded := {}
 	for id in open_sectors:
 		var s: SectorData = sectors[id]
-		if s.supersedes != &"":
+		if s.supersedes != &"" and lane_active(id):
 			superseded[s.supersedes] = true
 	var lanes: Array = []
 	for id in open_sectors:
 		var s: SectorData = sectors[id]
-		if superseded.has(id) or s.path.size() < 2:
+		if superseded.has(id) or s.path.size() < 2 or lane_active(id) == upcoming:
 			continue
 		var pts := PackedVector2Array()
 		for c in expand_path(s.path):

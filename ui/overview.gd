@@ -30,7 +30,19 @@ func _ready() -> void:
 	var t := UITheme.title_label("PANORAMICA", 18, Palette.YELLOW)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	head.add_child(UITheme.label("Gioco in pausa  ", 14, Palette.FOG))
+	head.add_child(UITheme.label("Gioco in pausa  ·  salvataggio automatico a ogni preparazione  ", 14, Palette.FOG))
+	var ng := Button.new()
+	ng.text = "Nuova partita"
+	ng.tooltip_text = "Cancella il salvataggio e ricomincia dall'ondata 1."
+	ng.focus_mode = Control.FOCUS_NONE
+	var confirm := ConfirmationDialog.new()
+	confirm.dialog_text = "Cancellare la partita salvata e ricominciare dall'ondata 1?"
+	confirm.ok_button_text = "Sì, ricomincia"
+	confirm.cancel_button_text = "Annulla"
+	confirm.confirmed.connect(func(): EventBus.request_new_game.emit())
+	add_child(confirm)
+	ng.pressed.connect(func(): confirm.popup_centered())
+	head.add_child(ng)
 	var close := Button.new()
 	close.text = "Chiudi [Tab]"
 	close.tooltip_text = "Torna alla mappa e riprendi il gioco."

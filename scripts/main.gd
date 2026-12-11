@@ -33,14 +33,22 @@ func _ready() -> void:
 	start_game()
 
 
+@onready var save_system: Node = $Systems/SaveSystem
+
+
 func start_game() -> void:
+	var loaded: bool = save_system.load_game()
 	GameState.begin_prep()
 	set_mode(Mode.INSPECT)
+	if loaded:
+		get_tree().call_group("banner", "show_banner", "PARTITA CARICATA", "Ondata %d — preparazione" % GameState.wave, Palette.GREEN, 2.0)
 
 
+## Nuova partita: cancella il salvataggio e ricomincia da capo.
 func new_game() -> void:
 	set_paused(false)
-	Engine.time_scale = 1.0
+	set_speed(1)
+	save_system.delete_save()
 	GameState.reset()
 	Stats.reset()
 	get_tree().reload_current_scene()
@@ -72,6 +80,12 @@ func set_mode(m: int, def: Resource = null) -> void:
 
 ## Livelli di visualizzazione: uno solo alla volta. Premere di nuovo lo spegne.
 func toggle_layer(l: String) -> void:
+	if l == "heat":
+		# Calore: passaggi -> uccisioni -> sfondamenti -> spento
+		var order := ["heat_pass", "heat_death", "heat_breach"]
+		var i := order.find(layer)
+		set_layer(order[i + 1] if i < order.size() - 1 else ("" if i == order.size() - 1 else order[0]))
+		return
 	set_layer("" if l == layer else l)
 
 
@@ -79,6 +93,8 @@ func set_layer(l: String) -> void:
 	if l == "network" and not GameState.is_unlocked(&"energy"):
 		l = ""
 	if l == "supply" and not GameState.is_unlocked(&"ammo"):
+		l = ""
+	if l.begins_with("heat") and not GameState.is_unlocked(&"heatmap"):
 		l = ""
 	layer = l
 	EventBus.layer_changed.emit(layer)
@@ -162,6 +178,7 @@ func _on_key(k: int) -> void:
 		KEY_F3: set_speed(3)
 		KEY_E: toggle_layer("network")
 		KEY_R: toggle_layer("supply")
+		KEY_H: toggle_layer("heat")
 		_:
 			if mode == Mode.BUILD and k >= KEY_1 and k <= KEY_9:
 				var opts := GameState.buildable_defs()
@@ -188,6 +205,8 @@ func _process(_delta: float) -> void:
 	var over_ui := get_viewport().gui_get_hovered_control() != null
 	var c := world.map.world_to_cell(get_global_mouse_position())
 	var hover := world.map.structure_at(c)
+	if selected != null and not is_instance_valid(selected):
+		selected = null
 	var st := {"mode": mode, "def": build_def, "cell": c, "show": not over_ui,
 		"hover": hover, "selected": selected}
 	var info: Array = []

@@ -36,6 +36,7 @@ func play_wave(max_frames := 20000) -> void:
 
 
 func _run() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://savegame.json"))
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await frames(5)
@@ -95,6 +96,8 @@ func _run() -> void:
 	bus.request_open_sector.emit(&"north")
 	await frames(2)
 	check(world.map.open_sectors.has(&"north") and gs.can_start_wave(), "settore nord aperto")
+	check(world.map.active_lanes().size() == lanes_before and world.map.upcoming_lanes().size() == 1, "nuovo ingresso annunciato (attivo dalla prossima ondata)")
+	await play_wave()
 	check(world.map.active_lanes().size() == lanes_before + 1, "nuovo ingresso nemico attivo")
 	var ws = main.get_node("Systems/WaveSystem")
 	var types := {}
@@ -208,6 +211,29 @@ func _run() -> void:
 	ov.go_to(gs.structures[1])
 	await process_frame
 	check(not ov.visible and not paused and main.selected == gs.structures[1], "clic su riga: chiude e seleziona")
+	# --- mappa di calore ---
+	check(Stats.heat["pass"].size() > 10 and Stats.heat["death"].size() > 0, "mappa di calore: passaggi %d celle, morti %d celle" % [Stats.heat["pass"].size(), Stats.heat["death"].size()])
+	bus.request_layer.emit("heat")
+	check(main.layer == "heat_pass", "livello calore: passaggi")
+	bus.request_layer.emit("heat")
+	bus.request_layer.emit("heat")
+	check(main.layer == "heat_breach", "livello calore: sfondamenti")
+	bus.request_layer.emit("heat")
+	check(main.layer == "", "livello calore spento")
+	# --- salvataggio e caricamento ---
+	var sv = main.get_node("Systems/SaveSystem")
+	check(FileAccess.file_exists("user://savegame.json"), "salvataggio automatico in preparazione")
+	sv.save_game()
+	var snap := {"money": gs.money, "wave": gs.wave, "n": gs.structures.size(), "flags": gs.flags.size(),
+		"sectors": world.map.open_sectors.size(), "hist": Stats.history.size(), "kills": Stats.record(gs.structures[1].uid)["kills"]}
+	var uid1: int = gs.structures[1].uid
+	check(sv.load_game(), "caricamento riuscito")
+	await frames(5)
+	var snap2 := {"money": gs.money, "wave": gs.wave, "n": gs.structures.size(), "flags": gs.flags.size(),
+		"sectors": world.map.open_sectors.size(), "hist": Stats.history.size(), "kills": Stats.record(uid1)["kills"]}
+	check(str(snap) == str(snap2), "stato identico dopo il caricamento %s" % str(snap2))
+	await play_wave()
+	check(gs.wave == snap["wave"] + 1, "si gioca normalmente dopo il caricamento")
 	print("Base: ", gs.base_health, "  soldi: ", int(gs.money), "  ondata: ", gs.wave)
 	Engine.time_scale = 1.0
 	if failures == 0:

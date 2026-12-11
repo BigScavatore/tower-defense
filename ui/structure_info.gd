@@ -43,7 +43,11 @@ static func describe(d: StructureData) -> String:
 
 
 static func _n(v: float) -> String:
-	return str(int(v)) if is_equal_approx(v, round(v)) else "%.1f" % v
+	if is_equal_approx(v, round(v)):
+		return str(int(round(v)))
+	if is_equal_approx(v * 10.0, round(v * 10.0)):
+		return "%.1f" % v
+	return "%.2f" % v
 
 
 ## % di tempo inattivo e motivo principale (testo), dal registro.
