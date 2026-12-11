@@ -1,13 +1,26 @@
-; chiave inglese: usura sotto il 50%
-..kkkkkkkk..
-.kkkkkkkkkk.
-kkkkkkkwkwkk
-kkkkkkkwkwkk
-kkkkkkkwwwkk
-kkkkkkwwkkkk
-kkkkkwwkkkkk
-kkkkwwkkkkkk
-kkkwwkkkkkkk
-kkwwkkkkkkkk
-.kkkkkkkkkk.
-..kkkkkkkk..
+; chiave: usura sotto il 50%
+@scale 1
+........................
+.......kkkkkkkkkk.......
+......kklllllllllk......
+....kkllkkkkkkkkkkkk....
+...kklkkkkkkkwwkkkklk...
+...kllkkkkkkwwwkkkkwl...
+..klkkkkkkkkwwwkkkkwkl..
+.kklkkkkkkkkwwwkkkkwklk.
+.klkkkkkkkkkwwwwwwwwkkl.
+.klkkkkkkkkkwwwwwwwwkkl.
+.klkkkkkkkkwwwwwwwwwkkl.
+.klkkkkkkkwwwwwwwwwkkkl.
+.klkkkkkkwwwwwkkkkkkkkl.
+.klkkkkkwwwwwkkkkkkkkkl.
+.klkkkkwwwwwkkkkkkkkkkl.
+.klkkkwwwwwkkkkkkkkkkkl.
+.klkkwwwwwkkkkkkkkkkkkl.
+..klkwwwwkkkkkkkkkkkkl..
+...lkwwwkkkkkkkkkkkkkl..
+...kllkkkkkkkkkkkkkll...
+....klkkkkkkkkkkkkkl....
+......llkkkkkkkkkll.....
+.......klllllllll.......
+........................

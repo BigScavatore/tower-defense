@@ -56,14 +56,13 @@ static func tiles() -> Texture2D:
 		var strip := Image.create_empty(T * 6, T, false, Image.FORMAT_RGBA8)
 		for i in 6:
 			var tile := _tile_px(i)
-			tile.resize(T, T, Image.INTERPOLATE_NEAREST)
 			strip.blit_rect(tile, Rect2i(0, 0, T, T), Vector2i(i * T, 0))
 		return strip)
 
 
-## Caselle in pixel art (32x32, poi ingrandite x2): pochi pixel, nessuna sfumatura.
+## Caselle in pixel art 64x64: pochi pixel, nessuna sfumatura.
 static func _tile_px(i: int) -> Image:
-	var n := T / PX
+	var n := T
 	var img := Image.create_empty(n, n, false, Image.FORMAT_RGBA8)
 	var K := Palette.gray(0.04)
 	var D := Palette.gray(0.13)
@@ -75,9 +74,9 @@ static func _tile_px(i: int) -> Image:
 		0, 1, 3, 5:
 			# suolo: terra bruciata grigio scuro, sassolini chiari e crepe nere
 			img.fill(D2)
-			for k in 6:
+			for k in 24:
 				img.set_pixel(rng.randi() % n, rng.randi() % n, D)
-			for k in 3:
+			for k in 10:
 				var x := rng.randi() % n
 				var y := rng.randi() % n
 				img.set_pixel(x, y, L)
@@ -86,32 +85,34 @@ static func _tile_px(i: int) -> Image:
 			for k in cracks:
 				var x := rng.randi() % n
 				var y := rng.randi() % n
-				for step in rng.randi_range(4, 7):
+				for step in rng.randi_range(8, 14):
 					img.set_pixel(x, y, D)
 					x = clampi(x + rng.randi_range(0, 1), 0, n - 1)
 					y = clampi(y + rng.randi_range(-1, 1), 0, n - 1)
 			if i == 3:
-				_stamp(img, CRYSTAL, Vector2i(8, 9))
+				var p := Painter.new(T, T, 1.0)
+				_crystals(p, 32, 44, 1.0)
+				var cr := p.finish()
+				img.blend_rect(cr, Rect2i(0, 0, T, T), Vector2i.ZERO)
 			if i == 5:
 				# pietre di confine del sentiero futuro
 				for k in 4:
-					var x := 3 + k * 8
-					for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
-						img.set_pixel(x + d.x, 15 + d.y, L)
-					img.set_pixel(x + 2, 16, K)
-					img.set_pixel(x, 17, K)
-					img.set_pixel(x + 1, 17, K)
+					var x := 6 + k * 16
+					img.fill_rect(Rect2i(x, 30, 5, 3), L)
+					img.fill_rect(Rect2i(x + 1, 29, 3, 1), L)
+					img.fill_rect(Rect2i(x, 33, 6, 1), K)
+					img.fill_rect(Rect2i(x + 5, 30, 1, 3), K)
 		2:
 			# strada: asfalto nero con ghiaia
 			img.fill(K)
-			for k in 26:
+			for k in 100:
 				img.set_pixel(rng.randi() % n, rng.randi() % n, D)
-			for k in 4:
+			for k in 16:
 				img.set_pixel(rng.randi() % n, rng.randi() % n, D2)
 		4:
 			# terra di nessuno
 			img.fill(K)
-			for k in 14:
+			for k in 56:
 				img.set_pixel(rng.randi() % n, rng.randi() % n, D)
 	return img
 
@@ -226,7 +227,7 @@ const DECOR_KINDS := ["ruin", "wreck", "tree", "pillar", "rocks"]
 
 static func decor(kind: String) -> Texture2D:
 	return _fetch("decor_" + kind, func():
-		var p := Painter.new(128, 128, 0.5)
+		var p := Painter.new(128, 128, 1.0)
 		match kind:
 			"ruin":
 				_shadow(p, 66, 112, 54, 12)

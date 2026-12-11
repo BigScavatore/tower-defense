@@ -31,7 +31,7 @@ func finish() -> Image:
 	for gl in _glows:
 		_apply_glow(gl[0], gl[1], gl[2], gl[3])
 	_glows.clear()
-	if ss < 1.0:
+	if ss <= 1.0:
 		quantize()
 		img.resize(w, h, Image.INTERPOLATE_NEAREST)
 	elif ss > 1.0:
@@ -222,7 +222,7 @@ func _apply_glow(cx: float, cy: float, rr: float, strength: float) -> void:
 
 ## Granulosità sui pixel già disegnati (sporco, ruggine, polvere).
 func grain(amount: float, seed_v: int, area := Rect2(-1, -1, -1, -1)) -> void:
-	if ss < 1.0:
+	if ss <= 1.0:
 		amount *= 0.3  # in pixel art la grana diventerebbe solo rumore
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v

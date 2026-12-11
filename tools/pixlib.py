@@ -124,3 +124,60 @@ def write(path, title, canvas, hurt=None, scale=1):
                 out.append(''.join(hurt.g[y][x] if hurt.g[y][x] != canvas.g[y][x] else '.' for x in range(x0, x1 + 1)))
     with open(path, 'w') as f:
         f.write('\n'.join(out) + '\n')
+
+
+# --- chiaroscuro a toni pieni (luce da in alto a sinistra) -------------------------------
+def _tone(base, lit, x, y):
+    chk = (x + y) % 2 == 0
+    if base == 'l':
+        if lit > 0.78: return 'w'
+        if lit > 0.25: return 'l'
+        if lit > -0.15: return 'l' if chk else 'd'
+        return 'd'
+    if base == 'w':
+        if lit > 0.1: return 'w'
+        if lit > -0.3: return 'w' if chk else 'l'
+        return 'l'
+    # base 'd'
+    if lit > 0.8: return 'l'
+    if lit > 0.45: return 'l' if chk else 'd'
+    if lit > -0.25: return 'd'
+    if lit > -0.55: return 'd' if chk else 'k'
+    return 'k'
+
+
+def sphere(c, cx, cy, rx, ry, base='l'):
+    for y in range(max(0, int(cy - ry - 1)), min(c.h, int(cy + ry + 2))):
+        for x in range(max(0, int(cx - rx - 1)), min(c.w, int(cx + rx + 2))):
+            dx = (x + .5 - cx) / rx; dy = (y + .5 - cy) / ry
+            d2 = dx * dx + dy * dy
+            if d2 > 1:
+                continue
+            nz = (1 - d2) ** 0.5
+            lit = -dx * 0.6 - dy * 0.7 + nz * 0.45 - 0.1
+            c.g[y][x] = _tone(base, lit, x, y)
+
+
+def cyl_v(c, x0, y0, w, h, base='l'):
+    """Cilindro verticale (canne, tubi, ciminiere): chiaro a sinistra, scuro a destra."""
+    for y in range(int(y0), int(y0 + h)):
+        for x in range(int(x0), int(x0 + w)):
+            t = (x + .5 - x0) / w
+            lit = 0.9 - 2.2 * abs(t - 0.3) - (0.3 if t > 0.75 else 0)
+            if 0 <= x < c.w and 0 <= y < c.h:
+                c.g[y][x] = _tone(base, lit, x, y)
+
+
+def box(c, x0, y0, w, h, base='l'):
+    """Blocco con faccia superiore chiara e lato destro in ombra."""
+    for y in range(int(y0), int(y0 + h)):
+        for x in range(int(x0), int(x0 + w)):
+            t = (x + .5 - x0) / w; s = (y + .5 - y0) / h
+            lit = 0.6 - t * 0.9 - s * 0.5
+            if 0 <= x < c.w and 0 <= y < c.h:
+                c.g[y][x] = _tone(base, lit, x, y)
+
+
+def rivets(c, pts):
+    for x, y in pts:
+        c.px(x, y, 'k'); c.px(x - 1, y - 1, 'w')

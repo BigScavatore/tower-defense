@@ -152,11 +152,13 @@ leggibile per il giocatore.
 
 ## Revisione grafica: pixel art in bianco e nero, stile sala giochi
 - **Pixel netti, niente sfumature**: 4 toni (nero, grigio scuro, grigio chiaro, bianco), filtro
-  "nearest". Ogni pixel dei disegni è un blocco 2x2 a zoom 1; gli scatti di zoom (0,5 / 1 /
-  1,5 / 2) tengono i pixel quadrati (1, 2, 3, 4 pixel a schermo).
-- Definizione: casella 32x32 pixel di disegno (64 px a schermo), **Base 64x64**.
-  I **personaggi hanno il doppio della risoluzione** (pixel 1:1 a zoom 1): nemici **64x96**,
-  ritratto dell'ingegnera **128x128**. Ogni disegno dichiara la sua scala con `@scale` (1 o 2).
+  "nearest". Tutta la grafica ha la stessa densità: 1 pixel del disegno = 1 pixel a zoom 1;
+  gli scatti di zoom (0,5 / 1 / 1,5 / 2) tengono i pixel quadrati.
+- Definizione: casella **64x64**, Base **128x128**, nemici **64x96**, ritratto dell'ingegnera
+  **128x128**, icone 24x24. Ogni disegno dichiara la sua scala con `@scale`.
+- Torri, edifici, Base e icone sono composti da `tools/make_structures.py`, i nemici da
+  `tools/make_monsters.py`, il ritratto da `tools/make_portrait.py` (libreria `tools/pixlib.py`):
+  il risultato è salvato nei file di testo di `assets/pixelart/`, ritoccabili a mano.
 - **Personaggi, torri, edifici, icone e Base disegnati a mano pixel per pixel** in file di
   testo (`assets/pixelart/*.txt`: k nero, d grigio scuro, l grigio chiaro, w bianco, . vuoto).
   Si modificano con qualsiasi editor di testo; un PNG con lo stesso nome in `assets/sprites/`
