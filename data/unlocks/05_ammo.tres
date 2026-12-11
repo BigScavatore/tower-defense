@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UnlockStep" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unlock_step.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"05_ammo"
+wave = 5
+flag = &"ammo"
+title = "Munizioni e nuovi settori"
+text = "Le munizioni non sono più infinite: le Fabbriche riempiono i Depositi, i Depositi riforniscono le torri vicine. Scegli anche il primo settore da aprire!"

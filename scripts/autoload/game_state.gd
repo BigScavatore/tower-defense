@@ -19,6 +19,10 @@ var enemies: Array = []
 var next_uid := 1
 ## Ondate consecutive chiuse con i soldi in negativo.
 var red_streak := 0
+## Tappe di sblocco già spiegate dall'ingegnera.
+var seen_steps: Dictionary = {}
+## In attesa che il giocatore scelga un settore (l'ondata non può partire).
+var pending_sector_choice := false
 ## Riferimento al mondo (GameWorld): mappa, piazzamento strutture, nemici.
 var world: Node = null
 
@@ -44,6 +48,8 @@ func reset() -> void:
 	enemies.clear()
 	next_uid = 1
 	red_streak = 0
+	seen_steps = {}
+	pending_sector_choice = false
 
 
 func unlock(flag: StringName) -> void:
@@ -84,8 +90,12 @@ func spend(amount: float, category: StringName, uid := 0) -> void:
 
 # --- fasi -------------------------------------------------------------------
 
+func can_start_wave() -> bool:
+	return phase == Phase.PREP and not pending_sector_choice
+
+
 func start_wave() -> void:
-	if phase != Phase.PREP:
+	if not can_start_wave():
 		return
 	phase = Phase.WAVE
 	EventBus.phase_changed.emit(phase)

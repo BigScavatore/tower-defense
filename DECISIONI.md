@@ -114,3 +114,22 @@ leggibile per il giocatore.
 - I Problemi sono ordinati per gravità (rosso, giallo, grigio); ogni avviso porta alla struttura.
 - Tab apre/chiude la Panoramica anche durante l'ondata; Esc la chiude. Mentre è aperta il
   gioco è in pausa; alla chiusura torna lo stato di pausa precedente.
+
+## Settori, nemici e sblocco progressivo (Tappa 7)
+- La scelta del settore compare all'inizio della preparazione delle ondate 5, 10, 15, 20
+  (finché ci sono settori bloccati); **finché non si sceglie, l'ondata non può partire**.
+- Rischio del settore = moltiplicatore di vita dei nemici che entrano da lì (basso +0%,
+  medio +20%, alto +40%), scritto sulla scheda insieme a giacimenti e nuovo ingresso.
+  Passando col mouse su una scheda la camera mostra il settore evidenziato e il futuro ingresso.
+- Con più ingressi i nemici di un'ondata sono distribuiti a turno tra gli ingressi attivi.
+- I Volanti partono dagli ingressi attivi e volano in linea retta verso la Base; ombra a terra
+  per distinguerli. Laser e Cannone non li colpiscono: solo l'Antiaereo.
+- Comparsa dei tipi (curva delle ondate): Veloci dall'ondata 3, Corazzati dalla 5, Volanti dalla 8.
+- Sblocchi in `data/unlocks/` (ondata, flag, titolo, testo). Le strutture con quel flag
+  diventano costruibili e l'ingegnera le elenca. Prima dello sblocco i sistemi relativi sono
+  **invisibili** (niente icone, righe o costi).
+- L'ingegnera si chiama **Kira**; i suoi messaggi si mettono in coda e si chiudono con un clic.
+- Le informazioni sulla prossima ondata (numero, evento) sono in alto; il dettaglio per tipo
+  è nel suggerimento e nell'avviso grande di inizio ondata.
+- I pulsanti dei livelli di visualizzazione sono in alto a sinistra (la barra in basso resta
+  per modalità e fasi) e compaiono solo quando il livello serve.

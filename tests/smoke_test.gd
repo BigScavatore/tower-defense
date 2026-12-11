@@ -25,6 +25,9 @@ func frames(n: int) -> void:
 
 func play_wave(max_frames := 20000) -> void:
 	var gs = root.get_node("GameState")
+	if gs.pending_sector_choice:
+		var opts = main.get_node("Systems/SectorSystem").options()
+		root.get_node("EventBus").request_open_sector.emit(opts[0]["id"])
 	gs.start_wave()
 	var f := 0
 	while gs.phase == gs.Phase.WAVE and f < max_frames:
@@ -77,8 +80,30 @@ func _run() -> void:
 		await physics_frame
 	check(gs.wave == 2, "ondata 1 completata (ora prossima = %d)" % gs.wave)
 	check(gs.money > money_before, "taglie incassate (%d -> %d)" % [money_before, gs.money])
+	# --- sblocco progressivo ---
+	check(not gs.is_unlocked(&"energy"), "ondate 1-2: niente energia")
+	var said := []
+	bus.engineer_says.connect(func(t, _x): said.append(t))
+	await play_wave()
+	check(gs.is_unlocked(&"energy") and said.size() > 0, "ondata 3: compare l'energia (ingegnera: %s)" % [said])
+	check(not gs.is_unlocked(&"ammo"), "ondata 3: munizioni ancora infinite")
 	await play_wave()
 	await play_wave()
+	check(gs.is_unlocked(&"ammo"), "ondata 5: compaiono le munizioni")
+	check(gs.pending_sector_choice and not gs.can_start_wave(), "ondata 5: scelta del settore obbligatoria")
+	var lanes_before: int = world.map.active_lanes().size()
+	bus.request_open_sector.emit(&"north")
+	await frames(2)
+	check(world.map.open_sectors.has(&"north") and gs.can_start_wave(), "settore nord aperto")
+	check(world.map.active_lanes().size() == lanes_before + 1, "nuovo ingresso nemico attivo")
+	var ws = main.get_node("Systems/WaveSystem")
+	var types := {}
+	for x in ws.build_wave(12):
+		types[x["enemy"].id] = true
+	check(types.has(&"flying") and types.has(&"armored") and types.has(&"fast"), "ondata 12 con tutti i tipi: %s" % [types.keys()])
+	check(ws.is_event_wave(10) and ws.build_wave(10).size() > ws.build_wave(9).size(), "ondata evento più grande")
+	for f in [&"wear", &"air"]:
+		gs.unlock(f)
 	# --- energia ---
 	var gen = gs.defs[&"generator"]
 	var laser = gs.defs[&"laser"]
@@ -151,6 +176,19 @@ func _run() -> void:
 		await physics_frame
 	check(GameState_count_shutdown(gs) == 0, "in preparazione le strutture ripartono")
 	gs.money += 500
+	# --- antiaereo e volanti ---
+	var aa = world.place_structure(gs.defs[&"antiair"], Vector2i(25, 22))
+	var fly = load("res://data/enemies/flying.tres")
+	var lane = world.map.active_lanes()[0]
+	gs.start_wave()
+	var fe = world.spawn_enemy(fly, {"sector": lane["sector"], "points": PackedVector2Array([Vector2(26 * 16, 26 * 16), Vector2(26 * 16, 26 * 16)])}, 1.0)
+	var hp0: float = fe.hp
+	await frames(40)
+	check(not is_instance_valid(fe) or fe.hp < hp0, "l'Antiaereo colpisce i Volanti")
+	check(Stats.record(aa.uid)["damage"] > 0.0, "danno dell'Antiaereo registrato")
+	var mgs = gs.structures.filter(func(s): return s.data.id == &"machinegun")
+	while gs.phase == gs.Phase.WAVE:
+		await physics_frame
 	# --- statistiche e panoramica ---
 	check(Stats.history.size() >= 5, "storico per ondata (%d ondate)" % Stats.history.size())
 	var any_hist := false

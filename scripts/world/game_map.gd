@@ -48,6 +48,17 @@ func reset_sectors() -> void:
 		locked_overlay.queue_redraw()
 
 
+func open_sector(id: StringName) -> void:
+	if not sectors.has(id) or open_sectors.has(id):
+		return
+	open_sectors[id] = true
+	repaint()
+
+
+func locked_sectors() -> Array:
+	return sectors.values().filter(func(s): return not open_sectors.has(s.id))
+
+
 func _build_tileset() -> void:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(TILE, TILE)

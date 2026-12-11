@@ -12,6 +12,7 @@ var _active := false
 func _ready() -> void:
 	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.prep_started.connect(func(_w): emit_preview())
+	EventBus.sector_opened.connect(func(_id): emit_preview())
 
 
 func is_event_wave(n: int) -> bool:

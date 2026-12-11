@@ -71,9 +71,13 @@ func _process(_d: float) -> void:
 	_energy.add_theme_color_override("font_color", Palette.GREEN if p >= r and off == 0 else (Palette.ORANGE if p >= r else Palette.RED))
 	var w := "Ondata  %d" % GameState.wave
 	if GameState.phase == GameState.Phase.PREP and not _preview.is_empty():
-		w += "  ·  in arrivo %d nemici%s" % [_preview["count"], "  (EVENTO)" if _preview["event"] else ""]
+		var parts: Array = []
+		for k in _preview["by_type"]:
+			parts.append("%d %s" % [_preview["by_type"][k], k])
+		w += "  ·  in arrivo %d%s" % [_preview["count"], " (EVENTO)" if _preview["event"] else ""]
+		_wave.tooltip_text = "Prossima ondata: " + ", ".join(parts)
 	elif GameState.phase == GameState.Phase.WAVE:
-		w += "  ·  nemici in campo %d" % GameState.enemies.size()
+		w += "  ·  in campo %d" % GameState.enemies.size()
 	_wave.text = w
 	_base.text = "Base  %d/%d" % [GameState.base_health, GameState.balance.base_max_health]
 	_base.add_theme_color_override("font_color", Palette.GREEN if GameState.base_health > GameState.balance.base_max_health / 2 else Palette.RED)

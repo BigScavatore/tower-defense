@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"flying"
+display_name = "Volante"
+description = "Ignora il percorso e vola dritto verso la Base. Solo l'Antiaereo lo colpisce."
+max_health = 22.0
+speed = 1.5
+bounty = 6
+base_damage = 1
+flying = true
+palette_color = &"purple"
+sprite_name = "enemy_flying"

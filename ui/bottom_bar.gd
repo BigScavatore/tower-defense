@@ -2,7 +2,6 @@ extends PanelContainer
 ## Barra in basso: modalità, livelli di visualizzazione, controlli di fase (Avvia / Pausa / Velocità).
 
 var _mode_buttons: Dictionary = {}
-var _layer_buttons: Dictionary = {}
 var _start: Button
 var _pause: Button
 var _speed_buttons: Array = []
@@ -34,21 +33,6 @@ func _ready() -> void:
 	_overview = _big(row, "Panoramica", "Tab", "Bilancio, strutture, logistica e problemi. Mette in pausa il gioco.",
 		func(): EventBus.request_overview.emit(), null)
 	row.add_child(VSeparator.new())
-	# livelli di visualizzazione (uno alla volta)
-	var layers := [["network", "Rete", "E", "Mostra la rete elettrica: collegamenti e torri senza energia."],
-		["supply", "Rifornimenti", "R", "Mostra depositi, fabbriche e raggi di rifornimento."],
-		["heat", "Calore", "H", "Mappa di calore: dove passano, dove muoiono e dove sfondano i nemici."]]
-	for l in layers:
-		var b := Button.new()
-		b.text = "%s [%s]" % [l[1], l[2]]
-		b.toggle_mode = true
-		b.tooltip_text = l[3]
-		b.custom_minimum_size = Vector2(0, 44)
-		b.focus_mode = Control.FOCUS_NONE
-		var id: String = l[0]
-		b.pressed.connect(func(): EventBus.request_layer.emit(id))
-		row.add_child(b)
-		_layer_buttons[id] = b
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
@@ -65,7 +49,7 @@ func _ready() -> void:
 		var b := Button.new()
 		b.text = "x%d [F%d]" % [i + 1, i + 1]
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(76, 44)
+		b.custom_minimum_size = Vector2(70, 44)
 		b.tooltip_text = "Velocità di gioco x%d" % (i + 1)
 		b.focus_mode = Control.FOCUS_NONE
 		var sp := i + 1
@@ -89,7 +73,8 @@ func _ready() -> void:
 	EventBus.speed_changed.connect(_on_speed)
 	EventBus.pause_changed.connect(func(_p): _refresh())
 	EventBus.phase_changed.connect(func(_p): _refresh())
-	EventBus.layer_changed.connect(_on_layer)
+	EventBus.sector_choice_requested.connect(func(_o): _refresh())
+	EventBus.sector_opened.connect(func(_id): _refresh())
 	_on_mode(Mode.INSPECT, null)
 	_on_speed(1)
 	_refresh()
@@ -123,14 +108,11 @@ func _on_speed(s: int) -> void:
 		_speed_buttons[i].set_pressed_no_signal(i + 1 == s)
 
 
-func _on_layer(id: String) -> void:
-	for k in _layer_buttons:
-		_layer_buttons[k].set_pressed_no_signal(k == id)
-
-
 func _refresh() -> void:
 	var prep := GameState.phase == GameState.Phase.PREP
 	_start.visible = prep
+	_start.disabled = not GameState.can_start_wave()
+	_start.tooltip_text = "Prima scegli il settore da aprire." if GameState.pending_sector_choice else "Fa partire la prossima ondata. Prima di farlo puoi costruire senza limiti di tempo."
 	_wave_box.visible = GameState.phase == GameState.Phase.WAVE
 	_pause.text = "Riprendi [Spazio]" if get_tree().paused else "Pausa [Spazio]"
 
@@ -139,6 +121,4 @@ func _process(_d: float) -> void:
 	var energy := GameState.is_unlocked(&"energy")
 	_mode_buttons[Mode.LINK].disabled = not energy
 	_mode_buttons[Mode.LINK].tooltip_text = "Piazza tralicci per estendere la rete elettrica." if energy else "Si sblocca quando compare l'energia."
-	_layer_buttons["network"].visible = energy
-	_layer_buttons["supply"].visible = GameState.is_unlocked(&"ammo")
-	_layer_buttons["heat"].visible = false
+	_start.disabled = not GameState.can_start_wave()

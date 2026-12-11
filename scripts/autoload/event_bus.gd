@@ -12,6 +12,13 @@ signal wave_preview_ready(info: Dictionary)
 signal game_over()
 signal flag_unlocked(flag: StringName)
 
+# Settori e sblocchi
+signal sector_choice_requested(options: Array)
+signal request_open_sector(id: StringName)
+signal sector_opened(id: StringName)
+signal sector_hover(id: StringName)
+signal engineer_says(title: String, text: String)
+
 # Economia
 signal money_changed(money: float)
 signal shutdown_applied(count: int)

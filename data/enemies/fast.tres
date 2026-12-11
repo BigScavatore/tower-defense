@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fast"
+display_name = "Veloce"
+description = "Poca vita, alta velocità."
+max_health = 16.0
+speed = 2.6
+bounty = 3
+base_damage = 1
+structure_dps = 0.4
+palette_color = &"green"
+sprite_name = "enemy_fast"

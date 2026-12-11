@@ -59,6 +59,17 @@ func _run() -> void:
 			bus.request_overview.emit()
 			var ov = main.get_node("UI/HUD").get_children().filter(func(c): return c.has_method("open_overview"))[0]
 			ov._tabs.current_tab = int(scenario.substr(8))
+	if scenario == "sector":
+		gs.wave = 5
+		gs.begin_prep()
+		bus.sector_hover.emit(&"north")
+	if scenario == "air":
+		for f in [&"energy", &"ammo", &"wear", &"air"]:
+			gs.unlock(f)
+		gs.world.map.open_sector(&"east")
+		gs.world.place_structure(gs.defs[&"antiair"], Vector2i(26, 19))
+		gs.wave = 12
+		gs.start_wave()
 	if scenario == "build":
 		bus.request_mode.emit(1, gs.defs[&"cannon"])
 		scenario = "build_mouse"

@@ -4,6 +4,11 @@ extends Node2D
 @export var map_path: NodePath
 @onready var map: GameMap = get_node(map_path)
 var _t := 0.0
+var _hover: StringName = &""
+
+
+func _ready() -> void:
+	EventBus.sector_hover.connect(func(id): _hover = id)
 
 
 func _process(delta: float) -> void:
@@ -21,6 +26,13 @@ func _draw() -> void:
 			draw_rect(r, Color(Palette.INK, 0.68))
 			draw_texture_rect(Art.lock_icon(), Rect2(r.get_center() - Vector2(16, 16), Vector2(32, 32)), false)
 		draw_rect(r, Color(Palette.INK, 0.6), false, 1.0)
+		if s.id == _hover:
+			draw_rect(r, Color(Palette.YELLOW, 0.15 + 0.1 * sin(_t * 5.0)))
+			draw_rect(r, Palette.YELLOW, false, 2.0)
+			# anteprima del futuro ingresso
+			if s.path.size() > 0:
+				var e := Vector2(Vector2i(s.path[0]) * t) + Vector2(8, 8)
+				draw_circle(e, 6.0, Color(Palette.RED, 0.9))
 	# Ingressi attivi: freccia rossa lampeggiante sulla prima casella del percorso.
 	var blink := 0.6 + 0.4 * sin(_t * 4.0)
 	for lane in map.active_lanes():

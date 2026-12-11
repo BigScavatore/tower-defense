@@ -8,6 +8,9 @@ extends Resource
 ## Flag attivi a inizio partita (lo sblocco progressivo aggiunge gli altri).
 @export var start_flags := PackedStringArray(["start"])
 
+## Ogni quante ondate si sceglie un nuovo settore (alla preparazione di quell'ondata).
+@export var sector_choice_every := 5
+
 @export_group("Energia")
 ## Perdita di energia per ogni traliccio attraversato.
 @export var pylon_loss := 0.02

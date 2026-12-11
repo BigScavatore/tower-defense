@@ -1,7 +1,10 @@
-[gd_resource type="Resource" script_class="WaveCurve" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="WaveCurve" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/wave_curve.gd" id="1"]
 [ext_resource type="Resource" path="res://data/enemies/basic.tres" id="2"]
+[ext_resource type="Resource" path="res://data/enemies/fast.tres" id="3"]
+[ext_resource type="Resource" path="res://data/enemies/armored.tres" id="4"]
+[ext_resource type="Resource" path="res://data/enemies/flying.tres" id="5"]
 
 [resource]
 script = ExtResource("1")
@@ -15,7 +18,7 @@ event_hp_mult = 1.25
 spawn_interval = 1.0
 spawn_interval_min = 0.35
 spawn_interval_decay = 0.97
-enemies = [ExtResource("2")]
-enemy_start_wave = PackedInt32Array(1)
-enemy_weight = PackedFloat32Array(1)
-enemy_weight_growth = PackedFloat32Array(0)
+enemies = [ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")]
+enemy_start_wave = PackedInt32Array(1, 3, 5, 8)
+enemy_weight = PackedFloat32Array(1, 0.5, 0.35, 0.3)
+enemy_weight_growth = PackedFloat32Array(0, 0.05, 0.05, 0.04)

@@ -14,6 +14,7 @@ func _ready() -> void:
 	_add(preload("res://ui/build_menu.gd"))
 	_add(preload("res://ui/side_panel.gd"))
 	_add(preload("res://ui/banner.gd"))
+	_add(preload("res://ui/layer_bar.gd"))
 	_add(preload("res://ui/layer_legend.gd"))
 	_paused = UITheme.title_label("PAUSA", 28, Palette.WHITE)
 	_paused.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -26,6 +27,8 @@ func _ready() -> void:
 	EventBus.pause_changed.connect(func(p): _paused.visible = p)
 	EventBus.shutdown_applied.connect(func(n):
 		get_tree().call_group("banner", "show_banner", "BILANCIO IN ROSSO", "%d strutture ferme per questa ondata" % n, Palette.RED, 2.5))
+	_add(preload("res://ui/engineer_dialog.gd"))
+	_add(preload("res://ui/sector_choice.gd"))
 	_add(preload("res://ui/wave_report.gd"))
 	_build_gameover()
 	_add(preload("res://ui/cursor_info.gd"))
