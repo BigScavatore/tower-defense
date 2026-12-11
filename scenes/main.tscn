@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/game_world.gd" id="2"]
@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://ui/hud.gd" id="9"]
 [ext_resource type="Resource" path="res://data/waves/wave_curve.tres" id="10"]
 [ext_resource type="Script" path="res://scripts/view/build_preview.gd" id="11"]
+[ext_resource type="Script" path="res://scripts/view/layer_view.gd" id="12"]
+[ext_resource type="Script" path="res://scripts/systems/energy_system.gd" id="13"]
 
 [node name="Main" type="Node2D"]
 process_mode = 3
@@ -40,6 +42,11 @@ z_index = 2
 z_index = 6
 script = ExtResource("5")
 
+[node name="Layers" type="Node2D" parent="World"]
+process_mode = 3
+z_index = 8
+script = ExtResource("12")
+
 [node name="Preview" type="Node2D" parent="World"]
 process_mode = 3
 z_index = 10
@@ -54,6 +61,9 @@ process_mode = 1
 [node name="WaveSystem" type="Node" parent="Systems"]
 script = ExtResource("7")
 curve = ExtResource("10")
+
+[node name="EnergySystem" type="Node" parent="Systems"]
+script = ExtResource("13")
 
 [node name="EconomySystem" type="Node" parent="Systems"]
 script = ExtResource("8")

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StructureData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/structure_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"laser"
+display_name = "Laser"
+description = "Danno continuo senza munizioni, ma consuma molta energia."
+category = 0
+unlock_flag = &"energy"
+menu_order = 3
+cost = 90
+upkeep = 9
+energy_use = 6.0
+fire_range = 3.0
+damage = 1.2
+fire_rate = 10.0
+targets_ground = true
+targets_air = false
+max_health = 100.0
+wear_per_shot = 0.012
+shape = 2
+palette_color = &"red"
+sprite_name = "tower_laser"

@@ -5,6 +5,8 @@ extends Resource
 @export var start_money := 150.0
 @export var base_max_health := 20
 @export var base_cell := Vector2i(23, 17)
+## Flag attivi a inizio partita (lo sblocco progressivo aggiunge gli altri).
+@export var start_flags := PackedStringArray(["start"])
 
 @export_group("Energia")
 ## Perdita di energia per ogni traliccio attraversato.

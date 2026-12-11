@@ -43,7 +43,7 @@ func _run() -> void:
 	check(world.base != null, "Base piazzata")
 	var mg = gs.defs[&"machinegun"]
 	var placed := 0
-	for c in [Vector2i(19, 14), Vector2i(20, 18), Vector2i(17, 19), Vector2i(22, 20)]:
+	for c in [Vector2i(20, 16), Vector2i(20, 18), Vector2i(17, 19), Vector2i(22, 20)]:
 		if world.map.build_block_reason(c, mg) == "" and gs.can_afford(mg.cost):
 			world.place_structure(mg, c)
 			placed += 1
@@ -77,6 +77,27 @@ func _run() -> void:
 	check(gs.money > money_before, "taglie incassate (%d -> %d)" % [money_before, gs.money])
 	await play_wave()
 	await play_wave()
+	# --- energia ---
+	var gen = gs.defs[&"generator"]
+	var laser = gs.defs[&"laser"]
+	gs.money += 1000
+	var far := Vector2i(29, 21)
+	var l1 = world.place_structure(laser, far)
+	await frames(20)
+	check(not l1.powered, "laser lontano dalla rete: non collegato")
+	var g1 = world.place_structure(gen, Vector2i(29, 22))
+	await frames(20)
+	check(l1.powered and l1.energy_ratio > 0.99, "laser collegato al generatore (%.2f)" % l1.energy_ratio)
+	var lasers := [l1]
+	for c in [Vector2i(30, 21), Vector2i(30, 22), Vector2i(28, 22)]:
+		lasers.append(world.place_structure(laser, c))
+	await frames(20)
+	check(l1.energy_ratio < 0.99 and l1.energy_ratio > 0.3, "domanda > offerta: cadenza ridotta (%.2f)" % l1.energy_ratio)
+	var p1 = world.place_structure(gs.defs[&"pylon"], Vector2i(26, 21))
+	await frames(20)
+	var mgx = world.place_structure(mg, Vector2i(26, 23))
+	await frames(20)
+	check(mgx.powered, "mitragliera collegata tramite traliccio")
 	print("Base: ", gs.base_health, "  soldi: ", int(gs.money), "  ondata: ", gs.wave)
 	Engine.time_scale = 1.0
 	if failures == 0:

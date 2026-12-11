@@ -11,6 +11,8 @@ var build_def: StructureData = null
 var selected: Structure = null
 var speed := 1
 var paused := false
+var layer := ""
+var _layer_before_link := ""
 var _last_info: Array = []
 
 
@@ -25,6 +27,7 @@ func _ready() -> void:
 	EventBus.request_pause.connect(set_paused)
 	EventBus.request_speed.connect(set_speed)
 	EventBus.request_new_game.connect(new_game)
+	EventBus.request_layer.connect(toggle_layer)
 	EventBus.structure_removed.connect(func(s): if s == selected: select(null))
 	EventBus.phase_changed.connect(_on_phase_changed)
 	start_game()
@@ -56,10 +59,29 @@ func set_mode(m: int, def: Resource = null) -> void:
 		if not GameState.is_unlocked(&"energy") or not GameState.defs.has(&"pylon"):
 			return
 		def = GameState.defs[&"pylon"]
+	if m == Mode.LINK and mode != Mode.LINK:
+		_layer_before_link = layer
+		set_layer("network")
+	elif m != Mode.LINK and mode == Mode.LINK:
+		set_layer(_layer_before_link)
 	mode = m
 	build_def = def
 	Input.set_default_cursor_shape(Mode.CURSORS[m])
 	EventBus.mode_changed.emit(mode, build_def)
+
+
+## Livelli di visualizzazione: uno solo alla volta. Premere di nuovo lo spegne.
+func toggle_layer(l: String) -> void:
+	set_layer("" if l == layer else l)
+
+
+func set_layer(l: String) -> void:
+	if l == "network" and not GameState.is_unlocked(&"energy"):
+		l = ""
+	if l == "supply" and not GameState.is_unlocked(&"ammo"):
+		l = ""
+	layer = l
+	EventBus.layer_changed.emit(layer)
 
 
 func select(s: Node) -> void:
@@ -138,6 +160,8 @@ func _on_key(k: int) -> void:
 		KEY_F1: set_speed(1)
 		KEY_F2: set_speed(2)
 		KEY_F3: set_speed(3)
+		KEY_E: toggle_layer("network")
+		KEY_R: toggle_layer("supply")
 		_:
 			if mode == Mode.BUILD and k >= KEY_1 and k <= KEY_9:
 				var opts := GameState.buildable_defs()
@@ -197,4 +221,28 @@ func _build_info(d: StructureData, c: Vector2i, st: Dictionary) -> Array:
 		lines.append(["Manutenzione %d / ondata" % d.upkeep, Palette.FOG])
 	if reason != "":
 		lines.append(["Non valido: " + reason, Palette.RED])
+	var center := Vector2(c * GameMap.TILE) + Vector2(d.size * GameMap.TILE) * 0.5
+	if GameState.is_unlocked(&"energy"):
+		if d.energy_use > 0.0:
+			var p := Logistics.nearest_power_node(center)
+			if p["node"]:
+				st["power_line"] = {"to": p["node"].center(), "ok": p["in_range"]}
+			if p["in_range"]:
+				lines.append(["Rete elettrica: collegata (consumo %s)" % StructureInfo._n(d.energy_use), Palette.GREEN])
+			else:
+				lines.append(["Rete elettrica: NON collegata", Palette.RED])
+		elif d.is_power_node():
+			var links := 0
+			var nearest: Structure = null
+			for n in Logistics.power_nodes():
+				if Logistics.nodes_linked(center, d.link_radius, n):
+					links += 1
+					if nearest == null or center.distance_to(n.center()) < center.distance_to(nearest.center()):
+						nearest = n
+			if nearest:
+				st["power_line"] = {"to": nearest.center(), "ok": true}
+			if d.energy_output > 0.0:
+				lines.append(["Produce %s energia" % StructureInfo._n(d.energy_output), Palette.GREEN])
+			lines.append(["Collegato a %d nodi della rete" % links if links > 0 else "Nessun nodo vicino: rete separata",
+				Palette.GREEN if links > 0 or d.energy_output > 0.0 else Palette.RED])
 	return lines

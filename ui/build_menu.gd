@@ -26,8 +26,7 @@ func _on_mode(m: int, def: Resource) -> void:
 
 
 func _rebuild() -> void:
-	for c in _list.get_children():
-		c.queue_free()
+	UITheme.clear(_list)
 	_list.add_child(UITheme.title_label("COSTRUISCI", 10, Palette.FOG))
 	var i := 1
 	for d in GameState.buildable_defs():

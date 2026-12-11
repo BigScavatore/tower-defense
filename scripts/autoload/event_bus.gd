@@ -10,6 +10,7 @@ signal wave_ended(wave: int)
 signal wave_closed(wave: int)
 signal wave_preview_ready(info: Dictionary)
 signal game_over()
+signal flag_unlocked(flag: StringName)
 
 # Economia
 signal money_changed(money: float)

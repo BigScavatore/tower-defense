@@ -16,8 +16,7 @@ func _ready() -> void:
 
 
 func _on_info(lines: Array) -> void:
-	for c in _box.get_children():
-		c.queue_free()
+	UITheme.clear(_box)
 	visible = not lines.is_empty()
 	for l in lines:
 		var lab := UITheme.label(l[0], 14, l[1])

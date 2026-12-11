@@ -20,7 +20,7 @@ func reset() -> void:
 
 func record(uid: int) -> Dictionary:
 	if not records.has(uid):
-		records[uid] = {"damage": 0.0, "kills": 0, "spent": 0.0, "time": {}}
+		records[uid] = {"damage": 0.0, "kills": 0, "spent": 0.0, "time": {}, "energy": 0.0, "ammo": 0.0}
 	return records[uid]
 
 
@@ -44,3 +44,11 @@ func _on_enemy_killed(_enemy: Node, killer: Node) -> void:
 func add_time(uid: int, reason: StringName, dt: float) -> void:
 	var t: Dictionary = record(uid)["time"]
 	t[reason] = t.get(reason, 0.0) + dt
+
+
+func add_energy(uid: int, amount: float) -> void:
+	record(uid)["energy"] += amount
+
+
+func add_ammo(uid: int, amount: float) -> void:
+	record(uid)["ammo"] += amount

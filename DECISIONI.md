@@ -47,3 +47,17 @@ leggibile per il giocatore.
   il suggerimento dice quando arriva.
 - Demolire restituisce il 50% del valore residuo (costo × stato) e il rimborso è registrato
   alla voce "rimborsi".
+
+## Energia (Tappa 3)
+- **La Base produce un po' di energia** (6) con raggio 5: le prime torri vicino alla Base
+  funzionano subito quando compare l'energia, senza che il gioco "si rompa".
+- Due nodi (Base, Generatore, Traliccio) sono collegati se la distanza è entro il **raggio
+  maggiore** dei due. Una torre è collegata se è entro il raggio di un nodo.
+- Ogni torre si collega al nodo raggiungibile con **meno tralicci** dal generatore più vicino.
+  Perdita: ogni traliccio attraversato richiede il 2% in più (fattore 0,98^n).
+- Rapporto di rete = produzione / richiesta (max 100%): tutte le torri della rete sparano con
+  quella frazione della cadenza.
+- L'icona fulmine compare quando l'energia ricevuta è insufficiente (assente o parziale).
+- Nel livello Rete (tasto E, automatico in modalità Rete) i collegamenti sono azzurri e le
+  strutture colorate per energia: verde piena, giallo parziale, rosso assente/scollegata.
+- Il calcolo della rete gira 4 volte al secondo e subito dopo ogni costruzione/demolizione.

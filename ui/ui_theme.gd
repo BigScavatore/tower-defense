@@ -73,3 +73,10 @@ static func label(text: String, size := 15, color := Palette.WHITE) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	return l
+
+
+## Svuota subito un contenitore (così le dimensioni si aggiornano nello stesso frame).
+static func clear(box: Node) -> void:
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()

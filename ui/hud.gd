@@ -14,6 +14,7 @@ func _ready() -> void:
 	_add(preload("res://ui/build_menu.gd"))
 	_add(preload("res://ui/side_panel.gd"))
 	_add(preload("res://ui/banner.gd"))
+	_add(preload("res://ui/layer_legend.gd"))
 	_paused = UITheme.title_label("PAUSA", 28, Palette.WHITE)
 	_paused.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_paused.position.y = 70

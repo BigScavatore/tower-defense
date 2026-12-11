@@ -7,6 +7,7 @@ script = ExtResource("1")
 start_money = 150.0
 base_max_health = 20
 base_cell = Vector2i(23, 17)
+start_flags = PackedStringArray("start", "energy")
 pylon_loss = 0.02
 refill_interval = 1.0
 transport_cost_per_tile = 0.02

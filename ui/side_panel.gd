@@ -92,8 +92,7 @@ func _refresh() -> void:
 	_title.text = d.display_name.to_upper()
 	var sector_name: String = GameState.world.map.sectors[s.sector].display_name if GameState.world.map.sectors.has(s.sector) else ""
 	_sub.text = "#%d  ·  %s" % [s.uid, sector_name]
-	for c in _grid.get_children():
-		c.queue_free()
+	UITheme.clear(_grid)
 	var is_base := d.category == StructureData.Category.BASE
 	# stato attuale
 	var icons := StructureView.status_icons(s)

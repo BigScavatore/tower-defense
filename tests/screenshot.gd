@@ -25,8 +25,19 @@ func _run() -> void:
 		gs.start_wave()
 	if scenario == "select":
 		bus.request_select.emit(gs.world.map.structure_at(Vector2i(20, 18)))
+	if scenario == "network":
+		gs.money += 2000
+		gs.world.place_structure(gs.defs[&"generator"], Vector2i(29, 22))
+		for c in [Vector2i(29, 21), Vector2i(30, 21), Vector2i(28, 21)]:
+			gs.world.place_structure(gs.defs[&"laser"], c)
+		gs.world.place_structure(gs.defs[&"pylon"], Vector2i(26, 21))
+		gs.world.place_structure(gs.defs[&"laser"], Vector2i(17, 15))
+		bus.request_mode.emit(2, null)
+		scenario = "build_mouse"
 	if scenario == "build":
 		bus.request_mode.emit(1, gs.defs[&"cannon"])
+		scenario = "build_mouse"
+	if scenario == "build_mouse":
 		var cam: Camera2D = main.get_node("Camera")
 		var cell := Vector2i(20, 15)
 		var wp: Vector2 = gs.world.map.cell_to_world(cell)

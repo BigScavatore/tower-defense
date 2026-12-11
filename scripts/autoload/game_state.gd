@@ -35,10 +35,18 @@ func reset() -> void:
 	wave = 1
 	phase = Phase.PREP
 	base_health = balance.base_max_health
-	flags = {&"start": true}
+	flags = {}
+	for f in balance.start_flags:
+		flags[StringName(f)] = true
 	structures.clear()
 	enemies.clear()
 	next_uid = 1
+
+
+func unlock(flag: StringName) -> void:
+	if not flags.has(flag):
+		flags[flag] = true
+		EventBus.flag_unlocked.emit(flag)
 
 
 func is_unlocked(flag: StringName) -> bool:
