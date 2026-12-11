@@ -3,7 +3,8 @@
 Ogni elemento grafico ha un nome. Se in questa cartella c'è un PNG con quel nome, il gioco lo
 usa al posto del segnaposto. I segnaposto sono pixel art in bianco e nero: personaggi, torri,
 edifici, icone e Base sono disegnati a mano in `assets/pixelart/<nome>.txt`
-(k nero, d grigio scuro, l grigio chiaro, w bianco, . vuoto), il resto è generato da
+(k nero, d grigio scuro, l grigio chiaro, w bianco, . vuoto; i nemici e il ritratto sono
+composti dagli script in `tools/`), il resto è generato da
 `scripts/view/art.gd`. I PNG vanno già ingranditi x2 (dimensioni a schermo indicate sotto),
 con pixel netti e solo toni di grigio.
 

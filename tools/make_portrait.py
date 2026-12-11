@@ -1,128 +1,136 @@
-"""Compone il ritratto di Kira (64x64) con primitive a pixel interi e lo salva in
-assets/pixelart/portrait_engineer.txt. Il file di testo resta la fonte modificabile a mano."""
-import math
-W = H = 64
-g = [['d'] * W for _ in range(H)]
+"""Ritratto di Kira, ingegnera capo (128x128), stile anime da visual novel anni 2000.
+Salva assets/pixelart/portrait_engineer.txt (ritoccabile a mano)."""
+import os
+from pixlib import Canvas, write
 
-def px(x, y, c):
-    if 0 <= x < W and 0 <= y < H:
-        g[y][x] = c
+S = 128
+c = Canvas(S, S, 'd')
 
-def ellipse(cx, cy, rx, ry, c):
-    for y in range(H):
-        for x in range(W):
-            if ((x + .5 - cx) / rx) ** 2 + ((y + .5 - cy) / ry) ** 2 <= 1:
-                g[y][x] = c
+# sfondo: retino a puntini e cerchio tecnico
+for y in range(S):
+    for x in range(S):
+        if (x % 4 == 0 and y % 4 == 0) or ((x + 2) % 4 == 0 and (y + 2) % 4 == 0 and (x * y) % 3 == 0):
+            c.g[y][x] = 'k'
+for r, t in ((58, 'k'), (54, 'l')):
+    for a in range(360):
+        import math
+        if t == 'l' and a % 6 > 2:
+            continue
+        c.px(64 + math.cos(math.radians(a)) * r, 58 + math.sin(math.radians(a)) * r, t)
 
-def poly(pts, c):
-    n = len(pts)
-    for y in range(H):
-        for x in range(W):
-            X, Y = x + .5, y + .5
-            ins = False
-            j = n - 1
-            for i in range(n):
-                xi, yi = pts[i]; xj, yj = pts[j]
-                if (yi > Y) != (yj > Y) and X < (xj - xi) * (Y - yi) / (yj - yi) + xi:
-                    ins = not ins
-                j = i
-            if ins:
-                g[y][x] = c
+# capelli dietro, lunghi oltre le spalle
+c.poly([(28, 26), (100, 26), (112, 80), (118, 128), (10, 128), (16, 80)], 'l')
+c.poly([(16, 80), (26, 70), (22, 128), (10, 128)], 'l', 'd')
+c.poly([(112, 80), (102, 70), (106, 128), (118, 128)], 'l', 'd')
 
-def line(x0, y0, x1, y1, c):
-    n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
-    for i in range(n + 1):
-        t = i / n
-        px(round(x0 + (x1 - x0) * t), round(y0 + (y1 - y0) * t), c)
+# giacca da meccanica con colletto alto, sciarpa chiara e stemma
+c.poly([(6, 128), (20, 112), (48, 104), (80, 104), (108, 112), (122, 128)], 'k')
+c.poly([(10, 128), (22, 114), (48, 107), (64, 120), (80, 107), (106, 114), (118, 128)], 'd')
+c.poly([(44, 106), (64, 118), (84, 106), (80, 114), (64, 126), (48, 114)], 'w')
+c.path([(44, 106), (64, 118), (84, 106)], 'k')
+c.path([(52, 112), (64, 122), (76, 112)], 'l')
+for x in (26, 102):
+    c.ellipse(x, 120, 3, 3, 'l'); c.px(x, 120, 'k')
+c.line(14, 124, 40, 112, 'l'); c.line(114, 124, 88, 112, 'l')
 
-# sfondo: retino puntinato
-for y in range(H):
-    for x in range(W):
-        if (x + y * 3) % 7 == 0 and (x * y) % 3 == 0:
-            g[y][x] = 'k'
-# capelli dietro: lunghi fin oltre le spalle
-poly([(14, 14), (50, 14), (56, 40), (58, 64), (6, 64), (8, 40)], 'l')
-# giacca da meccanica e sciarpa
-poly([(4, 64), (10, 56), (24, 52), (40, 52), (54, 56), (60, 64)], 'k')
-poly([(6, 64), (11, 57), (24, 54), (32, 60), (40, 54), (53, 57), (58, 64)], 'd')
-poly([(22, 53), (32, 59), (42, 53), (40, 57), (32, 63), (24, 57)], 'w')
-line(22, 53, 32, 59, 'k'); line(42, 53, 32, 59, 'k')
-for x, y in ((13, 60), (51, 60)):
-    px(x, y, 'l')
-# collo
-poly([(27, 44), (37, 44), (37, 53), (32, 56), (27, 53)], 'w')
-line(28, 49, 36, 49, 'l')
-# viso: guance tonde e mento piccolo
-poly([(18, 22), (46, 22), (46, 33), (44, 40), (39, 46), (34, 50), (30, 50), (25, 46), (20, 40), (18, 33)], 'w')
-# frangia a ciocche irregolari
-poly([(15, 12), (49, 12), (50, 22), (47, 29), (45, 23), (42, 27), (39, 22), (35, 26), (32, 21),
-      (29, 26), (25, 22), (22, 27), (19, 23), (17, 29), (14, 22)], 'l')
-ellipse(32, 14, 19, 9, 'l')
+# collo con ombra sotto il mento
+c.poly([(54, 86), (74, 86), (74, 106), (64, 112), (54, 106)], 'w')
+c.poly([(54, 92), (74, 92), (74, 98), (54, 98)], 'l', 'w')
+
+# viso ovale con mento piccolo
+c.poly([(36, 44), (92, 44), (92, 66), (88, 80), (78, 92), (68, 100), (60, 100), (50, 92), (40, 80), (36, 66)], 'w')
+
+# frangia a ciocche
+c.ellipse(64, 30, 38, 20, 'l')
+c.poly([(28, 24), (100, 24), (102, 44), (95, 58), (91, 46), (85, 54), (79, 44), (71, 52), (65, 42),
+        (59, 52), (51, 44), (45, 54), (39, 46), (33, 58), (27, 44)], 'l')
 # ciocche laterali che incorniciano il viso
-poly([(14, 20), (19, 24), (19, 44), (17, 56), (13, 60), (12, 40)], 'l')
-poly([(50, 20), (45, 24), (45, 44), (47, 56), (51, 60), (52, 40)], 'l')
-# riflesso "anello d'angelo" e linee delle ciocche
-for x in range(20, 45):
-    if x % 5 != 0:
-        px(x, 11 + (abs(x - 32) // 6), 'w')
-for (a, b) in ((22, 27), (29, 26), (35, 26), (42, 27), (17, 29), (47, 29)):
-    line(a, b, a + (1 if a < 32 else -1) * 2, 15, 'd')
-line(15, 30, 15, 56, 'd'); line(49, 30, 49, 56, 'd')
-# ciuffo ribelle (ahoge)
-line(33, 6, 36, 2, 'l'); line(36, 2, 40, 1, 'l'); line(34, 6, 37, 3, 'l')
-# fermaglio a forma di ingranaggio
-ellipse(46.5, 19.5, 2.6, 2.6, 'w'); px(46, 19, 'k'); px(47, 19, 'k')
-for d in ((-3, 0), (3, 0), (0, -3), (0, 3)):
-    px(46 + d[0] + (1 if d[0] > 0 else 0), 19 + d[1] + (1 if d[1] > 0 else 0), 'w')
+c.poly([(28, 40), (38, 48), (38, 88), (34, 110), (26, 120), (24, 80)], 'l')
+c.poly([(100, 40), (90, 48), (90, 88), (94, 110), (102, 120), (104, 80)], 'l')
+# linee delle ciocche
+for (x0, y0, x1, y1) in ((45, 54, 49, 30), (59, 52, 61, 28), (71, 52, 69, 28), (85, 54, 81, 30),
+                         (33, 58, 37, 32), (95, 58, 91, 32), (30, 60, 30, 112), (98, 60, 98, 112),
+                         (34, 70, 33, 104), (94, 70, 95, 104), (52, 30, 50, 40), (78, 30, 80, 40)):
+    c.line(x0, y0, x1, y1, 'd')
+# riflesso lucido sui capelli ("anello d'angelo")
+for x in range(38, 92):
+    dy = abs(x - 64) // 9
+    if (x // 3) % 3 != 0:
+        c.px(x, 20 + dy, 'w')
+        if (x // 3) % 3 == 1:
+            c.px(x, 21 + dy, 'w')
+# ciuffo ribelle
+c.path([(66, 12), (70, 4), (78, 1), (82, 4)], 'l', 2)
+c.path([(68, 12), (72, 6), (78, 4)], 'd')
+# fermaglio a ingranaggio
+c.ellipse(92, 38, 5.5, 5.5, 'w')
+for dx, dy in ((0, -7), (0, 7), (-7, 0), (7, 0), (-5, -5), (5, 5), (-5, 5), (5, -5)):
+    c.rect(92 + dx - 1, 38 + dy - 1, 3, 3, 'w')
+c.ellipse(92, 38, 2.2, 2.2, 'k')
 
-# Occhio destro disegnato a mano (12x12): ciglia folte che si allungano all'esterno,
-# iride grande e scura con pupilla, luce riflessa in basso. Il sinistro è lo specchio.
+# occhi: grandi, verticali, ciglia folte ad arco, iride sfumata a retino, tre riflessi
 EYE = [
-    "....kkkkkk..",
-    "..kkkkkkkkkk",
-    ".kkkkkkkkkk.",
-    "..kddddddk..",
-    "..dkkkkkkd..",
-    ".ddkkkkkkdd.",
-    ".dddkkkkddd.",
-    ".dddkkkkddd.",
-    ".ddddkkdddd.",
-    ".lddddddddl.",
-    "..llllllll..",
-    "...dddddd...",
-    ".......ll...",
+    ".......kkkkkkkk.........",
+    ".....kkkkkkkkkkkkk......",
+    "...kkkkkkkkkkkkkkkkkk...",
+    "..kkkkkkkkkkkkkkkkkkkkk.",
+    ".kkkk.kkdddddddkk..kkkkk",
+    ".kk...kddddddddddk....kk",
+    "......kdddddddddddk.....",
+    ".....kdkkkkkkkkkkdk.....",
+    ".....kdkkkkkkkkkkkdk....",
+    ".....kddkkkkkkkkkkdk....",
+    ".....kdddkkkkkkkkddk....",
+    ".....kddddkkkkkkdddk....",
+    ".....kddddkkkkkkdddk....",
+    ".....kddddkkkkkkdddk....",
+    ".....kdddddkkkkddddk....",
+    ".....kdddddddddddddk....",
+    ".....kldldldldldldlk....",
+    "......kllllllllllllk....",
+    "......klllllllllllk.....",
+    ".......kkllllllkk.......",
+    ".........kkkkkk.........",
+    "........................",
+    "..................dd....",
+    "...........dddddd.......",
 ]
+# retino nella metà bassa dell'iride
+for i, row in enumerate(EYE):
+    if 10 <= i <= 15:
+        EYE[i] = ''.join(('l' if ch == 'd' and (j + i) % 2 == 0 else ch) for j, ch in enumerate(row))
 
 
 def eye(x0, y0, mirror):
-    for j, row in enumerate(EYE):
-        r = row[::-1] if mirror else row
-        for i, c in enumerate(r):
-            if c != '.':
-                px(x0 + i, y0 + j, c)
-    # riflessi: grande in alto a sinistra, piccolo in basso a destra (stessa luce per entrambi)
-    for d in ((3, 4), (4, 4), (3, 5), (4, 5), (3, 6)):
-        px(x0 + d[0], y0 + d[1], 'w')
-    px(x0 + 8, y0 + 8, 'w')
-    px(x0 + 7, y0 + 9, 'w')
-    # sopracciglio sottile
-    for i in range(5):
-        px(x0 + 3 + i, y0 - 4 + (0 if 1 <= i <= 3 else 1), 'd')
+    c.stamp(EYE, x0, y0, mirror)
+    ox = (lambda i: x0 + (len(EYE[0]) - 1 - i)) if mirror else (lambda i: x0 + i)
+    # riflessi: grande in alto (verso la luce), medio a lato, piccolo in basso
+    for dx in range(4):
+        for dy in range(5):
+            if not (dx in (0, 3) and dy in (0, 4)):
+                c.px(x0 + 8 + dx, y0 + 7 + dy, 'w')
+    c.rect(x0 + 15, y0 + 9, 2, 2, 'w')
+    c.px(x0 + 14, y0 + 16, 'w'); c.px(x0 + 15, y0 + 16, 'w')
+    # sopracciglio sottile, mezzo nascosto dalla frangia
+    for i in range(10):
+        c.px(ox(6 + i), y0 - 6 - (1 if 2 <= i <= 6 else 0), 'd')
 
 
-eye(19, 29, True)
-eye(33, 29, False)
-# naso, bocca sorridente, guance arrossate
-px(32, 41, 'l'); px(32, 42, 'l')
-for x in (30, 31, 32, 33):
-    px(x, 46, 'd')
-px(29, 45, 'd'); px(34, 45, 'd')
-for i in range(3):
-    px(20 + i * 2, 44 - i, 'l'); px(40 + i * 2, 42 + i, 'l')
+eye(38, 58, False)
+eye(66, 58, True)
+
+# naso, bocca dolce, guance arrossate a tratteggio
+c.line(64, 80, 65, 83, 'l')
+c.path([(58, 90), (61, 91), (67, 91), (70, 90)], 'd')
+c.px(63, 92, 'l'); c.px(64, 92, 'l'); c.px(65, 92, 'l')
+for i in range(4):
+    c.line(42 + i * 3, 86, 44 + i * 3, 83, 'l')
+    c.line(78 + i * 3, 86, 80 + i * 3, 83, 'l')
+
 # cornice
-for i in range(W):
-    px(i, 0, 'k'); px(i, H - 1, 'k'); px(0, i, 'k'); px(W - 1, i, 'k')
+for i in range(S):
+    for t in (0, 1):
+        c.px(i, t, 'k'); c.px(i, S - 1 - t, 'k'); c.px(t, i, 'k'); c.px(S - 1 - t, i, 'k')
 
-with open('assets/pixelart/portrait_engineer.txt', 'w') as f:
-    f.write('; Kira, ingegnera capo (64x64). Generato da tools/make_portrait.py, ritoccabile a mano.\n')
-    f.write('\n'.join(''.join(r) for r in g) + '\n')
+os.chdir(os.path.join(os.path.dirname(__file__), '..'))
+write('assets/pixelart/portrait_engineer.txt', 'Kira, ingegnera capo (128x128). Generato da tools/make_portrait.py, ritoccabile a mano.', c, None, scale=1)

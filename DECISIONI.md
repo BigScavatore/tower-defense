@@ -154,8 +154,9 @@ leggibile per il giocatore.
 - **Pixel netti, niente sfumature**: 4 toni (nero, grigio scuro, grigio chiaro, bianco), filtro
   "nearest". Ogni pixel dei disegni è un blocco 2x2 a zoom 1; gli scatti di zoom (0,5 / 1 /
   1,5 / 2) tengono i pixel quadrati (1, 2, 3, 4 pixel a schermo).
-- Definizione: casella 32x32 pixel di disegno (64 px a schermo), **Base 64x64**, personaggi
-  **32x48**, ritratto dell'ingegnera **48x48** mostrato x3 (144 px).
+- Definizione: casella 32x32 pixel di disegno (64 px a schermo), **Base 64x64**.
+  I **personaggi hanno il doppio della risoluzione** (pixel 1:1 a zoom 1): nemici **64x96**,
+  ritratto dell'ingegnera **128x128**. Ogni disegno dichiara la sua scala con `@scale` (1 o 2).
 - **Personaggi, torri, edifici, icone e Base disegnati a mano pixel per pixel** in file di
   testo (`assets/pixelart/*.txt`: k nero, d grigio scuro, l grigio chiaro, w bianco, . vuoto).
   Si modificano con qualsiasi editor di testo; un PNG con lo stesso nome in `assets/sprites/`
@@ -163,10 +164,10 @@ leggibile per il giocatore.
 - **Due stili di personaggio**:
   - **alleati in stile anime** sul modello del character design dei visual novel anni 2000
     (occhi grandi e verticali con riflessi, lineamenti morbidi, capelli lunghi a ciocche,
-    ciuffo ribelle): per ora l'unico alleato è l'ingegnera Kira, ritratto 64x64 mostrato x2,
+    ciuffo ribelle): per ora l'unico alleato è l'ingegnera Kira, ritratto 128x128,
     composto da `tools/make_portrait.py` e ritoccabile a mano;
-  - **nemici come demoni mostruosi** in stile sparatutto infernale anni '90, con design
-    originali: Fante diavoletto con corna ricurve, zanne e artigli; Veloce segugio infernale
+  - **nemici come demoni mostruosi** in stile sparatutto infernale anni '90 (composti da
+    `tools/make_monsters.py` con `tools/pixlib.py`), con design originali: Fante diavoletto con corna ricurve, zanne e artigli; Veloce segugio infernale
     scheletrico; Corazzato bruto con piastre di metallo imbullonate; Volante gargoyle alato.
   - Animazione a **2 pose** (passo / battito d'ali) come gli invasori di Space Invaders; da
     feriti sotto metà vita gli occhi si spalancano (sezione `@hurt` del disegno).

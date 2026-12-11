@@ -33,7 +33,9 @@ static func _hand_drawn(name: String, scale := PX) -> Image:
 		return null
 	var art := _read_pixelart(name)
 	var img: Image = _pixelart_image(art["base"])
-	img.resize(img.get_width() * scale, img.get_height() * scale, Image.INTERPOLATE_NEAREST)
+	var sc: int = art["scale"] if art["scale"] != PX else scale
+	if sc > 1:
+		img.resize(img.get_width() * sc, img.get_height() * sc, Image.INTERPOLATE_NEAREST)
 	return img
 
 
@@ -616,14 +618,18 @@ static func _read_pixelart(name: String) -> Dictionary:
 	var base: Array = []
 	var hurt: Array = []
 	var hurt_at := Vector2i.ZERO
+	var scale := PX
 	var cur := base
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		push_error("Disegno mancante: " + path)
-		return {"base": ["k"], "hurt": [], "hurt_at": hurt_at}
+		return {"base": ["k"], "hurt": [], "hurt_at": hurt_at, "scale": PX}
 	while not f.eof_reached():
 		var line := f.get_line().rstrip("\r")
 		if line.begins_with(";") or line.strip_edges() == "":
+			continue
+		if line.begins_with("@scale"):
+			scale = int(line.split(" ", false)[1])
 			continue
 		if line.begins_with("@hurt"):
 			var parts := line.split(" ", false)
@@ -631,7 +637,7 @@ static func _read_pixelart(name: String) -> Dictionary:
 			cur = hurt
 			continue
 		cur.append(line)
-	return {"base": base, "hurt": hurt, "hurt_at": hurt_at}
+	return {"base": base, "hurt": hurt, "hurt_at": hurt_at, "scale": scale}
 
 
 static func _pixelart_image(rows: Array, overlay: Array = [], at := Vector2i.ZERO) -> Image:
@@ -656,22 +662,22 @@ static func _pixelart_image(rows: Array, overlay: Array = [], at := Vector2i.ZER
 
 ## Secondo fotogramma dell'animazione (stile sala giochi: 2 pose che si alternano).
 ## A terra: la gamba sinistra si alza di un pixel. In volo: le ali si abbassano di un pixel.
-static func _second_frame(img: Image, flying: bool) -> Image:
+static func _second_frame(img: Image, flying: bool, step := 1) -> Image:
 	var out := img.duplicate() as Image
 	var W := img.get_width()
 	var H := img.get_height()
 	if flying:
-		for y in range(H - 1, 0, -1):
+		# le ali (ai lati, metà alta) si abbassano
+		for y in range(H - 1, step - 1, -1):
 			for x in W:
-				if (x < 10 or x > 21) and y < 24:
-					out.set_pixel(x, y, img.get_pixel(x, y - 1))
+				if (x < W * 0.33 or x > W * 0.67) and y < H * 0.55:
+					out.set_pixel(x, y, img.get_pixel(x, y - step))
 	else:
+		# la gamba sinistra si alza
 		var start := int(H * 0.68)
-		for y in range(start, H - 1):
+		for y in range(start, H):
 			for x in range(0, W / 2):
-				out.set_pixel(x, y, img.get_pixel(x, y + 1))
-		for x in range(0, W / 2):
-			out.set_pixel(x, H - 1, Color(0, 0, 0, 0))
+				out.set_pixel(x, y, img.get_pixel(x, y + step) if y + step < H else Color(0, 0, 0, 0))
 	return out
 
 
@@ -680,10 +686,12 @@ static func enemy(d: EnemyData, hurt := false, frame := 0) -> Texture2D:
 	var name := base + ("_hurt" if hurt else "") + ("_b" if frame == 1 else "")
 	return _fetch(name, func():
 		var art := _read_pixelart(base)
+		var sc: int = art["scale"]
 		var img: Image = _pixelart_image(art["base"], art["hurt"] if hurt else [], art["hurt_at"])
 		if frame == 1:
-			img = _second_frame(img, d.flying)
-		img.resize(img.get_width() * PX, img.get_height() * PX, Image.INTERPOLATE_NEAREST)
+			img = _second_frame(img, d.flying, 2 if sc == 1 else 1)
+		if sc > 1:
+			img.resize(img.get_width() * sc, img.get_height() * sc, Image.INTERPOLATE_NEAREST)
 		return img)
 
 
@@ -726,7 +734,9 @@ static func portrait() -> Texture2D:
 	return _fetch("portrait_engineer", func():
 		var art := _read_pixelart("portrait_engineer")
 		var img: Image = _pixelart_image(art["base"])
-		img.resize(img.get_width() * 2, img.get_height() * 2, Image.INTERPOLATE_NEAREST)
+		var sc: int = art["scale"]
+		if sc > 1:
+			img.resize(img.get_width() * sc, img.get_height() * sc, Image.INTERPOLATE_NEAREST)
 		return img)
 
 
