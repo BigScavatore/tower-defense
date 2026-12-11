@@ -18,5 +18,5 @@ factory_cost_per_unit = 0.25
 factory_radius = 4.0
 max_health = 100.0
 shape = 7
-palette_color = &"orange"
+palette_color = &"soft"
 sprite_name = "building_factory"

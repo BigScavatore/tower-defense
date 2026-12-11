@@ -149,3 +149,28 @@ leggibile per il giocatore.
   altrimenti le ondate avanzate diventano impossibili da finanziare.
 - L'avviso grande "Preparazione" compare solo all'ondata 1: dopo, al suo posto c'è il rapporto.
 - Il dialogo dell'ingegnera sta in basso al centro per non coprire il menu Costruisci.
+
+## Revisione grafica: bianco e nero ad alta definizione
+- **Tutto in scala di grigi** (`ui/palette.gd`). Il significato non è più affidato al colore:
+  - ciò che richiede attenzione è il **più chiaro e contrastato** (problemi, avvisi), ciò che va
+    bene è in tono calmo;
+  - casella non valida = tratteggio con una **X**, valida = contorno pieno;
+  - collegato = linea piena, non collegato o parziale = **tratteggio**; assente = X;
+  - tabella Strutture: migliori con **▲** su riga scura, peggiori con **▼** su riga chiara;
+  - soldi negativi con "▼ IN ROSSO", problemi con "!!" / "!" / "·" per gravità.
+- **Caselle da 64x64 px** (prima 16x16), Base 128x128. La camera parte a zoom 0,85 (scatti
+  0,5 / 0,65 / 0,85 / 1 / 1,25). Con l'alta definizione il filtro è lineare con mipmap.
+- Segnaposto disegnati via codice con un piccolo motore (`scripts/view/painter.gd`):
+  sovracampionamento x2, chiaroscuro con luce dall'alto a sinistra, contorno a inchiostro,
+  grana, graffi, aloni luminosi. Si generano in meno di mezzo secondo all'avvio.
+- Ambientazione: tecnologia avanzata in un mondo in rovina con elementi fantasy.
+  Cristalli d'etere (giacimenti, nucleo della Base, Laser), rune (Rallentatore, pilastri),
+  rottami, sacchetti di sabbia, lamiere rivettate, strada d'asfalto consumato su terra secca.
+  Nemici chibi: Fante incappucciato con cornetti, Veloce con orecchie da volpe e sciarpa,
+  Corazzato con elmo e spallacci, Volante con ali meccaniche e occhialoni.
+- Attorno ai settori c'è una **cornice di terra di nessuno** (3 caselle) con rovine, relitti,
+  alberi morti e pilastri runici: solo decorazione, non costruibile.
+- Caratteri: **Saira Stencil One** per i titoli (stencil militare, al posto del pixel font che
+  non si sposa con l'alta definizione) e **Chakra Petch** per testi e numeri.
+- Interfaccia stile terminale: pannelli neri con bordo sottile; i pulsanti si invertono
+  (nero su bianco) al passaggio e quando sono attivi; "Avvia ondata" è bianco pieno.

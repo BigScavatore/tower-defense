@@ -18,6 +18,6 @@ factory_rate = 1.5
 factory_cost_per_unit = 0.4
 max_health = 100.0
 shape = 9
-palette_color = &"blue"
+palette_color = &"light"
 sprite_name = "structure_base"
 size = Vector2i(2, 2)

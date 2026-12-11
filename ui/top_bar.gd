@@ -15,7 +15,7 @@ var _energy_info := {"produced": 0.0, "required": 0.0}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	custom_minimum_size.y = 44
+	custom_minimum_size.y = 64
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 22)
 	add_child(row)
@@ -27,10 +27,10 @@ func _ready() -> void:
 	mid.alignment = BoxContainer.ALIGNMENT_CENTER
 	mid.add_theme_constant_override("separation", 2)
 	row.add_child(mid)
-	_mode = UITheme.title_label("", 12, Palette.YELLOW)
+	_mode = UITheme.title_label("", 12, Palette.ACCENT)
 	_mode.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid.add_child(_mode)
-	_phase = UITheme.label("", 13, Palette.FOG)
+	_phase = UITheme.label("", 13, Palette.SOFT)
 	_phase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid.add_child(_phase)
 	_wave = _stat(row, "Numero di ondata e nemici in arrivo.")
@@ -55,20 +55,20 @@ func _on_mode(m: int, def: Resource) -> void:
 	if m == Mode.BUILD and def:
 		t += ": " + def.display_name.to_upper()
 	_mode.text = t
-	_mode.add_theme_color_override("font_color", Palette.RED if m == Mode.DEMOLISH else Palette.YELLOW)
+	_mode.add_theme_color_override("font_color", Palette.BAD if m == Mode.DEMOLISH else Palette.ACCENT)
 
 
 func _process(_d: float) -> void:
-	_money.text = "Soldi  %d" % int(GameState.money)
-	_money.add_theme_color_override("font_color", Palette.RED if GameState.money < 0 else Palette.YELLOW)
+	_money.text = ("Soldi  %d" % int(GameState.money)) + ("  ▼ IN ROSSO" if GameState.money < 0 else "")
+	_money.add_theme_color_override("font_color", Palette.BAD if GameState.money < 0 else Palette.ACCENT)
 	_forecast.text = "Saldo previsto  %s" % Rules.fmt_money(_forecast_value)
-	_forecast.add_theme_color_override("font_color", Palette.GREEN if _forecast_value >= 0 else Palette.RED)
+	_forecast.add_theme_color_override("font_color", Palette.GOOD if _forecast_value >= 0 else Palette.BAD)
 	_energy.visible = GameState.is_unlocked(&"energy")
 	var p: float = _energy_info["produced"]
 	var r: float = _energy_info["required"]
 	var off: int = _energy_info.get("unpowered", 0)
 	_energy.text = "Energia  %d / %d" % [int(round(p)), int(round(r))] + ("  (%d scollegate)" % off if off > 0 else "")
-	_energy.add_theme_color_override("font_color", Palette.GREEN if p >= r and off == 0 else (Palette.ORANGE if p >= r else Palette.RED))
+	_energy.add_theme_color_override("font_color", Palette.GOOD if p >= r and off == 0 else (Palette.WARN if p >= r else Palette.BAD))
 	var w := "Ondata  %d" % GameState.wave
 	if GameState.phase == GameState.Phase.PREP and not _preview.is_empty():
 		var parts: Array = []
@@ -80,7 +80,7 @@ func _process(_d: float) -> void:
 		w += "  ·  in campo %d" % GameState.enemies.size()
 	_wave.text = w
 	_base.text = "Base  %d/%d" % [GameState.base_health, GameState.balance.base_max_health]
-	_base.add_theme_color_override("font_color", Palette.GREEN if GameState.base_health > GameState.balance.base_max_health / 2 else Palette.RED)
+	_base.add_theme_color_override("font_color", Palette.GOOD if GameState.base_health > GameState.balance.base_max_health / 2 else Palette.BAD)
 	match GameState.phase:
 		GameState.Phase.PREP:
 			_phase.text = "PREPARAZIONE — nessun limite di tempo"
@@ -91,4 +91,4 @@ func _process(_d: float) -> void:
 		GameState.Phase.WAVE: _phase.text = "ONDATA IN CORSO" + ("  —  IN PAUSA" if get_tree().paused else "")
 		_: _phase.text = "BASE DISTRUTTA"
 	var warn := GameState.phase != GameState.Phase.PREP or GameState.money < 0.0
-	_phase.add_theme_color_override("font_color", Palette.ORANGE if warn else Palette.FOG)
+	_phase.add_theme_color_override("font_color", Palette.WARN if warn else Palette.SOFT)

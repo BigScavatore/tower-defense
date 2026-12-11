@@ -22,5 +22,5 @@ targets_air = false
 max_health = 100.0
 wear_per_shot = 0.05
 shape = 4
-palette_color = &"blue"
+palette_color = &"light"
 sprite_name = "tower_slow"

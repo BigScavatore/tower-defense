@@ -21,16 +21,16 @@ var _forecast := 0.0
 func _ready() -> void:
 	visible = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.INK, Palette.STEEL, 0.97))
+	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.BLACK, Palette.MID, 0.97))
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var col := VBoxContainer.new()
 	add_child(col)
 	var head := HBoxContainer.new()
 	col.add_child(head)
-	var t := UITheme.title_label("PANORAMICA", 18, Palette.YELLOW)
+	var t := UITheme.title_label("PANORAMICA", 18, Palette.ACCENT)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
-	head.add_child(UITheme.label("Gioco in pausa  ·  salvataggio automatico a ogni preparazione  ", 14, Palette.FOG))
+	head.add_child(UITheme.label("Gioco in pausa  ·  salvataggio automatico a ogni preparazione  ", 14, Palette.SOFT))
 	var ng := Button.new()
 	ng.text = "Nuova partita"
 	ng.tooltip_text = "Cancella il salvataggio e ricomincia dall'ondata 1."
@@ -131,7 +131,7 @@ func _build_balance() -> void:
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root.add_child(right)
-	right.add_child(UITheme.title_label("REDDITO E COSTI — ULTIME 20 ONDATE", 10, Palette.FOG))
+	right.add_child(UITheme.title_label("REDDITO E COSTI — ULTIME 20 ONDATE", 10, Palette.SOFT))
 	_chart = LineChart.new()
 	_chart.custom_minimum_size = Vector2(400, 300)
 	_chart.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -140,23 +140,23 @@ func _build_balance() -> void:
 
 func _money_row(grid: GridContainer, name: String, last: float, now: float, bold := false) -> void:
 	var sz := 16 if bold else 15
-	grid.add_child(UITheme.label(name, sz, Palette.WHITE if bold else Palette.FOG))
+	grid.add_child(UITheme.label(name, sz, Palette.WHITE if bold else Palette.SOFT))
 	for v in [last, now]:
-		grid.add_child(UITheme.label(Rules.fmt_money(v), sz, Palette.GREEN if v > 0 else (Palette.RED if v < 0 else Palette.FOG)))
+		grid.add_child(UITheme.label(Rules.fmt_money(v), sz, Palette.GOOD if v > 0 else (Palette.BAD if v < 0 else Palette.SOFT)))
 
 
 func _refresh_balance() -> void:
 	UITheme.clear(_balance_box)
 	var last: Dictionary = Stats.last_ledger
 	var now: Dictionary = Stats.ledger
-	_balance_box.add_child(UITheme.title_label("BILANCIO", 12, Palette.YELLOW))
+	_balance_box.add_child(UITheme.title_label("BILANCIO", 12, Palette.ACCENT))
 	var g := GridContainer.new()
 	g.columns = 3
 	g.add_theme_constant_override("h_separation", 28)
 	_balance_box.add_child(g)
-	g.add_child(UITheme.label("Voce", 14, Palette.STEEL))
-	g.add_child(UITheme.label("Ultima ondata", 14, Palette.STEEL))
-	g.add_child(UITheme.label("In corso", 14, Palette.STEEL))
+	g.add_child(UITheme.label("Voce", 14, Palette.MID))
+	g.add_child(UITheme.label("Ultima ondata", 14, Palette.MID))
+	g.add_child(UITheme.label("In corso", 14, Palette.MID))
 	for k in Stats.INCOME_KEYS + Stats.EXPENSE_KEYS:
 		_money_row(g, Stats.KEY_NAMES[k], last.get(k, 0.0), now.get(k, 0.0))
 	_money_row(g, "SALDO OPERATIVO", Stats.operating_balance(last), Stats.operating_balance(now), true)
@@ -164,10 +164,10 @@ func _refresh_balance() -> void:
 		_money_row(g, Stats.KEY_NAMES[k], last.get(k, 0.0), now.get(k, 0.0))
 	_balance_box.add_child(HSeparator.new())
 	var f := UITheme.label("Saldo previsto della prossima ondata:  %s" % Rules.fmt_money(_forecast), 17,
-		Palette.GREEN if _forecast >= 0 else Palette.RED)
+		Palette.GOOD if _forecast >= 0 else Palette.BAD)
 	_balance_box.add_child(f)
-	_balance_box.add_child(UITheme.label("(taglie attese + miniere − manutenzione − munizioni e trasporto dell'ultima ondata)", 13, Palette.FOG))
-	_balance_box.add_child(UITheme.label("Soldi disponibili: %d" % int(GameState.money), 16, Palette.YELLOW))
+	_balance_box.add_child(UITheme.label("(taglie attese + miniere − manutenzione − munizioni e trasporto dell'ultima ondata)", 13, Palette.SOFT))
+	_balance_box.add_child(UITheme.label("Soldi disponibili: %d" % int(GameState.money), 16, Palette.ACCENT))
 	var h: Array = Stats.history.slice(maxi(Stats.history.size() - 20, 0))
 	var inc: Array = []
 	var cost: Array = []
@@ -176,8 +176,8 @@ func _refresh_balance() -> void:
 		inc.append(x["income"])
 		cost.append(x["costs"])
 		lab.append(x["wave"])
-	_chart.set_data([{"name": "Reddito", "color": Palette.GREEN, "values": inc},
-		{"name": "Costi", "color": Palette.RED, "values": cost}], lab)
+	_chart.set_data([{"name": "Reddito", "color": Palette.GOOD, "values": inc},
+		{"name": "Costi", "color": Palette.BAD, "values": cost}], lab)
 
 
 # --- STRUTTURE ------------------------------------------------------------------
@@ -186,7 +186,7 @@ func _build_structures() -> void:
 	var box := VBoxContainer.new()
 	box.name = "Strutture"
 	_tabs.add_child(box)
-	box.add_child(UITheme.label("Clic sull'intestazione per ordinare · clic su una riga per andare alla struttura · verde: migliori 20% · rosso: peggiori 20% (costo per uccisione)", 13, Palette.FOG))
+	box.add_child(UITheme.label("Clic sull'intestazione per ordinare · clic su una riga per andare alla struttura · ▲ riga scura: migliori 20% · ▼ riga chiara: peggiori 20% (costo per uccisione)", 13, Palette.SOFT))
 	_tree = Tree.new()
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_tree.columns = COLS.size()
@@ -261,12 +261,18 @@ func _refresh_structures() -> void:
 		it.set_text(6, ("%d%% %s" % [int(v[6] * 100), StructureInfo.IDLE_NAMES.get(v[8], "") if v[6] > 0.0 else ""]) if v[6] >= 0.0 else "—")
 		it.set_text(7, str(v[7]))
 		var bg := Color(0, 0, 0, 0)
+		var fg := Palette.LIGHT
 		if best.has(s) and not worst.has(s):
-			bg = Color(Palette.GREEN, 0.28)
+			bg = Palette.DIM
+			fg = Palette.WHITE
+			it.set_text(0, "▲ " + v[0])
 		elif worst.has(s):
-			bg = Color(Palette.RED, 0.28)
+			bg = Palette.LIGHT
+			fg = Palette.BLACK
+			it.set_text(0, "▼ " + v[0])
 		for i in COLS.size():
 			it.set_custom_bg_color(i, bg)
+			it.set_custom_color(i, fg)
 	for i in COLS.size():
 		_tree.set_column_title(i, COLS[i] + ((" ▲" if _sort_asc else " ▼") if i == _sort_col else ""))
 
@@ -292,22 +298,22 @@ func _refresh_logistics() -> void:
 	var b := _logistics_box
 	UITheme.clear(b)
 	if GameState.is_unlocked(&"energy"):
-		b.add_child(UITheme.title_label("ENERGIA PER RETE", 11, Palette.ORE))
+		b.add_child(UITheme.title_label("ENERGIA PER RETE", 11, Palette.POWER))
 		if _networks.is_empty():
-			b.add_child(UITheme.label("Nessuna rete elettrica.", 15, Palette.FOG))
+			b.add_child(UITheme.label("Nessuna rete elettrica.", 15, Palette.SOFT))
 		for net in _networks:
 			var ok: bool = net["ratio"] >= 0.999
 			b.add_child(UITheme.label("Rete %d — prodotta %d / richiesta %d (%d%%) — %d nodi, %d consumatori" % [net["id"],
 				int(round(net["produced"])), int(round(net["required"])), int(net["ratio"] * 100), net["nodes"].size(), net["consumers"].size()],
-				15, Palette.GREEN if ok else Palette.RED))
+				15, Palette.GOOD if ok else Palette.BAD))
 		var off := GameState.structures.filter(func(s): return s.data.energy_use > 0.0 and s.is_working() and not s.powered)
 		if not off.is_empty():
-			b.add_child(UITheme.label("Strutture non collegate: " + ", ".join(off.map(func(s): return Advisor.label(s))), 15, Palette.RED))
+			b.add_child(UITheme.label("Strutture non collegate: " + ", ".join(off.map(func(s): return Advisor.label(s))), 15, Palette.BAD))
 	else:
-		b.add_child(UITheme.label("L'energia non è ancora necessaria.", 15, Palette.FOG))
+		b.add_child(UITheme.label("L'energia non è ancora necessaria.", 15, Palette.SOFT))
 	b.add_child(HSeparator.new())
 	if GameState.is_unlocked(&"ammo"):
-		b.add_child(UITheme.title_label("DEPOSITI", 11, Palette.SAND))
+		b.add_child(UITheme.title_label("DEPOSITI", 11, Palette.SUPPLY))
 		for d in GameState.structures:
 			if d.data.is_depot():
 				var row := HBoxContainer.new()
@@ -323,7 +329,7 @@ func _refresh_logistics() -> void:
 				row.add_child(bar)
 				row.add_child(UITheme.label("  %d / %d" % [int(d.stock), int(d.data.depot_capacity)], 15))
 				b.add_child(row)
-		b.add_child(UITheme.title_label("TORRI RIMASTE SENZA MUNIZIONI NELL'ULTIMA ONDATA", 11, Palette.ORANGE))
+		b.add_child(UITheme.title_label("TORRI RIMASTE SENZA MUNIZIONI NELL'ULTIMA ONDATA", 11, Palette.WARN))
 		var any := false
 		for s in GameState.structures:
 			if s.data.uses_ammo():
@@ -334,9 +340,9 @@ func _refresh_logistics() -> void:
 					var btn := _link_button("%s — %ds senza munizioni%s" % [Advisor.label(s), int(t), "" if s.in_depot_range else " (fuori dal raggio dei depositi)"], s)
 					b.add_child(btn)
 		if not any:
-			b.add_child(UITheme.label("Nessuna.", 15, Palette.GREEN))
+			b.add_child(UITheme.label("Nessuna.", 15, Palette.GOOD))
 	else:
-		b.add_child(UITheme.label("Le munizioni non sono ancora necessarie.", 15, Palette.FOG))
+		b.add_child(UITheme.label("Le munizioni non sono ancora necessarie.", 15, Palette.SOFT))
 
 
 func _link_button(text: String, s: Node) -> Button:
@@ -355,11 +361,11 @@ func _refresh_problems() -> void:
 	UITheme.clear(_problems_box)
 	var list := Advisor.problems(_networks)
 	if list.is_empty():
-		_problems_box.add_child(UITheme.label("Nessun problema rilevato.", 16, Palette.GREEN))
+		_problems_box.add_child(UITheme.label("Nessun problema rilevato.", 16, Palette.GOOD))
 	for p in list:
-		var col: Color = [Palette.FOG, Palette.YELLOW, Palette.RED][p["severity"]]
+		var col: Color = [Palette.SOFT, Palette.ACCENT, Palette.BAD][p["severity"]]
 		var btn := Button.new()
-		btn.text = "%s\n    → %s" % [p["text"], p["action"]]
+		btn.text = "%s  %s\n      → %s" % [["·", "!", "!!"][p["severity"]], p["text"], p["action"]]
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.add_theme_color_override("font_color", col)
 		btn.focus_mode = Control.FOCUS_NONE

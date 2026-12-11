@@ -184,7 +184,7 @@ func _run() -> void:
 	var fly = load("res://data/enemies/flying.tres")
 	var lane = world.map.active_lanes()[0]
 	gs.start_wave()
-	var fe = world.spawn_enemy(fly, {"sector": lane["sector"], "points": PackedVector2Array([Vector2(26 * 16, 26 * 16), Vector2(26 * 16, 26 * 16)])}, 1.0)
+	var fe = world.spawn_enemy(fly, {"sector": lane["sector"], "points": PackedVector2Array([Vector2(26 * 64, 26 * 64), Vector2(26 * 64, 26 * 64)])}, 1.0)
 	var hp0: float = fe.hp
 	await frames(40)
 	check(not is_instance_valid(fe) or fe.hp < hp0, "l'Antiaereo colpisce i Volanti")

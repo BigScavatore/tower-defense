@@ -12,5 +12,5 @@ speed = 1.5
 bounty = 7
 base_damage = 1
 flying = true
-palette_color = &"purple"
+palette_color = &"mid"
 sprite_name = "enemy_flying"

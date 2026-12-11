@@ -15,7 +15,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	offset_left = -300
-	offset_top = 52
+	offset_top = 78
 	offset_bottom = -84
 	offset_right = -8
 	var col := VBoxContainer.new()
@@ -23,7 +23,7 @@ func _ready() -> void:
 	add_child(col)
 	var head := HBoxContainer.new()
 	col.add_child(head)
-	_title = UITheme.title_label("", 11, Palette.YELLOW)
+	_title = UITheme.title_label("", 11, Palette.ACCENT)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD
 	head.add_child(_title)
@@ -33,7 +33,7 @@ func _ready() -> void:
 	close.focus_mode = Control.FOCUS_NONE
 	close.pressed.connect(func(): EventBus.request_select.emit(null))
 	head.add_child(close)
-	_sub = UITheme.label("", 13, Palette.FOG)
+	_sub = UITheme.label("", 13, Palette.SOFT)
 	col.add_child(_sub)
 	_status = UITheme.label("", 15)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 
 
 func _row(k: String, v: String, col := Palette.WHITE) -> void:
-	_grid.add_child(UITheme.label(k, 14, Palette.FOG))
+	_grid.add_child(UITheme.label(k, 14, Palette.SOFT))
 	_grid.add_child(UITheme.label(v, 14, col))
 
 
@@ -105,30 +105,30 @@ func _refresh() -> void:
 		_status.text = "Stato: " + ("attiva" if active else "inattiva — " + StructureInfo.IDLE_NAMES.get(r, String(r)))
 		if GameState.phase != GameState.Phase.WAVE:
 			_status.text = "Stato: in attesa dell'ondata" + ("" if icons.is_empty() else " (vedi avvisi)")
-		_status.add_theme_color_override("font_color", Palette.GREEN if active or GameState.phase != GameState.Phase.WAVE else Palette.ORANGE)
+		_status.add_theme_color_override("font_color", Palette.GOOD if active or GameState.phase != GameState.Phase.WAVE else Palette.WARN)
 	else:
 		_status.text = "Stato: " + ("in funzione" if s.is_working() else "ferma")
-		_status.add_theme_color_override("font_color", Palette.GREEN if s.is_working() else Palette.RED)
+		_status.add_theme_color_override("font_color", Palette.GOOD if s.is_working() else Palette.BAD)
 	if s.shutdown:
 		_status.text += "\nFerma: bilancio in rosso!"
 	# righe
 	if GameState.is_unlocked(&"wear") and not is_base:
 		var hp := s.health_pct()
-		_row("Stato (usura)", "%d%%" % int(hp * 100), Palette.GREEN if hp >= 0.5 else Palette.RED)
+		_row("Stato (usura)", "%d%%" % int(hp * 100), Palette.GOOD if hp >= 0.5 else Palette.BAD)
 	if GameState.is_unlocked(&"energy") and d.energy_use > 0:
 		_row("Energia", ("%d%% ricevuta" % int(s.energy_ratio * 100)) if s.powered else "NON COLLEGATA",
-			Palette.GREEN if s.powered and s.energy_ratio >= 0.999 else Palette.RED)
+			Palette.GOOD if s.powered and s.energy_ratio >= 0.999 else Palette.BAD)
 	if GameState.is_unlocked(&"energy") and d.energy_output > 0:
 		_row("Produce", "%s energia" % StructureInfo._n(d.energy_output * s.wear_efficiency()))
 	if GameState.is_unlocked(&"ammo") and d.uses_ammo():
-		_row("Munizioni", "%d / %d" % [int(s.ammo), int(d.ammo_capacity)], Palette.GREEN if s.ammo >= d.ammo_per_shot else Palette.RED)
-		_row("Deposito vicino", "sì" if s.in_depot_range else "NO", Palette.GREEN if s.in_depot_range else Palette.RED)
+		_row("Munizioni", "%d / %d" % [int(s.ammo), int(d.ammo_capacity)], Palette.GOOD if s.ammo >= d.ammo_per_shot else Palette.BAD)
+		_row("Deposito vicino", "sì" if s.in_depot_range else "NO", Palette.GOOD if s.in_depot_range else Palette.BAD)
 	if GameState.is_unlocked(&"ammo") and d.is_depot():
 		_row("Scorta deposito", "%d / %d" % [int(s.stock), int(d.depot_capacity)])
 	if GameState.is_unlocked(&"ammo") and d.is_factory():
 		_row("Produzione", "%s / s" % StructureInfo._n(d.factory_rate))
 	if d.income_per_wave > 0:
-		_row("Reddito", "%d / ondata" % int(d.income_per_wave * s.wear_efficiency()), Palette.GREEN)
+		_row("Reddito", "%d / ondata" % int(d.income_per_wave * s.wear_efficiency()), Palette.GOOD)
 	if d.is_tower():
 		_row("Danno inflitto", str(int(rec["damage"])))
 		_row("Uccisioni", str(rec["kills"]))
@@ -137,7 +137,7 @@ func _refresh() -> void:
 		_row("Costo / uccisione", ("%.1f" % cpk) if cpk < INF else "—")
 		var idle := StructureInfo.idle_summary(rec)
 		_row("Inattiva", ("%d%%" % int(idle[0] * 100)) + (("  (" + idle[1] + ")") if idle[1] != "" else ""),
-			Palette.ORANGE if idle[0] > 0.5 else Palette.WHITE)
+			Palette.WARN if idle[0] > 0.5 else Palette.WHITE)
 	if GameState.is_unlocked(&"wear") and d.upkeep > 0:
 		_row("Manutenzione", "%d / ondata" % d.upkeep)
 	# azioni con il prezzo sul pulsante

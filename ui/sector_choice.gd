@@ -2,7 +2,7 @@ extends PanelContainer
 ## Scheda di scelta del settore da aprire: risorse, nuovo ingresso nemico, livello di rischio.
 
 const RISK_NAMES := {1: "BASSO", 2: "MEDIO", 3: "ALTO"}
-const RISK_COLORS := {1: Palette.GREEN, 2: Palette.YELLOW, 3: Palette.RED}
+const RISK_COLORS := {1: Palette.GOOD, 2: Palette.ACCENT, 3: Palette.BAD}
 const DIR_NAMES := {"N": "nord", "S": "sud", "E": "est", "O": "ovest"}
 
 var _cards: VBoxContainer
@@ -13,19 +13,24 @@ func _ready() -> void:
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	offset_left = -330
 	offset_right = -8
-	offset_top = 52
+	offset_top = 78
 	offset_bottom = -84
-	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.NIGHT, Palette.YELLOW, 0.96))
+	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.DARK, Palette.ACCENT, 0.96))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	add_child(col)
-	col.add_child(UITheme.title_label("SCEGLI IL SETTORE", 13, Palette.YELLOW))
-	var info := UITheme.label("Spazio e giacimenti in più, ma anche nemici. Passa col mouse su una scheda per vederla sulla mappa.", 13, Palette.FOG)
+	col.add_child(UITheme.title_label("SCEGLI IL SETTORE", 13, Palette.ACCENT))
+	var info := UITheme.label("Spazio e giacimenti in più, ma anche nemici. Passa col mouse su una scheda per vederla sulla mappa.", 13, Palette.SOFT)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD
 	col.add_child(info)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(sc)
 	_cards = VBoxContainer.new()
+	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cards.add_theme_constant_override("separation", 6)
-	col.add_child(_cards)
+	sc.add_child(_cards)
 	visible = false
 	EventBus.sector_choice_requested.connect(_show)
 	EventBus.sector_opened.connect(func(_id):
@@ -43,7 +48,7 @@ func _show(options: Array) -> void:
 func _card(o: Dictionary) -> Control:
 	var p := PanelContainer.new()
 	p.tooltip_text = o["description"]
-	var ps := UITheme.panel_style(Palette.SLATE, Palette.STEEL, 1.0)
+	var ps := UITheme.panel_style(Palette.DIM, Palette.MID, 1.0)
 	ps.set_content_margin_all(6)
 	p.add_theme_stylebox_override("panel", ps)
 	var c := VBoxContainer.new()
@@ -56,14 +61,14 @@ func _card(o: Dictionary) -> Control:
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(nm)
 	head.add_child(UITheme.title_label(RISK_NAMES.get(r, "?"), 9, RISK_COLORS.get(r, Palette.WHITE)))
-	c.add_child(UITheme.label("Risorse: %d giacimenti di minerale" % o["ore"], 13, Palette.ORE))
+	c.add_child(UITheme.label("Risorse: %d giacimenti di minerale" % o["ore"], 13, Palette.POWER))
 	var entry := "Ingresso nemici: bordo %s" % DIR_NAMES.get(o["direction"], o["direction"])
 	if o["supersedes"] != &"":
 		entry += " (sposta quello attuale, percorso più lungo)"
 	else:
 		entry += " (un ingresso in più)"
 	entry += ", attivo dalla prossima ondata"
-	var e := UITheme.label(entry, 13, Palette.RED.lightened(0.2))
+	var e := UITheme.label(entry, 13, Palette.BAD.lightened(0.2))
 	e.autowrap_mode = TextServer.AUTOWRAP_WORD
 	c.add_child(e)
 	var row := HBoxContainer.new()

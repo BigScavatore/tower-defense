@@ -14,7 +14,7 @@ func set_data(s: Array, l: Array) -> void:
 
 func _draw() -> void:
 	var r := Rect2(Vector2(44, 10), size - Vector2(56, 34))
-	draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.INK, 0.6))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(Palette.BLACK, 0.6))
 	var maxv := 1.0
 	var n := 0
 	for s in series:
@@ -24,14 +24,14 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	for i in 5:
 		var y := r.end.y - r.size.y * i / 4.0
-		draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(Palette.SLATE, 0.8), 1.0)
-		draw_string(font, Vector2(4, y + 5), str(int(maxv * i / 4.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.FOG)
+		draw_line(Vector2(r.position.x, y), Vector2(r.end.x, y), Color(Palette.DIM, 0.8), 1.0)
+		draw_string(font, Vector2(4, y + 5), str(int(maxv * i / 4.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.SOFT)
 	if n == 0:
-		draw_string(font, r.get_center() - Vector2(90, 0), "Nessuna ondata completata", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.FOG)
+		draw_string(font, r.get_center() - Vector2(90, 0), "Nessuna ondata completata", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.SOFT)
 		return
 	var dx := r.size.x / maxf(n - 1, 1)
 	for i in labels.size():
-		draw_string(font, Vector2(r.position.x + dx * i - 6, size.y - 6), str(labels[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.FOG)
+		draw_string(font, Vector2(r.position.x + dx * i - 6, size.y - 6), str(labels[i]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Palette.SOFT)
 	for s in series:
 		var pts := PackedVector2Array()
 		for i in s["values"].size():

@@ -1,6 +1,6 @@
 # Wasteland — prototipo tower defense gestionale
 
-Prototipo giocabile in **Godot 4.7** (GDScript). Apri la cartella con Godot 4.7.x e premi
+Prototipo giocabile in **Godot 4.7** (GDScript). Grafica in bianco e nero ad alta definizione (caselle 64x64). Apri la cartella con Godot 4.7.x e premi
 Play (F5). Una sola partita persistente: si salva da sola all'inizio di ogni preparazione e
 si ricarica all'avvio.
 
@@ -39,5 +39,6 @@ Le scelte non specificate nel documento di progetto sono in `DECISIONI.md`.
 godot --headless --path . -s tests/smoke_test.gd
 godot --headless --path . -s tests/balance_sim.gd -- 20 south
 ```
+`tests/art_export.gd -- <cartella>` esporta tutti gli sprite segnaposto in PNG.
 Il primo verifica tutti i sistemi; il secondo fa giocare un "giocatore automatico" semplice e
 stampa l'andamento per ondata (utile per il bilanciamento). Entrambi cancellano il salvataggio.

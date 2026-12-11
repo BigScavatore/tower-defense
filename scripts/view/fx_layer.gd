@@ -11,10 +11,10 @@ func _ready() -> void:
 func _on_shot(from: Vector2, to: Vector2, kind: StringName) -> void:
 	var life := 0.08
 	match kind:
-		&"shell": life = 0.3
-		&"pulse": life = 0.4
+		&"shell": life = 0.35
+		&"pulse": life = 0.45
 		&"beam": life = 0.12
-	_fx.append({"a": from, "b": to, "k": kind, "t": life, "life": life})
+	_fx.append({"a": from - Vector2(0, 20), "b": to - Vector2(0, 12), "k": kind, "t": life, "life": life})
 
 
 func _process(delta: float) -> void:
@@ -27,16 +27,22 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	for f in _fx:
 		var k: float = f["t"] / f["life"]
+		var a: Vector2 = f["a"]
+		var b: Vector2 = f["b"]
 		match f["k"]:
 			&"bullet":
-				draw_line(f["a"], f["b"], Color(Palette.YELLOW, k), 1.0)
+				draw_line(a.lerp(b, 1.0 - k), b, Color(Palette.WHITE, k), 2.0)
+				draw_circle(b, 4.0 * k, Color(Palette.WHITE, k))
 			&"beam":
-				draw_line(f["a"], f["b"], Color(Palette.RED, k), 2.0)
-				draw_line(f["a"], f["b"], Color(Palette.WHITE, k), 0.5)
+				draw_line(a, b, Color(Palette.WHITE, 0.25 * k), 12.0)
+				draw_line(a, b, Color(Palette.WHITE, 0.6 * k), 5.0)
+				draw_line(a, b, Color(1, 1, 1, k), 1.6)
+				draw_circle(b, 6.0, Color(1, 1, 1, 0.7 * k))
 			&"shell":
-				draw_circle(f["b"], 4.0 + (1.0 - k) * 12.0, Color(Palette.ORANGE, k * 0.6))
+				var r := 14.0 + (1.0 - k) * 56.0
+				draw_circle(b, r * 0.7, Color(Palette.LIGHT, k * 0.45))
+				draw_arc(b, r, 0, TAU, 32, Color(Palette.WHITE, k), 3.0)
+				draw_line(a, a.lerp(b, 0.3), Color(Palette.WHITE, k * 0.5), 3.0)
 			&"pulse":
-				draw_arc(f["a"], 4.0 + (1.0 - k) * 30.0, 0, TAU, 24, Color(Palette.BLUE, k), 1.0)
-			&"flak":
-				draw_line(f["a"], f["b"], Color(Palette.PURPLE, k), 1.0)
-				draw_circle(f["b"], 3.0, Color(Palette.PURPLE, k))
+				for i in 2:
+					draw_arc(a + Vector2(0, 20), 16.0 + (1.0 - k) * (120.0 - i * 30.0), 0, TAU, 48, Color(Palette.WHITE, k * (0.9 - i * 0.4)), 2.0)

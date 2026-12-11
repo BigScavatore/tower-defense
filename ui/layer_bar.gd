@@ -12,9 +12,9 @@ const LAYERS := [
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	offset_left = 8
-	offset_top = 52
+	offset_top = 78
 	add_theme_constant_override("separation", 4)
-	var l := UITheme.label("Livello:", 14, Palette.FOG)
+	var l := UITheme.label("Livello:", 14, Palette.SOFT)
 	add_child(l)
 	for x in LAYERS:
 		var b := Button.new()

@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/game_world.gd" id="2"]
@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://scripts/systems/sector_system.gd" id="17"]
 [ext_resource type="Script" path="res://scripts/systems/heatmap_system.gd" id="18"]
 [ext_resource type="Script" path="res://scripts/systems/save_system.gd" id="19"]
+[ext_resource type="Script" path="res://scripts/world/decor.gd" id="20"]
 
 [node name="Main" type="Node2D"]
 process_mode = 3
@@ -32,6 +33,10 @@ script = ExtResource("2")
 script = ExtResource("3")
 
 [node name="Terrain" type="TileMapLayer" parent="World/Map"]
+
+[node name="Decor" type="Node2D" parent="World/Map"]
+script = ExtResource("20")
+map_path = NodePath("..")
 
 [node name="Overlay" type="Node2D" parent="World/Map"]
 z_index = 20

@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bnw6u1jfwvja4"
-path="res://.godot/imported/PressStart2P-Regular.ttf-e20d5ff307f5ecfa1e9984f5c6184197.fontdata"
+uid="uid://5uu6n2suxcw4"
+path="res://.godot/imported/SairaStencilOne-Regular.ttf-34cb3a80e7cf0376e30b8d70747f5f84.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/PressStart2P-Regular.ttf"
-dest_files=["res://.godot/imported/PressStart2P-Regular.ttf-e20d5ff307f5ecfa1e9984f5c6184197.fontdata"]
+source_file="res://assets/fonts/SairaStencilOne-Regular.ttf"
+dest_files=["res://.godot/imported/SairaStencilOne-Regular.ttf-34cb3a80e7cf0376e30b8d70747f5f84.fontdata"]
 
 [params]
 

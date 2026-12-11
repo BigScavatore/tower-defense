@@ -6,7 +6,7 @@ var _box: VBoxContainer
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.INK, Palette.STEEL, 0.9))
+	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.BLACK, Palette.MID, 0.9))
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 0)
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE

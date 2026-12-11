@@ -27,11 +27,11 @@ func _on_mode(m: int, def: Resource) -> void:
 
 func _rebuild() -> void:
 	UITheme.clear(_list)
-	_list.add_child(UITheme.title_label("COSTRUISCI", 10, Palette.FOG))
+	_list.add_child(UITheme.title_label("COSTRUISCI", 10, Palette.SOFT))
 	var i := 1
 	for d in GameState.buildable_defs():
 		var b := Button.new()
-		b.icon = Art.structure(d)
+		b.icon = Art.scaled(Art.structure(d), 36)
 		b.text = "%d  %s   %d" % [i, d.display_name, d.cost]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(230, 34)

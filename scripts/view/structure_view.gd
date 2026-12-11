@@ -1,7 +1,8 @@
 class_name StructureView
 extends Node2D
-## Grafica di una struttura: sprite + icone di stato (fulmine, cassa, chiave).
+## Grafica di una struttura: sprite + icone di stato (fulmine, cassa, chiave, stop) + barre.
 
+const ICON := 24.0
 var s: Structure
 var _sprite: Sprite2D
 
@@ -16,26 +17,27 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	queue_redraw()
-	_sprite.modulate = Color(1, 1, 1) if s.is_working() else Color(0.55, 0.55, 0.6)
+	_sprite.modulate = Color(1, 1, 1) if s.is_working() else Color(0.45, 0.45, 0.45)
 
 
 func _draw() -> void:
+	var w := float(s.data.size.x * GameMap.TILE)
+	var h := float(s.data.size.y * GameMap.TILE)
 	if s.data.is_depot() and GameState.is_unlocked(&"ammo"):
-		var w := float(s.data.size.x * GameMap.TILE) - 4.0
-		var y := float(s.data.size.y * GameMap.TILE) - 2.0
-		draw_rect(Rect2(2, y, w, 2), Palette.INK)
-		draw_rect(Rect2(2, y, w * clampf(s.stock / s.data.depot_capacity, 0, 1), 2), Palette.SAND)
+		_bar(Vector2(8, h - 6), w - 16, s.stock / s.data.depot_capacity, Palette.SUPPLY)
 	if GameState.is_unlocked(&"wear") and s.data.category != StructureData.Category.BASE and s.health_pct() < 0.999:
-		var bw := float(s.data.size.x * GameMap.TILE) - 4.0
 		var p := s.health_pct()
-		draw_rect(Rect2(2, -2, bw, 2), Palette.INK)
-		draw_rect(Rect2(2, -2, bw * p, 2), Palette.GREEN if p >= GameState.balance.wear_threshold else Palette.RED)
+		_bar(Vector2(8, -4), w - 16, p, Palette.GOOD if p >= GameState.balance.wear_threshold else Palette.BAD)
 	var icons: Array = status_icons(s)
-	var w := s.data.size.x * GameMap.TILE
-	var x := (w - icons.size() * 7) / 2.0
+	var x := (w - icons.size() * (ICON + 2)) / 2.0
 	for name in icons:
-		draw_texture(Art.icon(name), Vector2(x, -11))
-		x += 7
+		draw_texture_rect(Art.icon(name), Rect2(x, -ICON - 8, ICON, ICON), false)
+		x += ICON + 2
+
+
+func _bar(pos: Vector2, width: float, frac: float, col: Color) -> void:
+	draw_rect(Rect2(pos - Vector2(1, 1), Vector2(width + 2, 6)), Palette.BLACK)
+	draw_rect(Rect2(pos, Vector2(width * clampf(frac, 0.0, 1.0), 4)), col)
 
 
 ## Le icone mostrate sopra una struttura. Stesso significato ovunque.

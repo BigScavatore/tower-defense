@@ -25,5 +25,5 @@ targets_air = false
 max_health = 100.0
 wear_per_shot = 0.15
 shape = 1
-palette_color = &"orange"
+palette_color = &"soft"
 sprite_name = "tower_cannon"

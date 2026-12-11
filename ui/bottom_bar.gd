@@ -17,7 +17,7 @@ func _ready() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	add_child(col)
-	_hint = UITheme.label("", 13, Palette.FOG)
+	_hint = UITheme.label("", 13, Palette.SOFT)
 	col.add_child(_hint)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -59,14 +59,20 @@ func _ready() -> void:
 	_start = Button.new()
 	_start.text = "AVVIA ONDATA  [Invio]"
 	_start.add_theme_font_override("font", UITheme.title_font())
-	_start.add_theme_font_size_override("font_size", 12)
+	_start.add_theme_font_size_override("font_size", 22)
 	_start.custom_minimum_size = Vector2(250, 48)
 	_start.tooltip_text = "Fa partire la prossima ondata. Prima di farlo puoi costruire senza limiti di tempo."
 	_start.focus_mode = Control.FOCUS_NONE
-	var sb := UITheme.panel_style(Palette.GREEN.darkened(0.35), Palette.GREEN, 1.0)
+	# pulsante principale: bianco pieno, al passaggio si inverte
+	var sb := UITheme.panel_style(Palette.WHITE, Palette.WHITE, 1.0)
+	sb.set_content_margin_all(6)
 	_start.add_theme_stylebox_override("normal", sb)
-	var sbh := UITheme.panel_style(Palette.GREEN.darkened(0.15), Palette.WHITE, 1.0)
+	var sbh := UITheme.panel_style(Palette.BLACK, Palette.WHITE, 1.0)
+	sbh.set_border_width_all(3)
+	sbh.set_content_margin_all(6)
 	_start.add_theme_stylebox_override("hover", sbh)
+	_start.add_theme_color_override("font_color", Palette.BLACK)
+	_start.add_theme_color_override("font_hover_color", Palette.WHITE)
 	_start.pressed.connect(GameState.start_wave)
 	row.add_child(_start)
 	EventBus.mode_changed.connect(_on_mode)
@@ -87,7 +93,7 @@ func _icon_build() -> Texture2D:
 func _big(parent: Control, text: String, key: String, tip: String, cb: Callable, icon: Texture2D) -> Button:
 	var b := Button.new()
 	b.text = "%s [%s]" % [text, key]
-	b.icon = Art.scaled(icon, 16 / icon.get_width() + 1) if icon else null
+	b.icon = Art.scaled(icon, 28) if icon else null
 	b.toggle_mode = true
 	b.tooltip_text = tip
 	b.custom_minimum_size = Vector2(0, 44)

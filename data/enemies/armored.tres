@@ -13,5 +13,5 @@ bounty = 12
 base_damage = 2
 light_ammo_reduction = 0.7
 structure_dps = 1.5
-palette_color = &"steel"
+palette_color = &"mid"
 sprite_name = "enemy_armored"

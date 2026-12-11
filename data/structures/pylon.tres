@@ -15,5 +15,5 @@ upkeep = 1
 link_radius = 5.0
 max_health = 60.0
 shape = 5
-palette_color = &"ore"
+palette_color = &"soft"
 sprite_name = "building_pylon"

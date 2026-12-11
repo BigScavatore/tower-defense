@@ -13,19 +13,19 @@ func _ready() -> void:
 	_title = UITheme.title_label("", 34)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.add_theme_constant_override("outline_size", 8)
-	_title.add_theme_color_override("font_outline_color", Palette.INK)
+	_title.add_theme_color_override("font_outline_color", Palette.BLACK)
 	add_child(_title)
 	_sub = UITheme.label("", 20, Palette.WHITE)
 	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sub.add_theme_constant_override("outline_size", 6)
-	_sub.add_theme_color_override("font_outline_color", Palette.INK)
+	_sub.add_theme_color_override("font_outline_color", Palette.BLACK)
 	add_child(_sub)
 	modulate.a = 0.0
 	add_to_group("banner")
 	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.prep_started.connect(func(w):
 		if w == 1:
-			show_banner("PREPARAZIONE", "Costruisci con calma, poi avvia l'ondata %d" % w, Palette.GREEN, 1.6))
+			show_banner("PREPARAZIONE", "Costruisci con calma, poi avvia l'ondata %d" % w, Palette.GOOD, 1.6))
 	EventBus.wave_preview_ready.connect(func(i): _preview = i)
 
 
@@ -41,7 +41,7 @@ func _on_wave_started(w: int) -> void:
 		sub = ", ".join(parts)
 		if _preview["event"]:
 			sub = "ONDATA EVENTO!  " + sub
-	show_banner("ONDATA %d" % w, sub, Palette.RED if _preview.get("event", false) else Palette.ORANGE, 2.2)
+	show_banner("ONDATA %d" % w, sub, Palette.BAD if _preview.get("event", false) else Palette.WARN, 2.2)
 
 
 func show_banner(title: String, sub: String, col: Color, secs := 2.0) -> void:

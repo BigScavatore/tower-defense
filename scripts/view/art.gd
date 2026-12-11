@@ -1,10 +1,13 @@
 class_name Art
-## Grafica segnaposto generata via codice.
+## Grafica segnaposto ad alta definizione, in bianco e nero, generata via codice
+## (scripts/view/painter.gd). Stile: tecnologia avanzata, rovine post-apocalittiche e
+## tocchi fantasy (cristalli d'etere, rune).
 ## Se esiste res://assets/sprites/<nome>.png viene usato quel file al posto del segnaposto:
-## per sostituire la grafica basta aggiungere i PNG con i nomi elencati in assets/sprites/README.md.
+## per la grafica definitiva basta aggiungere i PNG con i nomi elencati in assets/sprites/README.md.
 
 const SPRITE_DIR := "res://assets/sprites/"
-const T := 16
+## Lato di una casella in pixel.
+const T := 64
 
 static var _cache: Dictionary = {}
 
@@ -17,95 +20,186 @@ static func _fetch(name: String, gen: Callable) -> Texture2D:
 	if ResourceLoader.exists(path):
 		tex = load(path)
 	else:
-		tex = ImageTexture.create_from_image(gen.call())
+		var img: Image = gen.call()
+		img.generate_mipmaps()
+		tex = ImageTexture.create_from_image(img)
 	_cache[name] = tex
 	return tex
 
 
-# --- primitive di disegno -------------------------------------------------
-
-static func _img(w: int, h: int) -> Image:
-	return Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+static func g(v: float, a := 1.0) -> Color:
+	return Palette.gray(v, a)
 
 
-static func _rect(img: Image, x: int, y: int, w: int, h: int, c: Color) -> void:
-	img.fill_rect(Rect2i(x, y, w, h), c)
+static func _shadow(p: Painter, cx: float, cy: float, rx: float, ry: float) -> void:
+	p.ellipse(cx, cy, rx, ry, Color(0, 0, 0, 0.45))
 
 
-static func _px(img: Image, x: int, y: int, c: Color) -> void:
-	if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height():
-		img.set_pixel(x, y, c)
+# --- terreno ----------------------------------------------------------------------
 
-
-static func _circle(img: Image, cx: float, cy: float, r: float, c: Color) -> void:
-	for y in img.get_height():
-		for x in img.get_width():
-			if Vector2(x + 0.5 - cx, y + 0.5 - cy).length() <= r:
-				img.set_pixel(x, y, c)
-
-
-static func _diamond(img: Image, cx: float, cy: float, r: float, c: Color) -> void:
-	for y in img.get_height():
-		for x in img.get_width():
-			if absf(x + 0.5 - cx) + absf(y + 0.5 - cy) <= r:
-				img.set_pixel(x, y, c)
-
-
-static func _triangle(img: Image, cx: float, top: float, bottom: float, half_w: float, c: Color) -> void:
-	for y in img.get_height():
-		var fy := y + 0.5
-		if fy < top or fy > bottom:
-			continue
-		var t := (fy - top) / maxf(bottom - top, 0.01)
-		for x in img.get_width():
-			if absf(x + 0.5 - cx) <= half_w * t:
-				img.set_pixel(x, y, c)
-
-
-## Contorno di 1 pixel attorno a tutti i pixel non trasparenti.
-static func _outline(img: Image, c: Color) -> void:
-	var src := img.duplicate() as Image
-	for y in img.get_height():
-		for x in img.get_width():
-			if src.get_pixel(x, y).a > 0.0:
-				continue
-			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var p: Vector2i = Vector2i(x, y) + d
-				if p.x >= 0 and p.y >= 0 and p.x < img.get_width() and p.y < img.get_height():
-					if src.get_pixel(p.x, p.y).a > 0.0:
-						img.set_pixel(x, y, c)
-						break
-
-
-# --- terreno ----------------------------------------------------------------
-
-## Striscia di caselle 16x16: 0 erba, 1 erba variante, 2 percorso, 3 minerale, 4 vuoto,
-## 5 sentiero non ancora attivo (diventerà percorso quando si apre il settore).
+## Striscia di caselle 64x64: 0 suolo, 1 suolo variante, 2 strada, 3 giacimento, 4 vuoto,
+## 5 sentiero futuro (diventerà strada quando si apre il settore).
 static func tiles() -> Texture2D:
 	return _fetch("tiles", func():
-		var img := _img(T * 6, T)
-		_rect(img, 0, 0, T, T, Palette.GRASS)
-		_rect(img, T, 0, T, T, Palette.GRASS)
-		for p in [Vector2i(3, 4), Vector2i(11, 9), Vector2i(6, 12)]:
-			_px(img, T + p.x, p.y, Palette.GRASS_D)
-			_px(img, T + p.x + 1, p.y, Palette.GRASS_D)
-		_rect(img, T * 2, 0, T, T, Palette.SAND)
-		for p in [Vector2i(4, 3), Vector2i(12, 7), Vector2i(7, 12)]:
-			_px(img, T * 2 + p.x, p.y, Palette.SAND.darkened(0.15))
-		_rect(img, T * 3, 0, T, T, Palette.GRASS)
-		_diamond(img, T * 3 + 6, 9, 3.5, Palette.ORE)
-		_diamond(img, T * 3 + 11, 6, 2.5, Palette.ORE)
-		_px(img, T * 3 + 5, 7, Palette.WHITE)
-		_px(img, T * 3 + 11, 5, Palette.WHITE)
-		_rect(img, T * 4, 0, T, T, Palette.INK)
-		_rect(img, T * 5, 0, T, T, Palette.GRASS)
-		for y in range(1, T, 4):
-			for x in range(1, T, 4):
-				_rect(img, T * 5 + x, y, 2, 2, Palette.SAND.darkened(0.25))
-		return img)
+		var strip := Image.create_empty(T * 6, T, false, Image.FORMAT_RGBA8)
+		for i in 6:
+			var tile := _tile(i)
+			strip.blit_rect(tile, Rect2i(0, 0, T, T), Vector2i(i * T, 0))
+		return strip)
 
 
-# --- strutture --------------------------------------------------------------
+static func _ground(p: Painter, seed_v: int, base := 0.33) -> void:
+	p.rect(0, 0, T, T, g(base))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_v
+	# chiazze di polvere e cenere
+	for i in 6:
+		p.ellipse(rng.randf() * T, rng.randf() * T, rng.randf_range(5, 12), rng.randf_range(3, 7), g(base + rng.randf_range(-0.04, 0.05), 0.6))
+	p.grain(0.035, seed_v)
+	# crepe del terreno secco
+	p.scratches(Rect2(4, 4, 56, 56), 3, seed_v + 1, g(0.14, 0.8))
+	# sassolini
+	for i in 5:
+		var x := rng.randf() * T
+		var y := rng.randf() * T
+		p.ellipse(x, y, 1.4, 1.0, g(0.42))
+		p.ellipse(x + 0.4, y + 0.6, 1.4, 0.6, g(0.15, 0.6))
+
+
+static func _tile(i: int) -> Image:
+	var p := Painter.new(T, T, 1)
+	match i:
+		0:
+			_ground(p, 11)
+		1:
+			_ground(p, 23)
+			# rottame semisepolto
+			p.poly(PackedVector2Array([Vector2(38, 40), Vector2(52, 36), Vector2(54, 42), Vector2(40, 46)]), g(0.36))
+			p.line(Vector2(40, 44), Vector2(53, 40), 0.8, g(0.18))
+			p.rivets(PackedVector2Array([Vector2(43, 41), Vector2(50, 39)]), 0.7)
+		2:
+			# strada: vecchio asfalto consumato, ghiaia e segni di passaggio
+			p.rect(0, 0, T, T, g(0.13))
+			p.grain(0.05, 5)
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 7
+			for k in 40:
+				p.circle(rng.randf() * T, rng.randf() * T, rng.randf_range(0.4, 1.1), g(rng.randf_range(0.22, 0.36)))
+			for k in 3:
+				p.ellipse(rng.randf() * T, rng.randf() * T, rng.randf_range(4, 9), rng.randf_range(2, 4), g(0.11, 0.8))
+			p.scratches(Rect2(0, 0, T, T), 4, 9, g(0.26, 0.7))
+		3:
+			_ground(p, 31)
+			_crystals(p, 32, 40, 1.0)
+		4:
+			# terra di nessuno: macerie scure
+			p.rect(0, 0, T, T, g(0.09))
+			p.grain(0.03, 41)
+			var rr := RandomNumberGenerator.new()
+			rr.seed = 43
+			for k in 7:
+				var x := rr.randf() * T
+				var y := rr.randf() * T
+				p.poly(PackedVector2Array([Vector2(x, y), Vector2(x + rr.randf_range(3, 8), y + 1), Vector2(x + 4, y + rr.randf_range(3, 6))]), g(rr.randf_range(0.14, 0.22)))
+		5:
+			_ground(p, 11)
+			# pietre di confine che segnano il sentiero futuro
+			for k in 4:
+				var x := 8.0 + k * 16.0
+				p.ellipse(x, 32, 4.0, 2.6, g(0.16))
+				p.ellipse(x - 0.5, 31, 3.4, 2.0, g(0.44))
+	return p.finish()
+
+
+## Cristalli d'etere: punte luminose bianche con faccette.
+static func _crystals(p: Painter, cx: float, cy: float, k: float) -> void:
+	p.glow(cx, cy - 6 * k, 22 * k, 0.35)
+	p.ellipse(cx, cy + 4 * k, 16 * k, 5 * k, Color(0, 0, 0, 0.4))
+	var shards := [[-9, 2, 4, 14], [0, 0, 6, 22], [8, 3, 4, 15], [-3, 5, 3, 10], [13, 5, 3, 9]]
+	for s in shards:
+		var bx: float = cx + s[0] * k
+		var by: float = cy + s[1] * k
+		var hw: float = s[2] * k
+		var hh: float = s[3] * k
+		var tip := Vector2(bx + hw * 0.2, by - hh)
+		p.poly(PackedVector2Array([Vector2(bx - hw, by), tip, Vector2(bx + hw, by), Vector2(bx, by + hw * 0.6)]), g(0.72))
+		p.poly(PackedVector2Array([Vector2(bx - hw, by), tip, Vector2(bx, by + hw * 0.6)]), g(0.96))
+		p.line(Vector2(bx, by + hw * 0.5), tip, 0.5, g(1.0))
+
+
+# --- decorazioni (solo fuori dalle zone giocabili) ---------------------------------------
+
+const DECOR_KINDS := ["ruin", "wreck", "tree", "pillar", "rocks"]
+
+
+static func decor(kind: String) -> Texture2D:
+	return _fetch("decor_" + kind, func():
+		var p := Painter.new(128, 128, 2)
+		match kind:
+			"ruin":
+				_shadow(p, 66, 112, 54, 12)
+				# muro di cemento crollato con tondini
+				p.poly_shaded(PackedVector2Array([Vector2(14, 112), Vector2(18, 40), Vector2(34, 46), Vector2(40, 22), Vector2(58, 30), Vector2(64, 54), Vector2(80, 50), Vector2(86, 70), Vector2(110, 76), Vector2(114, 112)]), 0.42, 0.2)
+				for y in [60.0, 80.0, 98.0]:
+					p.rect(18, y, 92, 1.4, g(0.18))
+				for x in [30.0, 52.0, 74.0, 96.0]:
+					p.rect(x, 50, 1.4, 60, g(0.2))
+				p.rect(40, 66, 14, 16, g(0.06))
+				p.rect(70, 82, 12, 14, g(0.06))
+				for k in 5:
+					p.line(Vector2(36 + k * 5, 28 + k * 2), Vector2(32 + k * 6, 10 + k * 3), 1.0, g(0.55))
+				# runa antica dipinta
+				p.ring(92, 92, 7, 7, 1.2, g(0.85))
+				p.line(Vector2(92, 85), Vector2(92, 99), 1.2, g(0.85))
+				p.scratches(Rect2(16, 40, 96, 70), 10, 51, g(0.12, 0.8))
+			"wreck":
+				_shadow(p, 66, 98, 56, 14)
+				# carcassa di un veicolo corazzato arrugginito
+				p.poly_shaded(PackedVector2Array([Vector2(12, 92), Vector2(16, 66), Vector2(36, 62), Vector2(48, 44), Vector2(88, 44), Vector2(100, 62), Vector2(118, 66), Vector2(116, 92)]), 0.48, 0.22)
+				p.poly(PackedVector2Array([Vector2(52, 48), Vector2(84, 48), Vector2(92, 62), Vector2(46, 62)]), g(0.08))
+				p.line(Vector2(56, 50), Vector2(80, 60), 1.0, g(0.4))
+				for x in [30.0, 98.0]:
+					p.circle(x, 94, 12, g(0.1))
+					p.ring(x, 94, 12, 12, 2.5, g(0.32))
+					p.circle(x, 94, 3, g(0.4))
+				p.tube(Vector2(64, 46), Vector2(20, 30), 5, 0.35)
+				p.rivets(PackedVector2Array([Vector2(24, 74), Vector2(40, 74), Vector2(88, 74), Vector2(104, 74)]), 1.2)
+				p.scratches(Rect2(14, 46, 104, 46), 12, 52, g(0.15, 0.8))
+			"tree":
+				_shadow(p, 64, 116, 26, 7)
+				# albero morto contorto
+				p.path(PackedVector2Array([Vector2(64, 118), Vector2(60, 90), Vector2(66, 64), Vector2(58, 40)]), 9, g(0.26))
+				p.path(PackedVector2Array([Vector2(62, 76), Vector2(84, 58), Vector2(100, 46)]), 4.5, g(0.3))
+				p.path(PackedVector2Array([Vector2(60, 60), Vector2(38, 46), Vector2(26, 28)]), 4.0, g(0.3))
+				p.path(PackedVector2Array([Vector2(58, 42), Vector2(52, 20), Vector2(56, 8)]), 3.0, g(0.32))
+				p.path(PackedVector2Array([Vector2(84, 58), Vector2(92, 34)]), 2.4, g(0.32))
+				p.path(PackedVector2Array([Vector2(38, 46), Vector2(20, 50)]), 2.0, g(0.32))
+				p.line(Vector2(60, 100), Vector2(66, 70), 1.4, g(0.45))
+				# cristallino incastonato nel tronco
+				p.poly(PackedVector2Array([Vector2(63, 84), Vector2(67, 76), Vector2(70, 84), Vector2(66, 90)]), g(0.95))
+				p.glow(66, 83, 12, 0.5)
+			"pillar":
+				_shadow(p, 64, 116, 30, 8)
+				# pilastro runico spezzato
+				p.poly_shaded(PackedVector2Array([Vector2(44, 116), Vector2(84, 116), Vector2(80, 40), Vector2(70, 30), Vector2(62, 38), Vector2(48, 34)]), 0.58, 0.24)
+				p.rect(40, 108, 48, 8, g(0.35))
+				for k in 4:
+					var y := 50.0 + k * 15.0
+					p.line(Vector2(56, y), Vector2(64, y + 6), 1.6, g(0.92))
+					p.line(Vector2(64, y + 6), Vector2(72, y), 1.6, g(0.92))
+				p.glow(64, 76, 22, 0.25)
+				p.poly(PackedVector2Array([Vector2(92, 116), Vector2(104, 104), Vector2(112, 114)]), g(0.4))
+			"rocks":
+				_shadow(p, 64, 104, 46, 12)
+				p.sphere(48, 90, 22, 16, 0.4, 0.4)
+				p.sphere(80, 96, 18, 12, 0.36, 0.4)
+				p.sphere(66, 80, 12, 9, 0.5, 0.4)
+				p.scratches(Rect2(28, 74, 72, 34), 6, 53, g(0.15, 0.8))
+		_finish_ink(p, 60)
+		return p.finish())
+
+
+# --- strutture ------------------------------------------------------------------------
 
 static func structure(d: StructureData) -> Texture2D:
 	var name := d.sprite_name if d.sprite_name != "" else "structure_" + String(d.id)
@@ -113,68 +207,309 @@ static func structure(d: StructureData) -> Texture2D:
 
 
 static func _gen_structure(d: StructureData) -> Image:
-	var w := T * d.size.x
-	var h := T * d.size.y
-	var img := _img(w, h)
-	var c := Palette.by_name(d.palette_color)
-	var cx := w / 2.0
-	var cy := h / 2.0
-	if d.shape == StructureData.Shape.BASE:
-		_rect(img, 2, 6, w - 4, h - 8, Palette.STEEL)
-		_rect(img, 4, 2, w - 8, 8, c)
-		_rect(img, w / 2 - 3, h - 10, 6, 8, Palette.INK)
-		_rect(img, 6, 12, 4, 4, Palette.YELLOW)
-		_rect(img, w - 10, 12, 4, 4, Palette.YELLOW)
-		_rect(img, w / 2 - 1, 0, 2, 3, Palette.WHITE)
-	elif d.shape == StructureData.Shape.PYLON:
-		_rect(img, 7, 2, 2, 13, Palette.STEEL)
-		_rect(img, 3, 4, 10, 2, Palette.STEEL)
-		_rect(img, 5, 9, 6, 1, Palette.STEEL)
-		_px(img, 3, 6, c)
-		_px(img, 12, 6, c)
-		_rect(img, 5, 14, 6, 1, Palette.STEEL)
-	elif not d.is_tower():
-		# Edificio logistico: blocco quadrato con tetto colorato.
-		_rect(img, 2, 4, 12, 10, Palette.STEEL)
-		_rect(img, 2, 3, 12, 3, c)
-		match d.shape:
-			StructureData.Shape.CRATE:
-				_rect(img, 4, 8, 8, 5, Palette.SAND)
-				_rect(img, 7, 8, 2, 5, Palette.SAND.darkened(0.3))
-			StructureData.Shape.FACTORY:
-				_rect(img, 10, 0, 3, 4, Palette.SLATE)
-				_rect(img, 4, 8, 3, 3, Palette.YELLOW)
-				_rect(img, 9, 8, 3, 3, Palette.YELLOW)
-			StructureData.Shape.MINE:
-				_triangle(img, 8, 6, 13, 5, Palette.INK)
-				_diamond(img, 8, 11, 2, Palette.ORE)
-			_:
-				_rect(img, 5, 8, 6, 4, c.lightened(0.3))
-	else:
-		# Torre: piastra scura + sagoma colorata + canna.
-		_circle(img, cx, cy + 1, 7, Palette.SLATE)
-		match d.shape:
-			StructureData.Shape.SQUARE:
-				_rect(img, 4, 4, 8, 8, c)
-				_rect(img, 7, 0, 2, 5, Palette.INK)
-			StructureData.Shape.CIRCLE:
-				_circle(img, cx, cy, 5, c)
-				_rect(img, 6, 0, 4, 5, Palette.INK)
-			StructureData.Shape.DIAMOND:
-				_diamond(img, cx, cy, 6, c)
-				_rect(img, 7, 6, 2, 4, Palette.WHITE)
-			StructureData.Shape.TRIANGLE:
-				_triangle(img, cx, 2, 13, 6, c)
-				_px(img, 8, 8, Palette.INK)
-			StructureData.Shape.CROSS:
-				_rect(img, 6, 2, 4, 12, c)
-				_rect(img, 2, 6, 12, 4, c)
-				_circle(img, cx, cy, 2, Palette.WHITE)
-	_outline(img, Palette.INK)
-	return img
+	var p := Painter.new(T * d.size.x, T * d.size.y, 2)
+	match d.id:
+		&"base": _draw_base(p)
+		&"machinegun": _draw_machinegun(p)
+		&"cannon": _draw_cannon(p)
+		&"laser": _draw_laser(p)
+		&"antiair": _draw_antiair(p)
+		&"slow": _draw_slow(p)
+		&"generator": _draw_generator(p)
+		&"pylon": _draw_pylon(p)
+		&"factory": _draw_factory(p)
+		&"depot": _draw_depot(p)
+		&"mine": _draw_mine(p)
+		_: _draw_generic(p, d)
+	return p.finish()
 
 
-# --- nemici chibi -------------------------------------------------------------
+## Piattaforma ottagonale rivettata su cui poggiano le torri.
+static func _plate(p: Painter, ry := 13.0) -> void:
+	_shadow(p, 33, 47, 27, 11)
+	p.poly(Painter.octagon(32, 46, 27, ry + 2), g(0.12))
+	p.poly_shaded(Painter.octagon(32, 44, 26, ry), 0.48, 0.30)
+	p.poly(Painter.octagon(32, 44, 19, ry * 0.7), g(0.24))
+	var rv := PackedVector2Array()
+	for i in 8:
+		var a := TAU * i / 8.0
+		rv.append(Vector2(32 + cos(a) * 22.5, 44 + sin(a) * ry * 0.85))
+	p.rivets(rv, 0.9)
+
+
+static func _finish_ink(p: Painter, seed_v: int) -> void:
+	p.grain(0.025, seed_v)
+	p.outline(1.0)
+
+
+static func _draw_machinegun(p: Painter) -> void:
+	_plate(p)
+	# sacchetti di sabbia
+	for i in 7:
+		var a := PI * 0.95 + i * PI * 0.18
+		var x := 32 + cos(a) * 23
+		var y := 46 + sin(a) * 12 + 3
+		p.sphere(x, y, 5.5, 3.6, 0.62, 0.3)
+	# torretta
+	p.sphere(32, 33, 13, 11, 0.55)
+	p.rect(22, 34, 20, 6, g(0.32))
+	# canne gemelle
+	for x in [27.0, 37.0]:
+		p.tube(Vector2(x, 30), Vector2(x, 6), 4.2, 0.52)
+		p.rect(x - 2.6, 5, 5.2, 3, g(0.2))
+		p.rect(x - 2.6, 15, 5.2, 1.4, g(0.22))
+	p.circle(32, 31, 3.2, g(0.2))
+	p.glow(32, 31, 4, 0.5)
+	p.rivets(PackedVector2Array([Vector2(24, 36), Vector2(40, 36)]), 0.8)
+	_finish_ink(p, 3)
+
+
+static func _draw_cannon(p: Painter) -> void:
+	_plate(p, 14)
+	# cupola blindata con piastre di recupero
+	p.sphere(32, 34, 17, 14, 0.42, 0.4)
+	p.poly(PackedVector2Array([Vector2(18, 34), Vector2(24, 24), Vector2(28, 36)]), g(0.34))
+	p.poly(PackedVector2Array([Vector2(46, 34), Vector2(40, 24), Vector2(36, 36)]), g(0.30))
+	p.scratches(Rect2(18, 22, 28, 22), 4, 8, g(0.62, 0.7))
+	# canna pesante con fasce
+	p.tube(Vector2(32, 30), Vector2(32, 3), 10, 0.38, 0.4)
+	for y in [9.0, 18.0]:
+		p.rect(26, y, 12, 2.4, g(0.18))
+	p.rect(25, 1, 14, 5, g(0.24))
+	p.rect(28, 1, 8, 2, g(0.06))
+	p.rivets(PackedVector2Array([Vector2(22, 38), Vector2(42, 38), Vector2(32, 44)]), 1.0)
+	_finish_ink(p, 4)
+
+
+static func _draw_laser(p: Painter) -> void:
+	_shadow(p, 33, 52, 22, 8)
+	# anello runico a terra
+	p.ring(32, 50, 20, 7, 1.0, g(0.8, 0.8))
+	for i in 10:
+		var a := TAU * i / 10.0
+		var c := Vector2(32 + cos(a) * 17, 50 + sin(a) * 5.6)
+		p.line(c - Vector2(1.2, 0), c + Vector2(1.2, -1.4), 0.7, g(0.9))
+	# treppiede
+	for f in [Vector2(14, 54), Vector2(50, 54), Vector2(32, 60)]:
+		p.tube(Vector2(32, 34), f, 3.0, 0.45)
+	p.sphere(32, 34, 6, 4.5, 0.4)
+	# cristallo focalizzatore sospeso
+	p.glow(32, 20, 24, 0.55)
+	var top := Vector2(32, 2)
+	var bot := Vector2(32, 34)
+	p.poly(PackedVector2Array([top, Vector2(43, 18), bot, Vector2(21, 18)]), g(0.7))
+	p.poly(PackedVector2Array([top, Vector2(32, 18), bot, Vector2(21, 18)]), g(0.95))
+	p.poly(PackedVector2Array([top, Vector2(43, 18), Vector2(32, 18)]), g(0.84))
+	p.line(Vector2(32, 18), Vector2(43, 18), 0.6, g(0.55))
+	p.line(top, bot, 0.5, g(1.0))
+	_finish_ink(p, 5)
+
+
+static func _draw_antiair(p: Painter) -> void:
+	_plate(p)
+	p.sphere(31, 36, 12, 10, 0.48)
+	# quattro canne inclinate verso il cielo
+	for k in 4:
+		var x := 22.0 + k * 5.0
+		p.tube(Vector2(x + 4, 34), Vector2(x - 2, 6), 3.2, 0.55)
+		p.rect(x - 3.6, 5, 3.4, 2, g(0.18))
+	# radar a parabola
+	p.tube(Vector2(44, 38), Vector2(50, 22), 2.0, 0.4)
+	p.sphere(51, 20, 8, 5, 0.75, 0.3)
+	p.ellipse(51, 20, 5, 3, g(0.45))
+	p.line(Vector2(51, 20), Vector2(56, 14), 0.8, g(0.2))
+	p.circle(56, 14, 1.4, g(1.0))
+	_finish_ink(p, 6)
+
+
+static func _draw_slow(p: Painter) -> void:
+	_shadow(p, 33, 54, 18, 6)
+	# campo di stasi
+	for i in 3:
+		p.ring(32, 52, 12 + i * 5, 4 + i * 1.8, 0.8, g(0.85, 0.5 - i * 0.12))
+	# obelisco con rune incise
+	var ob := PackedVector2Array([Vector2(24, 56), Vector2(40, 56), Vector2(36, 10), Vector2(32, 3), Vector2(28, 10)])
+	p.poly_shaded(ob, 0.55, 0.22)
+	p.poly(PackedVector2Array([Vector2(32, 3), Vector2(36, 10), Vector2(40, 56), Vector2(32, 56)]), g(0.2, 0.5))
+	var runes := [[30, 16, 34, 20], [34, 16, 30, 22], [29, 28, 35, 28], [32, 25, 32, 33], [30, 40, 34, 44], [34, 40, 30, 46]]
+	for r in runes:
+		p.line(Vector2(r[0], r[1]), Vector2(r[2], r[3]), 1.0, g(0.98))
+	p.glow(32, 30, 14, 0.35)
+	p.circle(32, 6, 2.2, g(1.0))
+	p.glow(32, 6, 8, 0.7)
+	_finish_ink(p, 7)
+
+
+static func _draw_generator(p: Painter) -> void:
+	_shadow(p, 33, 54, 26, 8)
+	# basamento con strisce di pericolo
+	p.poly_shaded(PackedVector2Array([Vector2(8, 46), Vector2(56, 46), Vector2(54, 56), Vector2(10, 56)]), 0.42, 0.22)
+	for k in 6:
+		var x := 12.0 + k * 7.5
+		p.poly(PackedVector2Array([Vector2(x, 47), Vector2(x + 3.5, 47), Vector2(x + 1, 55), Vector2(x - 2.5, 55)]), g(0.82))
+	# tubi laterali
+	p.tube(Vector2(12, 40), Vector2(12, 22), 4, 0.5)
+	p.tube(Vector2(52, 40), Vector2(52, 22), 4, 0.5)
+	p.tube(Vector2(12, 24), Vector2(20, 18), 3, 0.5)
+	p.tube(Vector2(52, 24), Vector2(44, 18), 3, 0.5)
+	# reattore cilindrico con nucleo d'etere
+	p.rect(18, 16, 28, 30, g(0.4))
+	p.tube(Vector2(18, 31), Vector2(46, 31), 0.1, 0.4)
+	for x in range(18, 46):
+		var t := (x - 18) / 28.0
+		p.rect(x, 16, 1, 30, g(0.55 - absf(t - 0.35) * 0.5))
+	p.ellipse(32, 46, 14, 4, g(0.25))
+	p.ellipse(32, 16, 14, 5, g(0.6))
+	p.ellipse(32, 16, 9, 3, g(0.3))
+	p.rect(26, 22, 12, 18, g(0.08))
+	p.glow(32, 31, 16, 0.75)
+	p.rect(29, 24, 6, 14, g(1.0))
+	for y in [20.0, 42.0]:
+		p.rivets(PackedVector2Array([Vector2(21, y), Vector2(43, y)]), 0.8)
+	_finish_ink(p, 8)
+
+
+static func _draw_pylon(p: Painter) -> void:
+	_shadow(p, 33, 58, 14, 4)
+	var L := Vector2(20, 58)
+	var R := Vector2(44, 58)
+	var top := Vector2(32, 10)
+	p.line(L, Vector2(29, 12), 2.6, g(0.5))
+	p.line(R, Vector2(35, 12), 2.6, g(0.38))
+	for k in 4:
+		var y0 := 56.0 - k * 11.0
+		var y1 := y0 - 11.0
+		var hw0 := 12.0 - k * 2.2
+		var hw1 := hw0 - 2.2
+		p.line(Vector2(32 - hw0, y0), Vector2(32 + hw1, y1), 1.1, g(0.55))
+		p.line(Vector2(32 + hw0, y0), Vector2(32 - hw1, y1), 1.1, g(0.45))
+	# traversa con isolatori
+	p.tube(Vector2(12, 18), Vector2(52, 18), 3, 0.55)
+	for x in [14.0, 50.0]:
+		for k in 3:
+			p.ellipse(x, 21 + k * 2.6, 2.4, 1.2, g(0.85))
+	p.line(top, Vector2(32, 18), 2.0, g(0.5))
+	# scintilla sospesa
+	p.glow(32, 6, 12, 0.8)
+	var star := PackedVector2Array()
+	for i in 8:
+		var rr := 5.0 if i % 2 == 0 else 1.6
+		var a := TAU * i / 8.0 - PI / 2
+		star.append(Vector2(32 + cos(a) * rr, 6 + sin(a) * rr))
+	p.poly(star, g(1.0))
+	_finish_ink(p, 9)
+
+
+static func _draw_factory(p: Painter) -> void:
+	_shadow(p, 33, 56, 28, 7)
+	# corpo con tetto a denti di sega
+	p.poly_shaded(PackedVector2Array([Vector2(6, 26), Vector2(58, 26), Vector2(58, 56), Vector2(6, 56)]), 0.46, 0.26)
+	for k in 3:
+		var x := 6.0 + k * 17.3
+		p.poly(PackedVector2Array([Vector2(x, 26), Vector2(x + 17.3, 26), Vector2(x + 17.3, 16)]), g(0.62))
+		p.poly(PackedVector2Array([Vector2(x + 14, 24), Vector2(x + 17, 24), Vector2(x + 17, 18)]), g(0.9))
+	# ciminiera e fumo
+	p.tube(Vector2(48, 20), Vector2(48, 2), 6, 0.35)
+	for k in 3:
+		p.circle(44 - k * 6, 4 - k * 1.0, 4 + k, g(0.7, 0.55 - k * 0.12))
+	# portone e ingranaggio
+	p.rect(12, 38, 16, 18, g(0.12))
+	for y in range(40, 56, 3):
+		p.rect(12, y, 16, 0.8, g(0.3))
+	p.circle(44, 42, 8, g(0.62))
+	for i in 8:
+		var a := TAU * i / 8.0
+		p.line(Vector2(44, 42), Vector2(44 + cos(a) * 10, 42 + sin(a) * 10), 2.6, g(0.62))
+	p.circle(44, 42, 3.5, g(0.2))
+	p.scratches(Rect2(6, 28, 52, 26), 5, 12, g(0.18, 0.6))
+	_finish_ink(p, 10)
+
+
+static func _draw_depot(p: Painter) -> void:
+	_shadow(p, 33, 56, 28, 7)
+	# casse impilate con cinghie
+	var boxes := [[8, 34, 24, 22, 0.52], [32, 34, 24, 22, 0.44], [18, 14, 26, 22, 0.58]]
+	for b in boxes:
+		var x: float = b[0]
+		var y: float = b[1]
+		var bw: float = b[2]
+		var bh: float = b[3]
+		p.poly_shaded(PackedVector2Array([Vector2(x, y), Vector2(x + bw, y), Vector2(x + bw, y + bh), Vector2(x, y + bh)]), b[4] + 0.08, b[4] - 0.12)
+		for k in range(1, 4):
+			p.rect(x, y + bh * k / 4.0, bw, 0.7, g(0.2))
+		p.rect(x + bw * 0.3, y, 2.2, bh, g(0.25))
+		p.rect(x + bw * 0.7, y, 2.2, bh, g(0.25))
+		# marchio a stampino: proiettile
+		p.poly(PackedVector2Array([Vector2(x + bw * 0.5, y + 5), Vector2(x + bw * 0.5 + 3, y + 9), Vector2(x + bw * 0.5 + 3, y + bh - 5), Vector2(x + bw * 0.5 - 3, y + bh - 5), Vector2(x + bw * 0.5 - 3, y + 9)]), g(0.88))
+	p.grain(0.04, 13)
+	_finish_ink(p, 11)
+
+
+static func _draw_mine(p: Painter) -> void:
+	_shadow(p, 33, 56, 26, 7)
+	_crystals(p, 32, 52, 0.75)
+	# castelletto di trivellazione
+	p.line(Vector2(12, 58), Vector2(32, 8), 3.0, g(0.5))
+	p.line(Vector2(52, 58), Vector2(32, 8), 3.0, g(0.36))
+	p.line(Vector2(18, 42), Vector2(46, 42), 2.0, g(0.45))
+	p.line(Vector2(23, 30), Vector2(41, 30), 2.0, g(0.45))
+	p.tube(Vector2(32, 10), Vector2(32, 50), 3.5, 0.6)
+	p.ring(32, 9, 6, 6, 1.6, g(0.7))
+	p.circle(32, 9, 1.6, g(0.2))
+	p.rect(26, 44, 12, 6, g(0.3))
+	_finish_ink(p, 14)
+
+
+static func _draw_base(p: Painter) -> void:
+	# cittadella: mura ottagonali merlate, torre centrale con nucleo di cristallo
+	_shadow(p, 66, 104, 60, 20)
+	p.poly(Painter.octagon(64, 92, 60, 30), g(0.12))
+	p.poly_shaded(Painter.octagon(64, 88, 58, 28), 0.5, 0.3)
+	for i in 16:
+		var a := TAU * i / 16.0
+		var c := Vector2(64 + cos(a) * 54, 82 + sin(a) * 25)
+		p.rect(c.x - 4, c.y - 5, 8, 7, g(0.6 if sin(a) < 0 else 0.4))
+	p.poly(Painter.octagon(64, 86, 42, 19), g(0.22))
+	# portone
+	p.poly(PackedVector2Array([Vector2(54, 116), Vector2(54, 100), Vector2(64, 94), Vector2(74, 100), Vector2(74, 116)]), g(0.08))
+	for x in [57.0, 61.0, 65.0, 69.0]:
+		p.rect(x, 100, 1.2, 15, g(0.3))
+	# torre centrale
+	p.rect(44, 44, 40, 42, g(0.4))
+	for x in range(44, 84):
+		var t := (x - 44) / 40.0
+		p.rect(x, 44, 1, 42, g(0.58 - absf(t - 0.3) * 0.45))
+	p.ellipse(64, 44, 20, 7, g(0.66))
+	p.ellipse(64, 86, 20, 6, g(0.28))
+	for y in [56.0, 70.0]:
+		p.rect(50, y, 4, 7, g(0.1))
+		p.rect(74, y, 4, 7, g(0.1))
+		p.glow(52, y + 3, 5, 0.5)
+		p.glow(76, y + 3, 5, 0.5)
+	p.rivets(PackedVector2Array([Vector2(47, 50), Vector2(81, 50), Vector2(47, 80), Vector2(81, 80)]), 1.1)
+	# antenne e stendardi
+	p.line(Vector2(28, 76), Vector2(28, 30), 1.6, g(0.5))
+	p.poly(PackedVector2Array([Vector2(29, 32), Vector2(44, 36), Vector2(29, 44)]), g(0.82))
+	p.line(Vector2(100, 76), Vector2(100, 26), 1.6, g(0.5))
+	p.poly(PackedVector2Array([Vector2(99, 28), Vector2(84, 32), Vector2(99, 40)]), g(0.82))
+	p.line(Vector2(76, 44), Vector2(86, 14), 1.2, g(0.6))
+	p.circle(86, 14, 2, g(1.0))
+	# nucleo di cristallo
+	p.glow(64, 28, 34, 0.6)
+	p.poly(PackedVector2Array([Vector2(64, 2), Vector2(75, 26), Vector2(64, 46), Vector2(53, 26)]), g(0.75))
+	p.poly(PackedVector2Array([Vector2(64, 2), Vector2(64, 26), Vector2(64, 46), Vector2(53, 26)]), g(0.97))
+	p.line(Vector2(53, 26), Vector2(75, 26), 0.8, g(0.5))
+	p.scratches(Rect2(10, 70, 108, 34), 8, 21, g(0.16, 0.7))
+	_finish_ink(p, 15)
+
+
+static func _draw_generic(p: Painter, d: StructureData) -> void:
+	_plate(p)
+	p.sphere(32, 34, 14, 12, Palette.by_name(d.palette_color).r * 0.7)
+	_finish_ink(p, 1)
+
+
+# --- nemici chibi ------------------------------------------------------------------------
 
 static func enemy(d: EnemyData, hurt := false) -> Texture2D:
 	var base := d.sprite_name if d.sprite_name != "" else "enemy_" + String(d.id)
@@ -183,50 +518,99 @@ static func enemy(d: EnemyData, hurt := false) -> Texture2D:
 
 
 static func _gen_enemy(d: EnemyData, hurt: bool) -> Image:
-	var img := _img(T, T)
-	var c := Palette.by_name(d.palette_color)
-	var r := 5.5
-	var cy := 8.5
-	if d.id == &"fast":
-		r = 4.5
-		cy = 9.5
-	if d.flying:
-		# ali
-		_triangle(img, 2.5, 3, 9, 2.5, Palette.WHITE)
-		_triangle(img, 13.5, 3, 9, 2.5, Palette.WHITE)
-		cy = 7.5
-	# piedini
+	var p := Painter.new(T, T, 2)
+	var hy := 25.0
+	var hr := 15.0
+	match d.id:
+		&"fast":
+			hr = 13.0
+			hy = 27.0
+			# sciarpa al vento (linee di velocità)
+			p.path(PackedVector2Array([Vector2(28, 42), Vector2(16, 44), Vector2(6, 40)]), 3.0, g(0.82))
+			p.path(PackedVector2Array([Vector2(28, 44), Vector2(18, 48), Vector2(9, 47)]), 2.4, g(0.7))
+		&"flying":
+			hy = 24.0
+			# ali da pipistrello meccaniche
+			for sx in [-1.0, 1.0]:
+				var w := PackedVector2Array([Vector2(32 + sx * 8, 34), Vector2(32 + sx * 30, 14), Vector2(32 + sx * 27, 30),
+					Vector2(32 + sx * 22, 26), Vector2(32 + sx * 19, 38), Vector2(32 + sx * 13, 33)])
+				p.poly(w, g(0.32))
+				p.line(Vector2(32 + sx * 8, 34), Vector2(32 + sx * 30, 14), 1.2, g(0.7))
+				p.line(Vector2(32 + sx * 12, 31), Vector2(32 + sx * 22, 26), 0.8, g(0.6))
 	if not d.flying:
-		_rect(img, 5, 14, 2, 1, Palette.INK)
-		_rect(img, 9, 14, 2, 1, Palette.INK)
-	_circle(img, 8, cy, r, c)
+		_shadow(p, 32, 58, 13, 4)
+		# piedini
+		p.ellipse(26, 56, 4, 2.6, g(0.18))
+		p.ellipse(38, 56, 4, 2.6, g(0.18))
+	# corpicino
+	var body_v := 0.36
 	if d.id == &"armored":
-		_rect(img, 3, int(cy - r), 10, 3, Palette.STEEL)
-		_rect(img, 2, int(cy - r) + 3, 12, 1, Palette.FOG)
-	if d.id == &"fast":
-		# orecchie a punta
-		_px(img, 4, int(cy - r), c)
-		_px(img, 11, int(cy - r), c)
-	var ey := int(cy) - 1
+		body_v = 0.5
+	p.sphere(32, 47, 11, 9, body_v, 0.3)
+	if d.id == &"armored":
+		# spallacci di lamiera rivettata
+		p.sphere(21, 43, 6, 5, 0.62)
+		p.sphere(43, 43, 6, 5, 0.62)
+		p.rivets(PackedVector2Array([Vector2(20, 42), Vector2(44, 42), Vector2(32, 48)]), 0.9)
+	# testa grande
+	match d.id:
+		&"basic":
+			# cappuccio con piccole corna
+			p.poly(PackedVector2Array([Vector2(19, 18), Vector2(15, 4), Vector2(25, 13)]), g(0.7))
+			p.poly(PackedVector2Array([Vector2(45, 18), Vector2(49, 4), Vector2(39, 13)]), g(0.7))
+			p.sphere(32, hy, hr + 2, hr + 1, 0.3, 0.3)
+			p.ellipse(32, hy + 3, hr - 3, hr - 4, g(0.86))
+		&"fast":
+			# orecchie da volpe
+			p.poly(PackedVector2Array([Vector2(20, 22), Vector2(17, 4), Vector2(29, 14)]), g(0.55))
+			p.poly(PackedVector2Array([Vector2(44, 22), Vector2(47, 4), Vector2(35, 14)]), g(0.55))
+			p.poly(PackedVector2Array([Vector2(21, 19), Vector2(19, 9), Vector2(26, 15)]), g(0.9))
+			p.poly(PackedVector2Array([Vector2(43, 19), Vector2(45, 9), Vector2(38, 15)]), g(0.9))
+			p.sphere(32, hy, hr, hr, 0.85, 0.25)
+		&"armored":
+			p.sphere(32, hy, hr + 1, hr, 0.85, 0.25)
+			# elmo con cresta
+			p.poly(PackedVector2Array([Vector2(16, hy), Vector2(18, hy - 12), Vector2(32, hy - 17), Vector2(46, hy - 12), Vector2(48, hy)]), g(0.5))
+			p.rect(30, hy - 21, 4, 9, g(0.7))
+			p.rect(16, hy - 2, 32, 3, g(0.3))
+		&"flying":
+			p.sphere(32, hy, hr, hr, 0.85, 0.25)
+			# occhialoni da aviatore sulla fronte
+			p.rect(17, hy - 11, 30, 3, g(0.25))
+			p.ring(25, hy - 10, 4.5, 4, 1.6, g(0.3))
+			p.ring(39, hy - 10, 4.5, 4, 1.6, g(0.3))
+			p.circle(25, hy - 10, 3, g(0.95))
+			p.circle(39, hy - 10, 3, g(0.95))
+		_:
+			p.sphere(32, hy, hr, hr, 0.85, 0.25)
+	# viso: occhi grandi da anime
+	var ey := hy + 3.0
 	if hurt:
-		# occhi a "><"
-		_px(img, 5, ey - 1, Palette.INK); _px(img, 6, ey, Palette.INK); _px(img, 5, ey + 1, Palette.INK)
-		_px(img, 11, ey - 1, Palette.INK); _px(img, 10, ey, Palette.INK); _px(img, 11, ey + 1, Palette.INK)
-		_px(img, 12, ey - 3, Palette.ORE)
-		_px(img, 12, ey - 2, Palette.ORE)
+		for sx in [-1.0, 1.0]:
+			var ex: float = 32 + sx * 6.5
+			p.line(Vector2(ex - 3 * sx, ey - 3), Vector2(ex + 2 * sx, ey), 1.6, g(0.05))
+			p.line(Vector2(ex + 2 * sx, ey), Vector2(ex - 3 * sx, ey + 3), 1.6, g(0.05))
+		p.ellipse(32, ey + 7, 2.6, 2.2, g(0.1))
+		# goccia di sudore
+		p.poly(PackedVector2Array([Vector2(45, hy - 8), Vector2(47, hy - 3), Vector2(43, hy - 3)]), g(1.0))
+		p.circle(45, hy - 3, 2, g(1.0))
 	else:
-		_rect(img, 5, ey - 1, 2, 3, Palette.INK)
-		_rect(img, 10, ey - 1, 2, 3, Palette.INK)
-		_px(img, 5, ey - 1, Palette.WHITE)
-		_px(img, 10, ey - 1, Palette.WHITE)
-	_px(img, 4, ey + 2, Palette.PINK)
-	_px(img, 12, ey + 2, Palette.PINK)
-	_rect(img, 7, ey + 3, 2, 1, Palette.INK)
-	_outline(img, Palette.INK)
-	return img
+		for sx in [-1.0, 1.0]:
+			var ex: float = 32 + sx * 6.5
+			p.ellipse(ex, ey, 3.6, 4.8, g(0.04))
+			p.ellipse(ex, ey + 1.2, 2.4, 3.0, g(0.35))
+			p.circle(ex - 1.2, ey - 2.0, 1.3, g(1.0))
+			p.circle(ex + 1.2, ey + 2.2, 0.6, g(1.0))
+			p.line(Vector2(ex - 3, ey - 7 - (1.0 if d.id == &"armored" else 0.0)), Vector2(ex + 2.5, ey - 6 + (sx * 1.5 if d.id == &"armored" else 0.0)), 1.0, g(0.1))
+		p.line(Vector2(30.5, ey + 7), Vector2(33.5, ey + 7), 1.0, g(0.1))
+	# guance
+	p.ellipse(22, ey + 5, 2.4, 1.2, g(0.6, 0.7))
+	p.ellipse(42, ey + 5, 2.4, 1.2, g(0.6, 0.7))
+	p.outline(1.2)
+	return p.finish()
 
 
-# --- icone di stato (sempre lo stesso significato) ----------------------------
+# --- icone di stato (sempre lo stesso significato) --------------------------------------
 
 ## "energy" = fulmine (niente energia), "ammo" = cassa (niente munizioni),
 ## "wrench" = chiave (usura sotto il 50%), "stop" = struttura ferma.
@@ -235,83 +619,117 @@ static func icon(name: String) -> Texture2D:
 
 
 static func _gen_icon(name: String) -> Image:
-	var img := _img(8, 8)
+	var p := Painter.new(24, 24, 3)
+	p.circle(12, 12, 11, g(0.05))
+	p.ring(12, 12, 11, 11, 1.2, g(0.95))
 	match name:
 		"energy":
-			for p in [Vector2i(5, 0), Vector2i(4, 1), Vector2i(3, 2), Vector2i(2, 3), Vector2i(3, 3),
-					Vector2i(4, 3), Vector2i(5, 3), Vector2i(4, 4), Vector2i(3, 5), Vector2i(2, 6), Vector2i(4, 2)]:
-				_px(img, p.x, p.y, Palette.YELLOW)
+			p.poly(PackedVector2Array([Vector2(13.5, 3), Vector2(6.5, 13.5), Vector2(11.5, 13.5), Vector2(9.5, 21), Vector2(17.5, 9.5), Vector2(12.5, 9.5)]), g(1.0))
 		"ammo":
-			_rect(img, 1, 2, 6, 5, Palette.SAND)
-			_rect(img, 1, 2, 6, 1, Palette.ORANGE)
-			_rect(img, 3, 3, 2, 4, Palette.SAND.darkened(0.3))
+			p.rect(6, 8, 12, 10, g(0.9))
+			p.rect(6, 8, 12, 2, g(0.5))
+			p.rect(11, 8, 2, 10, g(0.4))
+			p.line(Vector2(7, 19), Vector2(17, 6), 1.6, g(0.05))
 		"wrench":
-			_rect(img, 3, 3, 2, 5, Palette.FOG)
-			_rect(img, 2, 0, 1, 3, Palette.FOG)
-			_rect(img, 5, 0, 1, 3, Palette.FOG)
-			_rect(img, 2, 2, 4, 2, Palette.FOG)
+			p.line(Vector2(7, 17), Vector2(15, 9), 3.0, g(0.95))
+			p.ring(16, 8, 4, 4, 1.8, g(0.95))
+			p.rect(16, 3, 4, 4, g(0.05))
 		"stop":
-			_rect(img, 1, 1, 6, 6, Palette.RED)
-			_rect(img, 2, 3, 4, 2, Palette.WHITE)
-	_outline(img, Palette.INK)
-	return img
+			p.rect(6, 10.5, 12, 3, g(1.0))
+		"lock":
+			pass
+	return p.finish()
 
 
-# --- ritratto dell'ingegnera (32x32) ------------------------------------------
+# --- ritratto dell'ingegnera (128x128) --------------------------------------------------
 
 static func portrait() -> Texture2D:
 	return _fetch("portrait_engineer", func():
-		var img := _img(32, 32)
-		_rect(img, 0, 0, 32, 32, Palette.SLATE)
-		# capelli dietro
-		_circle(img, 16, 14, 11, Palette.PINK.darkened(0.15))
-		_rect(img, 5, 14, 22, 12, Palette.PINK.darkened(0.15))
+		var p := Painter.new(128, 128, 2)
+		p.rect(0, 0, 128, 128, g(0.13))
+		# sfondo: cerchio tecnico con tacche runiche
+		p.ring(64, 64, 58, 58, 1.0, g(0.35))
+		p.ring(64, 64, 50, 50, 0.6, g(0.26))
+		for i in 24:
+			var a := TAU * i / 24.0
+			p.line(Vector2(64 + cos(a) * 51, 64 + sin(a) * 51), Vector2(64 + cos(a) * 56, 64 + sin(a) * 56), 0.8, g(0.4))
+		# capelli dietro (caschetto voluminoso)
+		p.ellipse(64, 60, 44, 42, g(0.19))
+		p.poly(PackedVector2Array([Vector2(20, 60), Vector2(108, 60), Vector2(112, 104), Vector2(92, 96), Vector2(36, 96), Vector2(16, 104)]), g(0.19))
+		# collo e giacca da tecnica
+		p.rect(54, 90, 20, 16, g(0.74))
+		p.poly(PackedVector2Array([Vector2(10, 128), Vector2(28, 104), Vector2(54, 98), Vector2(64, 112), Vector2(74, 98), Vector2(100, 104), Vector2(118, 128)]), g(0.30))
+		p.poly(PackedVector2Array([Vector2(54, 98), Vector2(64, 112), Vector2(58, 128), Vector2(44, 104)]), g(0.55))
+		p.poly(PackedVector2Array([Vector2(74, 98), Vector2(64, 112), Vector2(70, 128), Vector2(84, 104)]), g(0.5))
+		p.rivets(PackedVector2Array([Vector2(32, 114), Vector2(96, 114)]), 1.6)
+		p.rect(84, 112, 16, 6, g(0.7))
+		p.line(Vector2(86, 115), Vector2(98, 115), 1.0, g(0.2))
 		# viso
-		_circle(img, 16, 16, 8, Color("f6d7c3"))
-		# frangia
-		_rect(img, 8, 7, 16, 4, Palette.PINK)
-		_rect(img, 9, 11, 3, 2, Palette.PINK)
-		_rect(img, 19, 11, 4, 2, Palette.PINK)
-		# occhiali da saldatore sulla fronte
-		_rect(img, 8, 6, 16, 2, Palette.INK)
-		_rect(img, 10, 5, 4, 3, Palette.ORE)
-		_rect(img, 18, 5, 4, 3, Palette.ORE)
-		# occhi grandi
-		_rect(img, 11, 14, 3, 4, Palette.INK)
-		_rect(img, 18, 14, 3, 4, Palette.INK)
-		_px(img, 11, 14, Palette.WHITE)
-		_px(img, 18, 14, Palette.WHITE)
-		_rect(img, 12, 17, 2, 1, Palette.BLUE)
-		_rect(img, 19, 17, 2, 1, Palette.BLUE)
-		_px(img, 10, 19, Palette.PINK)
-		_px(img, 22, 19, Palette.PINK)
-		_rect(img, 15, 21, 3, 1, Palette.RED.darkened(0.2))
-		# tuta
-		_rect(img, 6, 25, 20, 7, Palette.ORANGE)
-		_rect(img, 14, 25, 4, 7, Palette.YELLOW)
-		_outline(img, Palette.INK)
-		return img)
+		p.ellipse(64, 68, 30, 31, g(0.87))
+		p.ellipse(64, 84, 21, 13, g(0.87))
+		# occhi grandi da anime
+		for sx in [-1.0, 1.0]:
+			var ex: float = 64 + sx * 14
+			p.ellipse(ex, 72, 8, 10, g(0.04))
+			p.ellipse(ex, 74, 6, 7.5, g(0.4))
+			p.ellipse(ex, 76, 4, 4.5, g(0.62))
+			p.circle(ex - 2.5 * sx, 68, 2.8, g(1.0))
+			p.circle(ex + 2.5 * sx, 79, 1.2, g(1.0))
+			p.line(Vector2(ex - 8, 58 + sx * 0.6), Vector2(ex + 7, 57 - sx * 0.6), 1.8, g(0.12))
+		p.line(Vector2(60, 93), Vector2(67, 92), 1.4, g(0.3))
+		p.ellipse(46, 86, 5, 2, g(0.68, 0.6))
+		p.ellipse(82, 86, 5, 2, g(0.68, 0.6))
+		# frangia spettinata a ciocche
+		var tufts := [[24, 30, 30, 70], [34, 26, 42, 60], [46, 24, 52, 56], [58, 24, 62, 58], [68, 24, 74, 57], [80, 26, 86, 60], [92, 30, 100, 72]]
+		for f in tufts:
+			p.poly(PackedVector2Array([Vector2(f[0] - 6, f[1]), Vector2(f[0] + 12, f[1] - 2), Vector2(f[2], f[3])]), g(0.21))
+		p.ellipse(64, 34, 40, 16, g(0.21))
+		for x in [44.0, 62.0, 80.0]:
+			p.line(Vector2(x, 24), Vector2(x + 4, 44), 1.2, g(0.46))
+		# occhialoni da saldatrice sulla testa
+		p.poly(PackedVector2Array([Vector2(22, 30), Vector2(106, 30), Vector2(104, 36), Vector2(24, 36)]), g(0.1))
+		for x in [48.0, 80.0]:
+			p.ellipse(x, 27, 13, 8, g(0.55))
+			p.ellipse(x, 27, 9.5, 5.5, g(0.16))
+			p.line(Vector2(x - 6, 29), Vector2(x - 1, 23.5), 1.4, g(0.8))
+		# auricolare con antenna
+		p.sphere(34, 72, 6, 8, 0.55)
+		p.line(Vector2(31, 66), Vector2(20, 44), 1.4, g(0.62))
+		p.circle(20, 44, 2.2, g(1.0))
+		p.glow(20, 44, 8, 0.6)
+		p.outline(1.0)
+		p.grain(0.03, 99)
+		return p.finish())
 
 
 static func lock_icon() -> Texture2D:
 	return _fetch("icon_lock", func():
-		var img := _img(16, 16)
-		_rect(img, 4, 7, 8, 7, Palette.STEEL)
-		_rect(img, 5, 3, 1, 5, Palette.STEEL)
-		_rect(img, 10, 3, 1, 5, Palette.STEEL)
-		_rect(img, 5, 2, 6, 1, Palette.STEEL)
-		_rect(img, 7, 9, 2, 3, Palette.INK)
-		_outline(img, Palette.INK)
-		return img)
+		var p := Painter.new(64, 64, 2)
+		p.ring(32, 32, 30, 30, 1.2, g(0.7))
+		p.ring(32, 32, 26, 26, 0.6, g(0.5))
+		for i in 12:
+			var a := TAU * i / 12.0
+			p.line(Vector2(32 + cos(a) * 26.5, 32 + sin(a) * 26.5), Vector2(32 + cos(a) * 29, 32 + sin(a) * 29), 1.0, g(0.8))
+		p.ring(32, 26, 9, 10, 3, g(0.7))
+		p.rect(19, 28, 26, 20, g(0.6))
+		p.rect(19, 28, 26, 4, g(0.8))
+		p.circle(32, 37, 3, g(0.08))
+		p.rect(31, 37, 2, 6, g(0.08))
+		p.outline(1.0)
+		return p.finish())
 
 
-## Versione ingrandita (pixel netti) di una texture, per icone dell'interfaccia.
-static func scaled(tex: Texture2D, factor: int) -> Texture2D:
-	var key := "%s_x%d" % [tex.get_instance_id(), factor]
+## Versione ingrandita (o ridotta) di una texture, per le icone dell'interfaccia.
+static func scaled(tex: Texture2D, px: int) -> Texture2D:
+	var key := "%s_px%d" % [tex.get_instance_id(), px]
 	if _cache.has(key):
 		return _cache[key]
 	var img := tex.get_image()
-	img.resize(img.get_width() * factor, img.get_height() * factor, Image.INTERPOLATE_NEAREST)
+	if img.is_compressed():
+		img.decompress()
+	img.clear_mipmaps()
+	var k := float(px) / maxf(img.get_width(), img.get_height())
+	img.resize(maxi(int(img.get_width() * k), 1), maxi(int(img.get_height() * k), 1), Image.INTERPOLATE_LANCZOS)
 	var t := ImageTexture.create_from_image(img)
 	_cache[key] = t
 	return t

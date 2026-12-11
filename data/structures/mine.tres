@@ -16,5 +16,5 @@ income_per_wave = 22
 requires_ore = true
 max_health = 100.0
 shape = 8
-palette_color = &"ore"
+palette_color = &"soft"
 sprite_name = "building_mine"

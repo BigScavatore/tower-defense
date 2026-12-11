@@ -3,9 +3,11 @@ extends Node2D
 ## Griglia della mappa: settori, percorsi, giacimenti, caselle occupate.
 ## Solo dati e domande sulla griglia; il disegno del terreno è affidato al TileMapLayer.
 
-const TILE := 16
+const TILE := 64
 enum Tile { GRASS, GRASS2, PATH, ORE, VOID, TRAIL }
 const SECTORS_DIR := "res://data/sectors/"
+## Caselle di cornice decorativa attorno ai settori.
+const MARGIN := 3
 
 ## id -> SectorData
 var sectors: Dictionary = {}
@@ -27,6 +29,8 @@ func setup() -> void:
 	for s in DataLoader.load_dir(SECTORS_DIR):
 		sectors[s.id] = s
 		bounds = s.rect if bounds.size == Vector2i.ZERO else bounds.merge(s.rect)
+	# cornice di terra di nessuno attorno alla mappa
+	bounds = bounds.grow(MARGIN)
 	reset_sectors()
 	_build_tileset()
 	_paint()
@@ -77,7 +81,7 @@ func _build_tileset() -> void:
 	terrain.tile_set = ts
 
 
-## Ridisegna il terreno: i percorsi attivi sono sabbia, quelli futuri un sentiero tratteggiato.
+## Ridisegna il terreno: i percorsi attivi sono strada, quelli futuri un sentiero tratteggiato.
 func repaint() -> void:
 	_paint()
 	if locked_overlay:
@@ -94,6 +98,7 @@ func _paint() -> void:
 		for x in range(bounds.position.x, bounds.end.x):
 			var c := Vector2i(x, y)
 			if sector_of(c) == &"":
+				terrain.set_cell(c, 0, Vector2i(Tile.VOID, 0))
 				continue
 			var t := Tile.GRASS if (x * 7 + y * 13) % 5 != 0 else Tile.GRASS2
 			if path_cells.has(c):

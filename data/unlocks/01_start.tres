@@ -8,4 +8,4 @@ id = &"01_start"
 wave = 1
 flag = &"start"
 title = "Benvenuta, comandante!"
-text = "I nemici seguono il sentiero di sabbia fino alla Base. Costruisci Mitragliere e Cannoni [B] accanto al percorso, poi premi Avvia ondata."
+text = "I nemici seguono la vecchia strada scura fino alla Base. Costruisci Mitragliere e Cannoni [B] accanto al percorso, poi premi Avvia ondata."

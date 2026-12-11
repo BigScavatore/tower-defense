@@ -41,7 +41,7 @@ func start_game() -> void:
 	GameState.begin_prep()
 	set_mode(Mode.INSPECT)
 	if loaded:
-		get_tree().call_group("banner", "show_banner", "PARTITA CARICATA", "Ondata %d — preparazione" % GameState.wave, Palette.GREEN, 2.0)
+		get_tree().call_group("banner", "show_banner", "PARTITA CARICATA", "Ondata %d — preparazione" % GameState.wave, Palette.GOOD, 2.0)
 
 
 ## Nuova partita: cancella il salvataggio e ricomincia da capo.
@@ -216,7 +216,7 @@ func _process(_delta: float) -> void:
 				info = _build_info(build_def, c, st)
 			Mode.DEMOLISH:
 				if hover and hover.data.category != StructureData.Category.BASE:
-					info = [["Demolisci %s: rimborso %s" % [hover.data.display_name, Rules.fmt_money(Rules.refund(hover))], Palette.YELLOW]]
+					info = [["Demolisci %s: rimborso %s" % [hover.data.display_name, Rules.fmt_money(Rules.refund(hover))], Palette.ACCENT]]
 			Mode.INSPECT:
 				if hover:
 					info = [[hover.data.display_name, Palette.WHITE]]
@@ -237,9 +237,9 @@ func _build_info(d: StructureData, c: Vector2i, st: Dictionary) -> Array:
 	st["valid"] = reason == ""
 	lines.append(["%s — Costo %d" % [d.display_name, d.cost], Palette.WHITE])
 	if GameState.is_unlocked(&"wear") and d.upkeep > 0:
-		lines.append(["Manutenzione %d / ondata" % d.upkeep, Palette.FOG])
+		lines.append(["Manutenzione %d / ondata" % d.upkeep, Palette.SOFT])
 	if reason != "":
-		lines.append(["Non valido: " + reason, Palette.RED])
+		lines.append(["Non valido: " + reason, Palette.BAD])
 	var center := Vector2(c * GameMap.TILE) + Vector2(d.size * GameMap.TILE) * 0.5
 	if GameState.is_unlocked(&"energy"):
 		if d.energy_use > 0.0:
@@ -247,9 +247,9 @@ func _build_info(d: StructureData, c: Vector2i, st: Dictionary) -> Array:
 			if p["node"]:
 				st["power_line"] = {"to": p["node"].center(), "ok": p["in_range"]}
 			if p["in_range"]:
-				lines.append(["Rete elettrica: collegata (consumo %s)" % StructureInfo._n(d.energy_use), Palette.GREEN])
+				lines.append(["Rete elettrica: collegata (consumo %s)" % StructureInfo._n(d.energy_use), Palette.GOOD])
 			else:
-				lines.append(["Rete elettrica: NON collegata", Palette.RED])
+				lines.append(["Rete elettrica: NON collegata", Palette.BAD])
 		elif d.is_power_node():
 			var links := 0
 			var nearest: Structure = null
@@ -261,7 +261,7 @@ func _build_info(d: StructureData, c: Vector2i, st: Dictionary) -> Array:
 			if nearest:
 				st["power_line"] = {"to": nearest.center(), "ok": true}
 			if d.energy_output > 0.0:
-				lines.append(["Produce %s energia" % StructureInfo._n(d.energy_output), Palette.GREEN])
+				lines.append(["Produce %s energia" % StructureInfo._n(d.energy_output), Palette.GOOD])
 			lines.append(["Collegato a %d nodi della rete" % links if links > 0 else "Nessun nodo vicino: rete separata",
-				Palette.GREEN if links > 0 or d.energy_output > 0.0 else Palette.RED])
+				Palette.GOOD if links > 0 or d.energy_output > 0.0 else Palette.BAD])
 	return lines

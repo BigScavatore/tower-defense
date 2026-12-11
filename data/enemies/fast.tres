@@ -12,5 +12,5 @@ speed = 2.6
 bounty = 4
 base_damage = 1
 structure_dps = 0.4
-palette_color = &"green"
+palette_color = &"white"
 sprite_name = "enemy_fast"

@@ -19,7 +19,7 @@ func _ready() -> void:
 	offset_bottom = -84
 	offset_top = -84
 	custom_minimum_size = Vector2(560, 0)
-	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.NIGHT, Palette.PINK, 0.97))
+	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.DARK, Palette.WHITE, 0.97))
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = "Clic per chiudere"
 	var row := HBoxContainer.new()
@@ -27,7 +27,7 @@ func _ready() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(row)
 	var portrait := TextureRect.new()
-	portrait.texture = Art.scaled(Art.portrait(), 3)
+	portrait.texture = Art.portrait()
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(portrait)
@@ -35,10 +35,10 @@ func _ready() -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(col)
-	var who := UITheme.title_label(ENGINEER_NAME, 9, Palette.PINK)
+	var who := UITheme.title_label(ENGINEER_NAME, 9, Palette.WHITE)
 	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(who)
-	_title = UITheme.title_label("", 12, Palette.YELLOW)
+	_title = UITheme.title_label("", 12, Palette.ACCENT)
 	_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(_title)
 	_text = UITheme.label("", 16)
@@ -46,7 +46,7 @@ func _ready() -> void:
 	_text.custom_minimum_size.x = 420
 	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(_text)
-	_more = UITheme.label("", 13, Palette.FOG)
+	_more = UITheme.label("", 13, Palette.SOFT)
 	_more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(_more)

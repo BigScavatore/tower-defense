@@ -20,13 +20,13 @@ func _ready() -> void:
 	_paused.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_paused.position.y = 70
 	_paused.add_theme_constant_override("outline_size", 8)
-	_paused.add_theme_color_override("font_outline_color", Palette.INK)
+	_paused.add_theme_color_override("font_outline_color", Palette.BLACK)
 	_paused.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_paused.visible = false
 	add_child(_paused)
 	EventBus.pause_changed.connect(func(p): _paused.visible = p)
 	EventBus.shutdown_applied.connect(func(n):
-		get_tree().call_group("banner", "show_banner", "BILANCIO IN ROSSO", "%d strutture ferme per questa ondata" % n, Palette.RED, 2.5))
+		get_tree().call_group("banner", "show_banner", "BILANCIO IN ROSSO", "%d strutture ferme per questa ondata" % n, Palette.BAD, 2.5))
 	_add(preload("res://ui/engineer_dialog.gd"))
 	_add(preload("res://ui/sector_choice.gd"))
 	_add(preload("res://ui/wave_report.gd"))
@@ -44,12 +44,12 @@ func _add(script: Script) -> Control:
 func _build_gameover() -> void:
 	_gameover = PanelContainer.new()
 	_gameover.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_gameover.add_theme_stylebox_override("panel", UITheme.panel_style(Palette.INK, Palette.RED))
+	_gameover.add_theme_stylebox_override("panel", UITheme.panel_style(Palette.BLACK, Palette.BAD))
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 14)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	_gameover.add_child(col)
-	col.add_child(UITheme.title_label("BASE DISTRUTTA", 24, Palette.RED))
+	col.add_child(UITheme.title_label("BASE DISTRUTTA", 24, Palette.BAD))
 	var info := UITheme.label("", 16)
 	info.name = "Info"
 	col.add_child(info)

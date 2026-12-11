@@ -16,5 +16,5 @@ depot_capacity = 120.0
 depot_radius = 4.0
 max_health = 80.0
 shape = 6
-palette_color = &"sand"
+palette_color = &"soft"
 sprite_name = "building_depot"

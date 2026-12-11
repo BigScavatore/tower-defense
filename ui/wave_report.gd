@@ -6,7 +6,7 @@ var _box: VBoxContainer
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.NIGHT, Palette.YELLOW, 0.97))
+	add_theme_stylebox_override("panel", UITheme.panel_style(Palette.DARK, Palette.ACCENT, 0.97))
 	custom_minimum_size = Vector2(520, 0)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 8)
@@ -21,11 +21,11 @@ func _on_wave_closed(w: int) -> void:
 	if GameState.phase == GameState.Phase.GAMEOVER:
 		return
 	UITheme.clear(_box)
-	_box.add_child(UITheme.title_label("RAPPORTO ONDATA %d" % w, 14, Palette.YELLOW))
+	_box.add_child(UITheme.title_label("RAPPORTO ONDATA %d" % w, 14, Palette.ACCENT))
 	var last: Dictionary = Stats.history.back() if not Stats.history.is_empty() else {}
 	var bal: float = last.get("operating", 0.0)
 	_box.add_child(UITheme.label("Saldo dell'ondata:  %s   (entrate %d, uscite %d)" % [Rules.fmt_money(bal), int(last.get("income", 0)), int(last.get("costs", 0))],
-		18, Palette.GREEN if bal >= 0 else Palette.RED))
+		18, Palette.GOOD if bal >= 0 else Palette.BAD))
 	# migliore e peggiore per costo per uccisione nell'ondata
 	var best: Structure = null
 	var best_v := INF
@@ -48,17 +48,17 @@ func _on_wave_closed(w: int) -> void:
 	if best:
 		var bk: int = Stats.last_wave(best.uid)["kills"]
 		var btxt := "%d uccisioni, %.1f per uccisione" % [bk, best_v] if best_v > 0.0 else "%d uccisioni a costo zero" % bk
-		_box.add_child(UITheme.label("Torre migliore:  %s — %s" % [Advisor.label(best), btxt], 15, Palette.GREEN))
+		_box.add_child(UITheme.label("Torre migliore:  %s — %s" % [Advisor.label(best), btxt], 15, Palette.GOOD))
 	if worst and worst != best:
 		var lw := Stats.last_wave(worst.uid)
 		var txt := "%d uccisioni, %.1f per uccisione" % [lw["kills"], worst_v] if lw["kills"] > 0 else ("nessuna uccisione (costo %d)" % int(lw["cost"]) if lw["cost"] >= 1.0 else "nessuna uccisione")
-		_box.add_child(UITheme.label("Torre peggiore:  %s — %s" % [Advisor.label(worst), txt], 15, Palette.RED))
+		_box.add_child(UITheme.label("Torre peggiore:  %s — %s" % [Advisor.label(worst), txt], 15, Palette.BAD))
 	_box.add_child(UITheme.label("Sprechi principali:", 15, Palette.WHITE))
 	var wastes := _wastes(last.get("ledger", {}))
 	if wastes.is_empty():
-		_box.add_child(UITheme.label("   nessuno di rilievo", 14, Palette.FOG))
+		_box.add_child(UITheme.label("   nessuno di rilievo", 14, Palette.SOFT))
 	for x in wastes.slice(0, 3):
-		_box.add_child(UITheme.label("   • " + x, 14, Palette.ORANGE))
+		_box.add_child(UITheme.label("   • " + x, 14, Palette.WARN))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 8)

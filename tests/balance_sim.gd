@@ -84,7 +84,7 @@ func _coverage(c: Vector2i, rng: float, pts: Array) -> int:
 	var p: Vector2 = world.map.cell_to_world(c)
 	var n := 0
 	for q in pts:
-		if p.distance_to(q) <= rng * 16.0:
+		if p.distance_to(q) <= rng * 64.0:
 			n += 1
 	return n
 
@@ -100,7 +100,7 @@ func _best_cell(d, pts: Array, need_power: bool, need_depot: bool) -> Vector2i:
 		# niente caselle attaccate al percorso (usura da contatto)
 		var adj := false
 		for q in pts:
-			if world.map.cell_to_world(c).distance_to(q) < 17.0:
+			if world.map.cell_to_world(c).distance_to(q) < 68.0:
 				adj = true
 		if adj:
 			s *= 0.6
@@ -122,7 +122,7 @@ func _near_cell(d, target: Vector2, max_tiles: float) -> Vector2i:
 		if world.map.build_block_reason(c, d) != "":
 			continue
 		var dist: float = world.map.cell_to_world(c).distance_to(target)
-		if dist <= max_tiles * 16.0 and dist < bd:
+		if dist <= max_tiles * 64.0 and dist < bd:
 			bd = dist
 			best = c
 	return best
@@ -167,7 +167,7 @@ func _plan() -> void:
 			if d.data.id == &"depot":
 				var has := false
 				for f in gs.structures:
-					if f.data.is_factory() and f.center().distance_to(d.center()) <= f.data.factory_radius * 16.0:
+					if f.data.is_factory() and f.center().distance_to(d.center()) <= f.data.factory_radius * 64.0:
 						has = true
 				if not has:
 					_build(&"factory", _near_cell(gs.defs[&"factory"], d.center(), 2.0))

@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 	progress += step
 	if data.flying:
 		position = position.move_toward(target_base, step)
-		if position.distance_to(target_base) < 2.0:
+		if position.distance_to(target_base) < 8.0:
 			_reach_base()
 		return
 	while step > 0.0 and _seg < points.size() - 1:
