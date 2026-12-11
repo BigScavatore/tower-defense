@@ -44,6 +44,21 @@ func _run() -> void:
 		gs.world.place_structure(gs.defs[&"cannon"], Vector2i(26, 14))
 		main.set_layer("supply")
 		gs.start_wave()
+	if scenario == "report" or scenario.begins_with("overview"):
+		gs.money += 500
+		gs.world.place_structure(gs.defs[&"depot"], Vector2i(17, 16))
+		gs.world.place_structure(gs.defs[&"cannon"], Vector2i(17, 14))
+		gs.world.place_structure(gs.defs[&"laser"], Vector2i(28, 21))
+		for w in 2:
+			Engine.time_scale = 6.0
+			gs.start_wave()
+			while gs.phase == gs.Phase.WAVE:
+				await process_frame
+		Engine.time_scale = 1.0
+		if scenario.begins_with("overview"):
+			bus.request_overview.emit()
+			var ov = main.get_node("UI/HUD").get_children().filter(func(c): return c.has_method("open_overview"))[0]
+			ov._tabs.current_tab = int(scenario.substr(8))
 	if scenario == "build":
 		bus.request_mode.emit(1, gs.defs[&"cannon"])
 		scenario = "build_mouse"

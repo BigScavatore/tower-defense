@@ -98,3 +98,19 @@ leggibile per il giocatore.
   cadenza delle torri, produzione dei generatori, delle fabbriche e reddito delle miniere.
 - La Miniera si sblocca insieme a munizioni e settori (si costruisce solo sui giacimenti).
 - Barra di stato sopra le strutture usurate (verde sopra il 50%, rossa sotto).
+
+## Statistiche, Panoramica e rapporto (Tappa 6)
+- Il registro conserva per ogni struttura i totali e lo **storico per ondata** (danno,
+  uccisioni, costo, tempi di inattività per motivo, munizioni ed energia consumate,
+  manutenzione). Le strutture demolite restano nel registro ma non nella tabella.
+- **Costo per uccisione** = costo totale attribuito (costruzione, manutenzione, riparazioni,
+  trasporto, munizioni ricevute) / uccisioni. Senza uccisioni vale "—" e conta come il peggiore.
+- Inattività: "niente bersagli" è considerato un problema di **posizionamento**, non uno
+  spreco di risorse: compare nei Problemi ma non negli sprechi del rapporto.
+- Colori della tabella Strutture: calcolati solo sulle torri, almeno 1 verde e 1 rossa
+  quando ci sono almeno 2 torri.
+- La Panoramica mostra sia "Ultima ondata" sia "In corso" (il periodo attuale) nel bilancio.
+- Il rapporto di fine ondata usa i dati **dell'ondata appena finita**; la tabella usa i totali.
+- I Problemi sono ordinati per gravità (rosso, giallo, grigio); ogni avviso porta alla struttura.
+- Tab apre/chiude la Panoramica anche durante l'ondata; Esc la chiude. Mentre è aperta il
+  gioco è in pausa; alla chiusura torna lo stato di pausa precedente.

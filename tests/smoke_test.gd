@@ -151,6 +151,25 @@ func _run() -> void:
 		await physics_frame
 	check(GameState_count_shutdown(gs) == 0, "in preparazione le strutture ripartono")
 	gs.money += 500
+	# --- statistiche e panoramica ---
+	check(Stats.history.size() >= 5, "storico per ondata (%d ondate)" % Stats.history.size())
+	var any_hist := false
+	for uid in Stats.records:
+		if Stats.records[uid]["history"].size() > 0:
+			any_hist = true
+	check(any_hist, "storico per struttura")
+	var ov = main.get_node("UI/HUD").get_children().filter(func(c): return c.has_method("open_overview"))[0]
+	bus.request_overview.emit()
+	await process_frame
+	check(ov.visible and paused, "panoramica aperta e gioco in pausa")
+	for i in 4:
+		ov._tabs.current_tab = i
+		await process_frame
+	var probs = load("res://scripts/systems/advisor.gd").problems([])
+	print("  problemi rilevati: ", probs.size())
+	ov.go_to(gs.structures[1])
+	await process_frame
+	check(not ov.visible and not paused and main.selected == gs.structures[1], "clic su riga: chiude e seleziona")
 	print("Base: ", gs.base_health, "  soldi: ", int(gs.money), "  ondata: ", gs.wave)
 	Engine.time_scale = 1.0
 	if failures == 0:

@@ -33,7 +33,6 @@ func _ready() -> void:
 		func(): EventBus.request_mode.emit(Mode.DEMOLISH, null), Art.icon("stop"))
 	_overview = _big(row, "Panoramica", "Tab", "Bilancio, strutture, logistica e problemi. Mette in pausa il gioco.",
 		func(): EventBus.request_overview.emit(), null)
-	_overview.visible = false
 	row.add_child(VSeparator.new())
 	# livelli di visualizzazione (uno alla volta)
 	var layers := [["network", "Rete", "E", "Mostra la rete elettrica: collegamenti e torri senza energia."],

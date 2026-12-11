@@ -46,22 +46,7 @@ static func _n(v: float) -> String:
 	return str(int(v)) if is_equal_approx(v, round(v)) else "%.1f" % v
 
 
-## % di tempo inattivo e motivo principale, dal registro.
+## % di tempo inattivo e motivo principale (testo), dal registro.
 static func idle_summary(rec: Dictionary) -> Array:
-	var t: Dictionary = rec.get("time", {})
-	var total := 0.0
-	for k in t:
-		total += t[k]
-	if total <= 0.0:
-		return [0.0, ""]
-	var idle := 0.0
-	var worst := ""
-	var worst_v := 0.0
-	for k in t:
-		if k == &"attiva":
-			continue
-		idle += t[k]
-		if t[k] > worst_v:
-			worst_v = t[k]
-			worst = IDLE_NAMES.get(k, String(k))
-	return [idle / total, worst]
+	var r: Array = Stats.idle_from_time(rec.get("time", {}))
+	return [r[0], IDLE_NAMES.get(r[1], "") if r[1] != &"" else ""]
