@@ -54,4 +54,29 @@ func _refresh() -> void:
 			if off > 0:
 				_line("%d strutture NON collegate (riquadro rosso)" % off, Palette.RED)
 			_line("Linee azzurre: collegamenti · cerchi: raggio dei nodi", Palette.FOG)
+		"supply":
+			_box.add_child(UITheme.title_label("RIFORNIMENTI", 10, Palette.SAND))
+			var any := false
+			for d in GameState.structures:
+				if d.data.is_depot():
+					any = true
+					var name: String = "Base" if d.data.category == StructureData.Category.BASE else "Deposito #%d" % d.uid
+					var pct: float = d.stock / d.data.depot_capacity
+					_line("%s: %d / %d" % [name, int(d.stock), int(d.data.depot_capacity)],
+						Palette.GREEN if pct > 0.3 else (Palette.YELLOW if pct > 0.05 else Palette.RED))
+			if not any:
+				_line("Nessun deposito.", Palette.RED)
+			var out := 0
+			var empty := 0
+			for s in GameState.structures:
+				if s.data.uses_ammo():
+					if not s.in_depot_range:
+						out += 1
+					elif s.ammo < s.data.ammo_per_shot:
+						empty += 1
+			if out > 0:
+				_line("%d torri fuori dal raggio di un deposito (rosso)" % out, Palette.RED)
+			if empty > 0:
+				_line("%d torri senza munizioni (arancione)" % empty, Palette.ORANGE)
+			_line("Arancio: fabbrica → deposito · sabbia: deposito → torre", Palette.FOG)
 	reset_size()

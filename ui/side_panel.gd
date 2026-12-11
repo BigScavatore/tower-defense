@@ -132,8 +132,9 @@ func _refresh() -> void:
 	if d.is_tower():
 		_row("Danno inflitto", str(int(rec["damage"])))
 		_row("Uccisioni", str(rec["kills"]))
-		_row("Costo totale", str(int(rec["spent"])))
-		_row("Costo / uccisione", ("%.1f" % (rec["spent"] / rec["kills"])) if rec["kills"] > 0 else "—")
+		_row("Costo totale", str(int(Stats.total_cost(s.uid))))
+		var cpk := Stats.cost_per_kill(s.uid)
+		_row("Costo / uccisione", ("%.1f" % cpk) if cpk < INF else "—")
 		var idle := StructureInfo.idle_summary(rec)
 		_row("Inattiva", ("%d%%" % int(idle[0] * 100)) + (("  (" + idle[1] + ")") if idle[1] != "" else ""),
 			Palette.ORANGE if idle[0] > 0.5 else Palette.WHITE)

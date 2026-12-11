@@ -22,8 +22,13 @@ var energy_ratio := 1.0
 var powered := true
 ## Ferma per bilancio in rosso. Impostata dal sistema Economia.
 var shutdown := false
-## Munizioni nel deposito (solo depositi e Base).
+## Munizioni nel deposito (solo depositi e Base) e loro costo medio per unità.
 var stock := 0.0
+var stock_unit_cost := 0.0
+## La torre è nel raggio di un deposito? Impostato dal sistema Munizioni.
+var in_depot_range := true
+## Deposito che rifornisce la torre (per i livelli di visualizzazione).
+var supplier: Node = null
 ## Ultimo motivo di inattività (per le icone e il pannello).
 var idle_reason: StringName = IDLE_ACTIVE
 
@@ -111,6 +116,7 @@ func _find_target() -> Node:
 func _fire(target: Node) -> void:
 	if data.uses_ammo():
 		ammo -= data.ammo_per_shot
+		Stats.add_ammo(uid, data.ammo_per_shot)
 	var c := center()
 	if data.slow_factor > 0.0:
 		# Rallentatore: impulso su tutti i nemici a terra nel raggio, nessun danno.

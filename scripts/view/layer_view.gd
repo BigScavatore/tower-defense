@@ -18,6 +18,7 @@ func _process(_d: float) -> void:
 func _draw() -> void:
 	match layer:
 		"network": _draw_network()
+		"supply": _draw_supply()
 
 
 func _draw_network() -> void:
@@ -50,3 +51,32 @@ static func _ratio_color(r: float) -> Color:
 	if r >= 0.6:
 		return Palette.YELLOW
 	return Palette.RED
+
+
+func _draw_supply() -> void:
+	draw_rect(Rect2(-4000, -4000, 8000, 8000), Color(Palette.INK, 0.35))
+	for d in GameState.structures:
+		if d.data.is_depot():
+			draw_circle(d.center(), d.data.depot_radius * GameMap.TILE, Color(Palette.SAND, 0.10))
+			draw_arc(d.center(), d.data.depot_radius * GameMap.TILE, 0, TAU, 48, Color(Palette.SAND, 0.8), 1.0)
+		if d.data.is_factory():
+			draw_arc(d.center(), d.data.factory_radius * GameMap.TILE, 0, TAU, 48, Color(Palette.ORANGE, 0.6), 1.0)
+			for t in GameState.structures:
+				if t.data.is_depot() and t.data.category != StructureData.Category.BASE \
+						and d.center().distance_to(t.center()) <= d.data.factory_radius * GameMap.TILE:
+					draw_line(d.center(), t.center(), Palette.ORANGE, 2.0)
+	for s in GameState.structures:
+		if not s.data.uses_ammo():
+			continue
+		var r := Rect2(Vector2(s.cell * GameMap.TILE), Vector2(s.data.size * GameMap.TILE))
+		var col := Palette.GREEN
+		if not s.in_depot_range:
+			col = Palette.RED
+		elif s.ammo < s.data.ammo_per_shot:
+			col = Palette.ORANGE
+		if s.supplier and is_instance_valid(s.supplier):
+			draw_line(s.center(), s.supplier.center(), Color(Palette.SAND, 0.9), 1.0)
+		draw_rect(r, Color(col, 0.35))
+		# barra della scorta interna
+		draw_rect(Rect2(r.position + Vector2(2, 14), Vector2(12, 2)), Palette.INK)
+		draw_rect(Rect2(r.position + Vector2(2, 14), Vector2(12 * clampf(s.ammo / maxf(s.data.ammo_capacity, 1), 0, 1), 2)), Palette.YELLOW)

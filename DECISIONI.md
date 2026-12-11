@@ -61,3 +61,21 @@ leggibile per il giocatore.
 - Nel livello Rete (tasto E, automatico in modalità Rete) i collegamenti sono azzurri e le
   strutture colorate per energia: verde piena, giallo parziale, rosso assente/scollegata.
 - Il calcolo della rete gira 4 volte al secondo e subito dopo ogni costruzione/demolizione.
+
+## Munizioni (Tappa 4)
+- **Un solo tipo di scorta nei depositi** ("munizioni"): le torri leggere consumano 1 unità a
+  colpo, il Cannone (pesante) 4. Più semplice da leggere di due magazzini separati; la
+  differenza leggere/pesanti resta nel danno contro i Corazzati.
+- La Fabbrica trasforma **soldi** in munizioni (costo per unità nei dati); il minerale produce
+  reddito tramite le Miniere.
+- La **Base ha un piccolo deposito con produzione propria** (40 unità, 0,8/s, raggio 4): le
+  torri vicino alla Base non restano a secco appena compaiono le munizioni.
+- Rifornimento e produzione avvengono **solo durante l'ondata**, una volta al secondo
+  (la preparazione non ha tempo). Una torre nuova arriva con la scorta piena; un deposito nuovo
+  arriva vuoto.
+- Ogni secondo vengono rifornite **prima le torri più scariche**, dal deposito nel cui raggio
+  si trovano (il più vicino). Trasporto = unità × caselle di distanza × costo per casella.
+- Il costo delle munizioni è pagato dalla fabbrica (voce "munizioni") ma **attribuito anche
+  alla torre che le riceve**, così il costo per uccisione di ogni torre è realistico.
+- Le fabbriche producono solo se c'è spazio nei depositi vicini (nessuno spreco), riempiendo
+  prima il deposito più vuoto.

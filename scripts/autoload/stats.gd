@@ -20,7 +20,7 @@ func reset() -> void:
 
 func record(uid: int) -> Dictionary:
 	if not records.has(uid):
-		records[uid] = {"damage": 0.0, "kills": 0, "spent": 0.0, "time": {}, "energy": 0.0, "ammo": 0.0}
+		records[uid] = {"damage": 0.0, "kills": 0, "spent": 0.0, "time": {}, "energy": 0.0, "ammo": 0.0, "ammo_money": 0.0}
 	return records[uid]
 
 
@@ -52,3 +52,21 @@ func add_energy(uid: int, amount: float) -> void:
 
 func add_ammo(uid: int, amount: float) -> void:
 	record(uid)["ammo"] += amount
+
+
+## Costo delle munizioni ricevute da una torre (pagato dalla fabbrica, attribuito alla torre).
+func add_ammo_money(uid: int, amount: float) -> void:
+	record(uid)["ammo_money"] += amount
+
+
+## Costo totale attribuito a una struttura: costruzione, manutenzione, riparazioni, trasporto,
+## munizioni ricevute (e, per le fabbriche, munizioni prodotte).
+func total_cost(uid: int) -> float:
+	var r := record(uid)
+	return r["spent"] + r["ammo_money"]
+
+
+## Costo per uccisione; INF se nessuna uccisione.
+func cost_per_kill(uid: int) -> float:
+	var r := record(uid)
+	return total_cost(uid) / r["kills"] if r["kills"] > 0 else INF

@@ -20,6 +20,11 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	if s.data.is_depot() and GameState.is_unlocked(&"ammo"):
+		var w := float(s.data.size.x * GameMap.TILE) - 4.0
+		var y := float(s.data.size.y * GameMap.TILE) - 2.0
+		draw_rect(Rect2(2, y, w, 2), Palette.INK)
+		draw_rect(Rect2(2, y, w * clampf(s.stock / s.data.depot_capacity, 0, 1), 2), Palette.SAND)
 	var icons: Array = status_icons(s)
 	var w := s.data.size.x * GameMap.TILE
 	var x := (w - icons.size() * 7) / 2.0

@@ -34,6 +34,14 @@ func _run() -> void:
 		gs.world.place_structure(gs.defs[&"laser"], Vector2i(17, 15))
 		bus.request_mode.emit(2, null)
 		scenario = "build_mouse"
+	if scenario == "supply":
+		gs.money += 2000
+		gs.world.place_structure(gs.defs[&"depot"], Vector2i(17, 16))
+		gs.world.place_structure(gs.defs[&"factory"], Vector2i(19, 16))
+		gs.world.place_structure(gs.defs[&"cannon"], Vector2i(17, 14))
+		gs.world.place_structure(gs.defs[&"cannon"], Vector2i(26, 14))
+		main.set_layer("supply")
+		gs.start_wave()
 	if scenario == "build":
 		bus.request_mode.emit(1, gs.defs[&"cannon"])
 		scenario = "build_mouse"

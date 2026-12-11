@@ -37,6 +37,7 @@ func _run() -> void:
 	root.add_child(main)
 	await frames(5)
 	var gs = root.get_node("GameState")
+	var Stats = root.get_node("Stats")
 	var world = gs.world
 	Engine.time_scale = 4.0
 	check(world != null, "mondo creato")
@@ -63,6 +64,7 @@ func _run() -> void:
 		await frames(2)
 		check(gs.money > m0 and world.map.structure_at(Vector2i(17, 19)) == null, "demolizione con rimborso")
 		world.place_structure(mg, Vector2i(17, 19))
+	gs.base_health = 999
 	var money_before: float = gs.money
 	gs.start_wave()
 	await frames(30)
@@ -98,6 +100,23 @@ func _run() -> void:
 	var mgx = world.place_structure(mg, Vector2i(26, 23))
 	await frames(20)
 	check(mgx.powered, "mitragliera collegata tramite traliccio")
+	# --- munizioni ---
+	var cn = world.place_structure(gs.defs[&"cannon"], Vector2i(17, 14))
+	await frames(10)
+	check(not cn.in_depot_range, "cannone lontano: fuori dal raggio dei depositi")
+	var dp = world.place_structure(gs.defs[&"depot"], Vector2i(17, 16))
+	var fc = world.place_structure(gs.defs[&"factory"], Vector2i(19, 16))
+	await frames(10)
+	check(cn.in_depot_range, "cannone nel raggio del deposito")
+	cn.ammo = 0.0
+	gs.start_wave()
+	await frames(200)
+	check(Stats.record(cn.uid)["ammo_money"] > 0.0, "cannone rifornito dal deposito (valore %.1f)" % Stats.record(cn.uid)["ammo_money"])
+	check(Stats.record(fc.uid)["spent"] > fc.data.cost, "la fabbrica ha prodotto munizioni (spesa %.1f)" % Stats.record(fc.uid)["spent"])
+	check(Stats.ledger.get(&"trasporto", 0.0) < 0.0, "costo di trasporto registrato (%.2f)" % Stats.ledger.get(&"trasporto", 0.0))
+	check(Stats.ledger.get(&"munizioni", 0.0) < 0.0, "costo munizioni registrato (%.2f)" % Stats.ledger.get(&"munizioni", 0.0))
+	while gs.phase == gs.Phase.WAVE:
+		await physics_frame
 	print("Base: ", gs.base_health, "  soldi: ", int(gs.money), "  ondata: ", gs.wave)
 	Engine.time_scale = 1.0
 	if failures == 0:
