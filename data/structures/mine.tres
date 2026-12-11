@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StructureData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/structure_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mine"
+display_name = "Miniera"
+description = "Si costruisce solo su un giacimento. Produce reddito a fine ondata."
+category = 1
+unlock_flag = &"ammo"
+menu_order = 14
+cost = 60
+upkeep = 3
+income_per_wave = 22
+requires_ore = true
+max_health = 100.0
+shape = 8
+palette_color = &"ore"
+sprite_name = "building_mine"

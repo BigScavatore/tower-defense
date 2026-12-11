@@ -21,6 +21,7 @@ func _ready() -> void:
 	_sub.add_theme_color_override("font_outline_color", Palette.INK)
 	add_child(_sub)
 	modulate.a = 0.0
+	add_to_group("banner")
 	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.prep_started.connect(func(w): show_banner("PREPARAZIONE", "Costruisci con calma, poi avvia l'ondata %d" % w, Palette.GREEN, 1.6))
 	EventBus.wave_preview_ready.connect(func(i): _preview = i)

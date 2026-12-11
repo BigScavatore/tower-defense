@@ -14,6 +14,7 @@ signal flag_unlocked(flag: StringName)
 
 # Economia
 signal money_changed(money: float)
+signal shutdown_applied(count: int)
 
 # Base
 signal base_health_changed(hp: int, max_hp: int)

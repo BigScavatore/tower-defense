@@ -79,3 +79,22 @@ leggibile per il giocatore.
   alla torre che le riceve**, così il costo per uccisione di ogni torre è realistico.
 - Le fabbriche producono solo se c'è spazio nei depositi vicini (nessuno spreco), riempiendo
   prima il deposito più vuoto.
+
+## Economia e usura (Tappa 5)
+- Il **periodo contabile** di un'ondata comprende la sua preparazione (costruzioni), l'ondata
+  e i conti di fine ondata (miniere e manutenzione).
+- Il **saldo dell'ondata** è operativo: taglie + miniere − manutenzione − munizioni − trasporto
+  − riparazioni. Costruzioni e rimborsi sono investimenti e sono mostrati a parte.
+- **Saldo previsto** = taglie della prossima ondata (note in anticipo) + miniere − manutenzione
+  − munizioni e trasporto dell'ultima ondata.
+- "In rosso" = soldi sotto zero a fine ondata. Dopo 2 ondate consecutive in rosso, se i soldi
+  sono ancora negativi all'avvio, il 30% delle strutture (Base esclusa) si ferma **per
+  quell'ondata**; in preparazione ripartono. L'avviso è scritto in alto durante la preparazione.
+- Non si può costruire né riparare senza soldi sufficienti (i soldi vanno in negativo solo per
+  costi automatici).
+- **Usura da contatto**: i nemici a terra usurano le strutture entro 1 casella dal loro passo
+  (valore per nemico nei dati). Costruire attaccati al percorso costa di più in riparazioni.
+- Efficienza sotto il 50%: cala in proporzione (al 25% di stato rende il 50%). Vale per
+  cadenza delle torri, produzione dei generatori, delle fabbriche e reddito delle miniere.
+- La Miniera si sblocca insieme a munizioni e settori (si costruisce solo sui giacimenti).
+- Barra di stato sopra le strutture usurate (verde sopra il 50%, rossa sotto).

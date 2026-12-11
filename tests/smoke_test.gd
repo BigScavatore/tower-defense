@@ -117,6 +117,40 @@ func _run() -> void:
 	check(Stats.ledger.get(&"munizioni", 0.0) < 0.0, "costo munizioni registrato (%.2f)" % Stats.ledger.get(&"munizioni", 0.0))
 	while gs.phase == gs.Phase.WAVE:
 		await physics_frame
+	# --- economia e usura ---
+	var econ = main.get_node("Systems/EconomySystem")
+	var mine = gs.defs[&"mine"]
+	check(world.map.build_block_reason(Vector2i(20, 20), mine) != "", "miniera solo su giacimento")
+	var mn = world.place_structure(mine, Vector2i(17, 17))
+	check(mn != null, "miniera su giacimento")
+	var m1: float = gs.money
+	var up: float = econ.upkeep_total()
+	print("  forecast=", econ.forecast(), " upkeep=", up)
+	await play_wave()
+	check(Stats.last_ledger.get(&"miniere", 0.0) > 0.0, "reddito miniere (%.0f)" % Stats.last_ledger.get(&"miniere", 0.0))
+	check(Stats.last_ledger.get(&"manutenzione", 0.0) <= -up + 0.01, "manutenzione pagata (%.0f)" % Stats.last_ledger.get(&"manutenzione", 0.0))
+	var worn = world.map.structure_at(Vector2i(20, 18))
+	check(worn.health < worn.data.max_health, "usura per i colpi (%.1f)" % worn.health)
+	worn.health = 30.0
+	check(worn.wear_efficiency() < 1.0, "efficienza ridotta sotto il 50%")
+	var rc: int = load("res://scripts/rules.gd").repair_cost(worn)
+	var m2: float = gs.money
+	bus.request_repair.emit(worn)
+	check(worn.health == worn.data.max_health and gs.money == m2 - rc, "riparazione (costo %d)" % rc)
+	worn.health = 0.0
+	check(not worn.is_working(), "a 0% la struttura si ferma")
+	worn.health = worn.data.max_health
+	# bilancio in rosso
+	gs.money = -50
+	gs.red_streak = 2
+	gs.start_wave()
+	await frames(2)
+	var stopped := GameState_count_shutdown(gs)
+	check(stopped > 0, "in rosso da 2 ondate: %d strutture ferme" % stopped)
+	while gs.phase == gs.Phase.WAVE:
+		await physics_frame
+	check(GameState_count_shutdown(gs) == 0, "in preparazione le strutture ripartono")
+	gs.money += 500
 	print("Base: ", gs.base_health, "  soldi: ", int(gs.money), "  ondata: ", gs.wave)
 	Engine.time_scale = 1.0
 	if failures == 0:
@@ -124,3 +158,11 @@ func _run() -> void:
 	else:
 		printerr("SMOKE TEST: %d errori" % failures)
 	quit(1 if failures else 0)
+
+
+func GameState_count_shutdown(gs) -> int:
+	var n := 0
+	for s in gs.structures:
+		if s.shutdown:
+			n += 1
+	return n

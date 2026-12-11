@@ -25,11 +25,16 @@ func _draw() -> void:
 		var y := float(s.data.size.y * GameMap.TILE) - 2.0
 		draw_rect(Rect2(2, y, w, 2), Palette.INK)
 		draw_rect(Rect2(2, y, w * clampf(s.stock / s.data.depot_capacity, 0, 1), 2), Palette.SAND)
+	if GameState.is_unlocked(&"wear") and s.data.category != StructureData.Category.BASE and s.health_pct() < 0.999:
+		var bw := float(s.data.size.x * GameMap.TILE) - 4.0
+		var p := s.health_pct()
+		draw_rect(Rect2(2, -2, bw, 2), Palette.INK)
+		draw_rect(Rect2(2, -2, bw * p, 2), Palette.GREEN if p >= GameState.balance.wear_threshold else Palette.RED)
 	var icons: Array = status_icons(s)
 	var w := s.data.size.x * GameMap.TILE
 	var x := (w - icons.size() * 7) / 2.0
 	for name in icons:
-		draw_texture(Art.icon(name), Vector2(x, -7))
+		draw_texture(Art.icon(name), Vector2(x, -11))
 		x += 7
 
 

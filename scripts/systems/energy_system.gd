@@ -113,10 +113,14 @@ func recompute() -> void:
 		s.powered = true
 		s.set_meta("power_node", nodes[best])
 		s.set_meta("power_hops", best_h)
+	var unpowered := 0
+	for s in consumers:
+		if s.is_working() and not s.powered:
+			unpowered += 1
 	var total_produced := 0.0
 	for net in networks:
 		total_produced += net["produced"]
 		net["ratio"] = 1.0 if net["required"] <= 0.0 else clampf(net["produced"] / net["required"], 0.0, 1.0)
 		for s in net["consumers"]:
 			s.energy_ratio = net["ratio"]
-	EventBus.energy_updated.emit({"produced": total_produced, "required": total_required, "networks": networks})
+	EventBus.energy_updated.emit({"produced": total_produced, "required": total_required, "networks": networks, "unpowered": unpowered})

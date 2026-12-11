@@ -61,14 +61,14 @@ func _on_mode(m: int, def: Resource) -> void:
 func _process(_d: float) -> void:
 	_money.text = "Soldi  %d" % int(GameState.money)
 	_money.add_theme_color_override("font_color", Palette.RED if GameState.money < 0 else Palette.YELLOW)
-	_forecast.visible = GameState.is_unlocked(&"wear")
 	_forecast.text = "Saldo previsto  %s" % Rules.fmt_money(_forecast_value)
 	_forecast.add_theme_color_override("font_color", Palette.GREEN if _forecast_value >= 0 else Palette.RED)
 	_energy.visible = GameState.is_unlocked(&"energy")
 	var p: float = _energy_info["produced"]
 	var r: float = _energy_info["required"]
-	_energy.text = "Energia  %d / %d" % [int(round(p)), int(round(r))]
-	_energy.add_theme_color_override("font_color", Palette.GREEN if p >= r else Palette.RED)
+	var off: int = _energy_info.get("unpowered", 0)
+	_energy.text = "Energia  %d / %d" % [int(round(p)), int(round(r))] + ("  (%d scollegate)" % off if off > 0 else "")
+	_energy.add_theme_color_override("font_color", Palette.GREEN if p >= r and off == 0 else (Palette.ORANGE if p >= r else Palette.RED))
 	var w := "Ondata  %d" % GameState.wave
 	if GameState.phase == GameState.Phase.PREP and not _preview.is_empty():
 		w += "  ·  in arrivo %d nemici%s" % [_preview["count"], "  (EVENTO)" if _preview["event"] else ""]
@@ -78,7 +78,13 @@ func _process(_d: float) -> void:
 	_base.text = "Base  %d/%d" % [GameState.base_health, GameState.balance.base_max_health]
 	_base.add_theme_color_override("font_color", Palette.GREEN if GameState.base_health > GameState.balance.base_max_health / 2 else Palette.RED)
 	match GameState.phase:
-		GameState.Phase.PREP: _phase.text = "PREPARAZIONE — nessun limite di tempo"
+		GameState.Phase.PREP:
+			_phase.text = "PREPARAZIONE — nessun limite di tempo"
+			if GameState.money < 0.0:
+				var need := GameState.balance.red_waves_for_shutdown
+				_phase.text = "IN ROSSO da %d/%d ondate: %s" % [GameState.red_streak, need,
+					"alcune strutture si fermeranno!" if GameState.red_streak >= need else "torna in positivo!"]
 		GameState.Phase.WAVE: _phase.text = "ONDATA IN CORSO" + ("  —  IN PAUSA" if get_tree().paused else "")
 		_: _phase.text = "BASE DISTRUTTA"
-	_phase.add_theme_color_override("font_color", Palette.FOG if GameState.phase == GameState.Phase.PREP else Palette.ORANGE)
+	var warn := GameState.phase != GameState.Phase.PREP or GameState.money < 0.0
+	_phase.add_theme_color_override("font_color", Palette.ORANGE if warn else Palette.FOG)

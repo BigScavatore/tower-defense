@@ -3,6 +3,8 @@ extends Node
 
 ## voce -> importo, per l'ondata in corso (entrate positive, uscite negative).
 var ledger: Dictionary = {}
+## Conti dell'ultima ondata chiusa (per previsioni e rapporto).
+var last_ledger: Dictionary = {}
 ## uid -> scheda della struttura
 var records: Dictionary = {}
 
@@ -10,24 +12,43 @@ var records: Dictionary = {}
 func _ready() -> void:
 	EventBus.enemy_damaged.connect(_on_enemy_damaged)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
-	EventBus.wave_started.connect(func(_w): ledger.clear())
+	# Il periodo contabile di un'ondata comprende la sua preparazione e la manutenzione finale.
+	EventBus.wave_closed.connect(_on_wave_closed)
+
+
+func _on_wave_closed(_w: int) -> void:
+	last_ledger = ledger.duplicate()
+	ledger.clear()
+
+
+## Saldo operativo di un libro dei conti (escluse costruzioni e rimborsi, che sono investimenti).
+static func operating_balance(l: Dictionary) -> float:
+	var t := 0.0
+	for k in l:
+		if k != &"costruzione" and k != &"rimborsi":
+			t += l[k]
+	return t
 
 
 func reset() -> void:
+	last_ledger.clear()
 	ledger.clear()
 	records.clear()
 
 
 func record(uid: int) -> Dictionary:
 	if not records.has(uid):
-		records[uid] = {"damage": 0.0, "kills": 0, "spent": 0.0, "time": {}, "energy": 0.0, "ammo": 0.0, "ammo_money": 0.0}
+		records[uid] = {"damage": 0.0, "kills": 0, "spent": 0.0, "time": {}, "energy": 0.0, "ammo": 0.0, "ammo_money": 0.0, "money": {}}
 	return records[uid]
 
 
 func record_money(category: StringName, amount: float, uid := 0) -> void:
 	ledger[category] = ledger.get(category, 0.0) + amount
-	if uid != 0 and amount < 0.0:
-		record(uid)["spent"] += -amount
+	if uid != 0:
+		var r := record(uid)
+		r["money"][category] = r["money"].get(category, 0.0) + amount
+		if amount < 0.0:
+			r["spent"] += -amount
 
 
 func _on_enemy_damaged(_enemy: Node, source: Node, amount: float) -> void:

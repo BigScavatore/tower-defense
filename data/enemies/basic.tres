@@ -13,6 +13,6 @@ bounty = 4
 base_damage = 1
 flying = false
 light_ammo_reduction = 0.0
-structure_dps = 2.0
+structure_dps = 0.8
 palette_color = &"red"
 sprite_name = "enemy_basic"

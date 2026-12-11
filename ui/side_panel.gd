@@ -114,7 +114,7 @@ func _refresh() -> void:
 	# righe
 	if GameState.is_unlocked(&"wear") and not is_base:
 		var hp := s.health_pct()
-		_row("Usura", "%d%%" % int(hp * 100), Palette.GREEN if hp >= 0.5 else Palette.RED)
+		_row("Stato (usura)", "%d%%" % int(hp * 100), Palette.GREEN if hp >= 0.5 else Palette.RED)
 	if GameState.is_unlocked(&"energy") and d.energy_use > 0:
 		_row("Energia", ("%d%% ricevuta" % int(s.energy_ratio * 100)) if s.powered else "NON COLLEGATA",
 			Palette.GREEN if s.powered and s.energy_ratio >= 0.999 else Palette.RED)

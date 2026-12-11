@@ -17,6 +17,8 @@ var flags: Dictionary = {}
 var structures: Array = []
 var enemies: Array = []
 var next_uid := 1
+## Ondate consecutive chiuse con i soldi in negativo.
+var red_streak := 0
 ## Riferimento al mondo (GameWorld): mappa, piazzamento strutture, nemici.
 var world: Node = null
 
@@ -41,6 +43,7 @@ func reset() -> void:
 	structures.clear()
 	enemies.clear()
 	next_uid = 1
+	red_streak = 0
 
 
 func unlock(flag: StringName) -> void:

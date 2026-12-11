@@ -24,6 +24,8 @@ func _run() -> void:
 	if scenario == "wave" or scenario == "select":
 		gs.start_wave()
 	if scenario == "select":
+		var t = gs.world.map.structure_at(Vector2i(20, 18))
+		t.health = 40.0
 		bus.request_select.emit(gs.world.map.structure_at(Vector2i(20, 18)))
 	if scenario == "network":
 		gs.money += 2000

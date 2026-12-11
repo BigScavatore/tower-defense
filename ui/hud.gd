@@ -24,6 +24,8 @@ func _ready() -> void:
 	_paused.visible = false
 	add_child(_paused)
 	EventBus.pause_changed.connect(func(p): _paused.visible = p)
+	EventBus.shutdown_applied.connect(func(n):
+		get_tree().call_group("banner", "show_banner", "BILANCIO IN ROSSO", "%d strutture ferme per questa ondata" % n, Palette.RED, 2.5))
 	_build_gameover()
 	_add(preload("res://ui/cursor_info.gd"))
 
