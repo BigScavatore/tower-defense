@@ -69,6 +69,26 @@ func _run() -> void:
 			bus.request_overview.emit()
 			var ov = main.get_node("UI/HUD").get_children().filter(func(c): return c.has_method("open_overview"))[0]
 			ov._tabs.current_tab = int(scenario.substr(8))
+	if scenario == "env" or scenario == "envtab":
+		gs.unlock(&"energy")
+		gs.unlock(&"environment")
+		gs.money += 1000
+		bus.request_fill_pond.emit(Vector2i(19, 15))
+		gs.world.place_structure(gs.defs[&"generator"], Vector2i(21, 16))
+		gs.world.place_structure(gs.defs[&"laser"], Vector2i(31, 12))
+		gs.ponds[Vector2i(26, 22)]["volume"] = 10.0
+		gs.env[&"center"]["pollution"] = 40.0
+		gs.world.map.repaint()
+		gs.begin_prep()
+		main.get_node("Camera").position = gs.world.map.cell_to_world(Vector2i(23, 17))
+		bus.request_mode.emit(0, null)
+		bus.terrain_selected.emit(Vector2i(20, 19))
+		bus.engineer_says.emit("", "")
+		main.get_node("Camera")._set_zoom(0)
+		if scenario == "envtab":
+			bus.request_overview.emit()
+			var ov = main.get_node("UI/HUD").get_children().filter(func(c): return c.has_method("open_overview"))[0]
+			ov._tabs.current_tab = 4
 	if scenario == "near":
 		main.get_node("Camera")._set_zoom(3)
 		main.get_node("Camera").position = gs.world.map.cell_to_world(Vector2i(19, 15))

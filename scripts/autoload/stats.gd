@@ -3,11 +3,11 @@ extends Node
 
 const INCOME_KEYS := [&"taglie", &"miniere"]
 const EXPENSE_KEYS := [&"manutenzione", &"munizioni", &"trasporto", &"riparazioni"]
-const INVEST_KEYS := [&"costruzione", &"rimborsi"]
+const INVEST_KEYS := [&"costruzione", &"rimborsi", &"bonifiche"]
 const KEY_NAMES := {
 	&"taglie": "Taglie", &"miniere": "Miniere", &"manutenzione": "Manutenzione",
 	&"munizioni": "Munizioni", &"trasporto": "Trasporto", &"riparazioni": "Riparazioni",
-	&"costruzione": "Costruzioni", &"rimborsi": "Rimborsi demolizioni",
+	&"costruzione": "Costruzioni", &"rimborsi": "Rimborsi demolizioni", &"bonifiche": "Pozze riempite",
 }
 
 ## voce -> importo, per il periodo in corso (entrate positive, uscite negative).
@@ -20,6 +20,10 @@ var history: Array = []
 var records: Dictionary = {}
 ## Mappa di calore: tipo ("pass", "death", "breach") -> {Vector2i: valore}
 var heat: Dictionary = {"pass": {}, "death": {}, "breach": {}}
+## Registro delle conseguenze: decisioni ed effetti a lungo termine, in ordine di tempo.
+## {id, wave, kind ("decision"/"effect"), cat, text, sector, causes: [testi]}
+var consequences: Array = []
+var _next_cons := 1
 
 
 func _ready() -> void:
@@ -37,6 +41,8 @@ func reset() -> void:
 	history.clear()
 	records.clear()
 	heat = {"pass": {}, "death": {}, "breach": {}}
+	consequences = []
+	_next_cons = 1
 
 
 func record(uid: int) -> Dictionary:
@@ -183,3 +189,39 @@ static func idle_from_time(t: Dictionary) -> Array:
 			worst_v = t[k]
 			worst = k
 	return [idle / total, worst]
+
+
+# --- registro delle conseguenze ----------------------------------------------------------
+
+## Registra una decisione che potrà avere effetti a lungo termine (cat: "fill", "pollute", "water").
+func log_decision(cat: String, text: String, sector: StringName, extra := {}) -> void:
+	var e := {"id": _next_cons, "wave": GameState.wave, "kind": "decision", "cat": cat, "text": text,
+		"sector": String(sector), "causes": []}
+	e.merge(extra)
+	_next_cons += 1
+	consequences.append(e)
+
+
+## Registra un effetto con le decisioni che l'hanno causato.
+func log_effect(text: String, sector: StringName, causes: Array) -> Dictionary:
+	var e := {"id": _next_cons, "wave": GameState.wave, "kind": "effect", "cat": "", "text": text,
+		"sector": String(sector), "causes": causes}
+	_next_cons += 1
+	consequences.append(e)
+	EventBus.consequence_logged.emit(e)
+	return e
+
+
+## Le decisioni più recenti di certe categorie in un settore, come testo "Ondata N: ...".
+func decisions_for(sector: StringName, cats: Array, max_n := 3, filter := Callable()) -> Array:
+	var out: Array = []
+	for i in range(consequences.size() - 1, -1, -1):
+		var e: Dictionary = consequences[i]
+		if e["kind"] != "decision" or e["sector"] != String(sector) or not e["cat"] in cats:
+			continue
+		if filter.is_valid() and not filter.call(e):
+			continue
+		out.append("Ondata %d: %s" % [e["wave"], e["text"]])
+		if out.size() >= max_n:
+			break
+	return out

@@ -25,6 +25,33 @@ extends Resource
 @export var shutdown_fraction := 0.3
 @export var demolish_refund := 0.5
 
+@export_group("Ambiente")
+## Costo per riempire una pozza (la casella diventa costruibile).
+@export var fill_pond_cost := 30.0
+@export var pond_capacity := 100.0
+## Ricarica di ogni pozza per ondata con la falda al 100% (in proporzione alla falda).
+@export var pond_recharge := 22.0
+## Falda persa (punti %) per ogni pozza riempita.
+@export var fill_aquifer_loss := 20.0
+## Recupero naturale della falda per ondata, se non è sovrasfruttata.
+@export var aquifer_regen := 2.0
+## Falda persa per ogni unità d'acqua consumata oltre la ricarica del settore.
+@export var overdraw_aquifer_factor := 0.15
+## Raggio (caselle) entro cui una struttura trova l'acqua per raffreddarsi.
+@export var cooling_radius := 4.0
+## Rendimento di una struttura surriscaldata (senz'acqua).
+@export var overheat_efficiency := 0.6
+@export var pollution_decay := 1.0
+## Inquinamento filtrato a ogni ondata da ogni pozza con acqua.
+@export var pond_filter := 1.5
+## Oltre questa soglia l'acqua è inquinata e corrode chi la usa.
+@export var polluted_threshold := 30.0
+## Usura per ondata delle strutture raffreddate con acqua inquinata.
+@export var corrosion_wear := 6.0
+## Oltre questa soglia i demoni del settore mutano: vita in più per ogni punto oltre la soglia.
+@export var mutation_threshold := 50.0
+@export var mutation_hp_per_point := 0.006
+
 @export_group("Usura")
 ## Costo riparazione = costo struttura * frazione mancante * fattore.
 @export var repair_cost_factor := 0.6

@@ -11,6 +11,7 @@ description = "La zona della Base."
 rect = Rect2i(16, 12, 16, 12)
 path = PackedVector2Array(16, 13, 18, 13, 18, 21, 21, 21, 21, 17, 22, 17)
 ore = PackedVector2Array(29, 14, 17, 17)
+water = PackedVector2Array(19, 15, 20, 19, 26, 22, 30, 16)
 risk = 1
 risk_hp_mult = 1.0
 supersedes = &""

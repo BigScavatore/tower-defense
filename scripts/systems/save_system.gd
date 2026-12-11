@@ -49,6 +49,9 @@ func save_game() -> void:
 		"next_uid": GameState.next_uid,
 		"open_sectors": map.open_sectors.keys().map(func(f): return [String(f), map.open_sectors[f]]),
 		"structures": structs,
+		"env": GameState.env,
+		"ponds": GameState.ponds.keys().map(func(c): return [c.x, c.y, GameState.ponds[c]["volume"], GameState.ponds[c]["filled"]]),
+		"consequences": Stats.consequences,
 		"stats": {"records": Stats.records, "ledger": Stats.ledger, "last_ledger": Stats.last_ledger,
 			"history": Stats.history, "heat": heat},
 	}
@@ -72,6 +75,7 @@ func load_game() -> bool:
 		push_warning("Salvataggio non valido: si comincia una nuova partita.")
 		return false
 	loading = true
+	GameState.loading = true
 	EventBus.request_select.emit(null)
 	var world: GameWorld = GameState.world
 	var map: GameMap = world.map
@@ -89,6 +93,16 @@ func load_game() -> bool:
 		GameState.seen_steps[StringName(f)] = true
 	GameState.red_streak = int(data["red_streak"])
 	GameState.pending_sector_choice = bool(data["pending_sector_choice"])
+	for sec in data.get("env", {}):
+		var e: Dictionary = data["env"][sec]
+		GameState.env[StringName(sec)] = {"aquifer": float(e["aquifer"]), "pollution": float(e["pollution"]), "flags": e.get("flags", {})}
+	for p in data.get("ponds", []):
+		GameState.ponds[Vector2i(int(p[0]), int(p[1]))] = {"volume": float(p[2]), "filled": bool(p[3])}
+	for e in data.get("consequences", []):
+		e["wave"] = int(e["wave"])
+		e["id"] = int(e["id"])
+		Stats.consequences.append(e)
+	Stats._next_cons = Stats.consequences.size() + 1
 	map.reset_sectors()
 	for x in data["open_sectors"]:
 		map.open_sectors[StringName(x[0])] = int(x[1])
@@ -127,6 +141,7 @@ func load_game() -> bool:
 	EventBus.money_changed.emit(GameState.money)
 	EventBus.base_health_changed.emit(GameState.base_health, GameState.balance.base_max_health)
 	loading = false
+	GameState.loading = false
 	return true
 
 

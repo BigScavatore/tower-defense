@@ -4,7 +4,7 @@ extends Node2D
 ## Solo dati e domande sulla griglia; il disegno del terreno è affidato al TileMapLayer.
 
 const TILE := 64
-enum Tile { GRASS, GRASS2, PATH, ORE, VOID, TRAIL }
+enum Tile { GRASS, GRASS2, PATH, ORE, VOID, TRAIL, WATER, WATER_LOW, DRY, POLLUTED, FILLED }
 const SECTORS_DIR := "res://data/sectors/"
 ## Caselle di cornice decorativa attorno ai settori.
 const MARGIN := 3
@@ -17,6 +17,7 @@ var open_sectors: Dictionary = {}
 var bounds := Rect2i()
 var path_cells: Dictionary = {}
 var ore_cells: Dictionary = {}
+var water_cells: Dictionary = {}
 ## Vector2i -> struttura che occupa la casella
 var occupied: Dictionary = {}
 
@@ -44,11 +45,14 @@ func reset_sectors() -> void:
 			open_sectors[s.id] = 0
 	path_cells.clear()
 	ore_cells.clear()
+	water_cells.clear()
 	for s in sectors.values():
 		for c in expand_path(s.path):
 			path_cells[c] = true
 		for p in s.ore:
 			ore_cells[Vector2i(p)] = true
+		for p in s.water:
+			water_cells[Vector2i(p)] = s.id
 	if locked_overlay:
 		locked_overlay.queue_redraw()
 
@@ -75,7 +79,7 @@ func _build_tileset() -> void:
 	var src := TileSetAtlasSource.new()
 	src.texture = Art.tiles()
 	src.texture_region_size = Vector2i(TILE, TILE)
-	for i in 6:
+	for i in Tile.size():
 		src.create_tile(Vector2i(i, 0))
 	ts.add_source(src, 0)
 	terrain.tile_set = ts
@@ -105,7 +109,28 @@ func _paint() -> void:
 				t = Tile.PATH if active.has(c) else Tile.TRAIL
 			elif ore_cells.has(c):
 				t = Tile.ORE
+			elif water_cells.has(c):
+				t = _water_tile(c)
 			terrain.set_cell(c, 0, Vector2i(t, 0))
+
+
+func _water_tile(c: Vector2i) -> int:
+	var p: Dictionary = GameState.ponds.get(c, {})
+	if p.is_empty():
+		return Tile.WATER
+	if p["filled"]:
+		return Tile.FILLED
+	var cap := GameState.balance.pond_capacity
+	if p["volume"] < cap * 0.15:
+		return Tile.DRY
+	var e: Dictionary = GameState.env.get(water_cells[c], {})
+	if e.get("pollution", 0.0) >= GameState.balance.polluted_threshold:
+		return Tile.POLLUTED
+	return Tile.WATER if p["volume"] >= cap * 0.5 else Tile.WATER_LOW
+
+
+func is_pond(c: Vector2i) -> bool:
+	return water_cells.has(c) and not GameState.ponds.get(c, {}).get("filled", false)
 
 
 static func expand_path(points: PackedVector2Array) -> Array:
@@ -156,6 +181,8 @@ func build_block_reason(c: Vector2i, d: StructureData) -> String:
 				return "Sul percorso" if active_path_cell(cc) else "Percorso futuro"
 			if occupied.has(cc):
 				return "Casella occupata"
+			if is_pond(cc):
+				return "Pozza d'acqua (Ispeziona per riempirla)"
 			if d.requires_ore and not ore_cells.has(cc):
 				return "Serve un giacimento"
 			if not d.requires_ore and ore_cells.has(cc):

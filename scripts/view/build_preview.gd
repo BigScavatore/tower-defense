@@ -91,7 +91,7 @@ func _draw() -> void:
 			var origin := Vector2(cell * GameMap.TILE)
 			var center := origin + Vector2(d.size * GameMap.TILE) * 0.5
 			# linee verso rete elettrica e deposito: piena = collegato, tratteggiata = no
-			for key in ["power_line", "depot_line"]:
+			for key in ["power_line", "depot_line", "water_line"]:
 				var l: Dictionary = state.get(key, {})
 				if not l.is_empty():
 					if l["ok"]:

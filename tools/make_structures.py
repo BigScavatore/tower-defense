@@ -332,6 +332,12 @@ def icon(kind):
         c.ellipse(16, 8, 4.5, 4.5, 'w'); c.rect(15, 3, 4, 5, 'k')
     elif kind == 'stop':
         c.rect(5, 10, 14, 4, 'w')
+    elif kind == 'heat':
+        # termometro: surriscaldata (manca l'acqua di raffreddamento)
+        c.rect(10, 4, 5, 12, 'w'); c.rect(11, 5, 3, 10, 'k'); c.rect(12, 8, 1, 8, 'w')
+        c.ellipse(12.5, 17, 3.6, 3.6, 'w')
+        for y in (6, 9, 12):
+            c.line(16, y, 17, y, 'l')
     return c
 
 
@@ -364,5 +370,6 @@ if __name__ == '__main__':
     for name, title, fn in items:
         write('assets/pixelart/%s.txt' % name, title + ' (generato da tools/make_structures.py)', fn(), None, scale=1)
     for k, t in (("energy", "fulmine: niente energia"), ("ammo", "cassa barrata: niente munizioni"),
-                 ("wrench", "chiave: usura sotto il 50%"), ("stop", "divieto: struttura ferma")):
+                 ("wrench", "chiave: usura sotto il 50%"), ("stop", "divieto: struttura ferma"),
+                 ("heat", "termometro: surriscaldata, manca l'acqua")):
         write('assets/pixelart/icon_%s.txt' % k, t, icon(k), None, scale=1)

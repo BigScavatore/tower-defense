@@ -119,7 +119,7 @@ func _refresh() -> void:
 		_row("Energia", ("%d%% ricevuta" % int(s.energy_ratio * 100)) if s.powered else "NON COLLEGATA",
 			Palette.GOOD if s.powered and s.energy_ratio >= 0.999 else Palette.BAD)
 	if GameState.is_unlocked(&"energy") and d.energy_output > 0:
-		_row("Produce", "%s energia" % StructureInfo._n(d.energy_output * s.wear_efficiency()))
+		_row("Produce", "%s energia" % StructureInfo._n(d.energy_output * s.efficiency()))
 	if GameState.is_unlocked(&"ammo") and d.uses_ammo():
 		_row("Munizioni", "%d / %d" % [int(s.ammo), int(d.ammo_capacity)], Palette.GOOD if s.ammo >= d.ammo_per_shot else Palette.BAD)
 		_row("Deposito vicino", "sì" if s.in_depot_range else "NO", Palette.GOOD if s.in_depot_range else Palette.BAD)

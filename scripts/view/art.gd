@@ -53,8 +53,8 @@ static func _shadow(p: Painter, cx: float, cy: float, rx: float, ry: float) -> v
 ## 5 sentiero futuro (diventerà strada quando si apre il settore).
 static func tiles() -> Texture2D:
 	return _fetch("tiles", func():
-		var strip := Image.create_empty(T * 6, T, false, Image.FORMAT_RGBA8)
-		for i in 6:
+		var strip := Image.create_empty(T * 11, T, false, Image.FORMAT_RGBA8)
+		for i in 11:
 			var tile := _tile_px(i)
 			strip.blit_rect(tile, Rect2i(0, 0, T, T), Vector2i(i * T, 0))
 		return strip)
@@ -114,7 +114,66 @@ static func _tile_px(i: int) -> Image:
 			img.fill(K)
 			for k in 56:
 				img.set_pixel(rng.randi() % n, rng.randi() % n, D)
+		6, 7, 8, 9:
+			# pozza: piena, bassa, prosciugata, inquinata
+			img.fill(D2)
+			for k in 24:
+				img.set_pixel(rng.randi() % n, rng.randi() % n, D)
+			var rx := 27.0 if i != 7 else 19.0
+			var ry := 21.0 if i != 7 else 14.0
+			_fill_ellipse(img, 32, 33, rx + 3, ry + 3, D)
+			_fill_ellipse(img, 32, 33, rx + 1.5, ry + 1.5, K)
+			if i == 7:
+				_fill_ellipse(img, 32, 33, rx + 8, ry + 7, D, true)
+				_fill_ellipse(img, 32, 33, rx + 1.5, ry + 1.5, K)
+			var water := L if i != 9 else K
+			if i == 8:
+				_fill_ellipse(img, 32, 33, rx, ry, D)
+				# fango crepato
+				for k in 7:
+					var x := 14 + rng.randi() % 36
+					var y := 20 + rng.randi() % 26
+					for st in 6:
+						if Vector2(x - 32, (y - 33) * 1.3).length() < rx - 1:
+							img.set_pixel(x, y, K)
+						x += rng.randi_range(-1, 1)
+						y += rng.randi_range(0, 1)
+			else:
+				_fill_ellipse(img, 32, 33, rx, ry, water)
+				# increspature e riflessi
+				for k in 5:
+					var y := int(33 - ry + 6 + k * (ry * 2 - 10) / 5)
+					var x := 32 - int(rx * 0.5) + rng.randi_range(-6, 6)
+					var w := rng.randi_range(5, 10)
+					img.fill_rect(Rect2i(x, y, w, 1), Palette.gray(0.95) if i != 9 else D)
+				img.set_pixel(22, 24, Palette.gray(0.95))
+				img.set_pixel(23, 24, Palette.gray(0.95))
+				if i == 9:
+					# bolle tossiche
+					for k in 6:
+						var bx := 18 + rng.randi() % 28
+						var by := 22 + rng.randi() % 22
+						img.fill_rect(Rect2i(bx, by, 2, 2), L)
+						img.set_pixel(bx, by, Palette.gray(0.95))
+		10:
+			# pozza riempita: terra smossa e macerie, ricordo della scelta fatta
+			img.fill(D2)
+			for k in 40:
+				var x := rng.randi() % n
+				var y := rng.randi() % n
+				if Vector2(x - 32, (y - 33) * 1.25).length() < 26:
+					img.fill_rect(Rect2i(x, y, 2 + rng.randi() % 2, 2), L if k % 3 == 0 else D)
+			for k in 8:
+				img.set_pixel(rng.randi() % n, rng.randi() % n, D)
 	return img
+
+
+static func _fill_ellipse(img: Image, cx: float, cy: float, rx: float, ry: float, c: Color, dither := false) -> void:
+	for y in img.get_height():
+		for x in img.get_width():
+			if pow((x + 0.5 - cx) / rx, 2) + pow((y + 0.5 - cy) / ry, 2) <= 1.0:
+				if not dither or (x + y) % 2 == 0:
+					img.set_pixel(x, y, c)
 
 
 const CRYSTAL := [

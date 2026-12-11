@@ -13,6 +13,7 @@ func _ready() -> void:
 	_add(preload("res://ui/bottom_bar.gd"))
 	_add(preload("res://ui/build_menu.gd"))
 	_add(preload("res://ui/side_panel.gd"))
+	_add(preload("res://ui/terrain_panel.gd"))
 	_add(preload("res://ui/banner.gd"))
 	_add(preload("res://ui/layer_bar.gd"))
 	_add(preload("res://ui/layer_legend.gd"))

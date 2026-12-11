@@ -19,6 +19,12 @@ signal sector_opened(id: StringName)
 signal sector_hover(id: StringName)
 signal engineer_says(title: String, text: String)
 
+# Ambiente e conseguenze a lungo termine
+signal environment_changed()
+signal request_fill_pond(cell: Vector2i)
+signal terrain_selected(cell: Vector2i)
+signal consequence_logged(entry: Dictionary)
+
 # Economia
 signal money_changed(money: float)
 signal shutdown_applied(count: int)

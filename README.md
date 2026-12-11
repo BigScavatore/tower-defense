@@ -15,6 +15,10 @@ si ricarica all'avvio.
   Da qui si può anche iniziare una **Nuova partita**.
 - Camera: WASD / frecce o tasto centrale del mouse; rotellina per lo zoom.
 
+Ogni scelta ha anche **effetti a lungo termine** (acqua, falda, inquinamento): riempire una
+pozza dà spazio subito ma toglie acqua dopo; le cause degli effetti sono nel registro della
+Panoramica, scheda Ambiente. Vedi `DECISIONI.md`.
+
 Sblocco progressivo: ondate 1-2 solo Mitragliera e Cannone; ondata 3 energia; ondata 5
 munizioni e primo settore; ondata 7 manutenzione e usura; ondata 8 volanti e Antiaereo.
 

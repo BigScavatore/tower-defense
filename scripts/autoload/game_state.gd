@@ -23,6 +23,12 @@ var red_streak := 0
 var seen_steps: Dictionary = {}
 ## In attesa che il giocatore scelga un settore (l'ondata non può partire).
 var pending_sector_choice := false
+## Ambiente per settore: {id: {aquifer, pollution, flags}} (gestito dal sistema Ambiente).
+var env: Dictionary = {}
+## Pozze d'acqua: {Vector2i: {volume, filled}}.
+var ponds: Dictionary = {}
+## Vero mentre si ricarica una partita (le ricostruzioni non sono nuove decisioni).
+var loading := false
 ## Riferimento al mondo (GameWorld): mappa, piazzamento strutture, nemici.
 var world: Node = null
 
@@ -50,6 +56,8 @@ func reset() -> void:
 	red_streak = 0
 	seen_steps = {}
 	pending_sector_choice = false
+	env = {}
+	ponds = {}
 
 
 func unlock(flag: StringName) -> void:

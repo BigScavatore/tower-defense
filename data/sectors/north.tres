@@ -11,6 +11,7 @@ description = "Ricco di minerale, ma i nemici che arrivano da qui sono molto pi√
 rect = Rect2i(16, 0, 16, 12)
 path = PackedVector2Array(28, 0, 28, 5, 20, 5, 20, 9, 27, 9, 27, 15, 24, 15, 24, 16)
 ore = PackedVector2Array(18, 2, 24, 7, 30, 3)
+water = PackedVector2Array(22, 3, 26, 6)
 risk = 3
 risk_hp_mult = 1.4
 supersedes = &""

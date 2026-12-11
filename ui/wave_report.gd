@@ -59,6 +59,13 @@ func _on_wave_closed(w: int) -> void:
 		_box.add_child(UITheme.label("   nessuno di rilievo", 14, Palette.SOFT))
 	for x in wastes.slice(0, 3):
 		_box.add_child(UITheme.label("   • " + x, 14, Palette.WARN))
+	var effects := Stats.consequences.filter(func(e): return e["kind"] == "effect" and e["wave"] == w)
+	if not effects.is_empty():
+		_box.add_child(UITheme.label("Conseguenze delle scelte passate:", 15, Palette.WHITE))
+		for e in effects.slice(0, 3):
+			_box.add_child(UITheme.label("   ! " + e["text"], 14, Palette.BAD))
+			if not e["causes"].is_empty():
+				_box.add_child(UITheme.label("       ← " + String(e["causes"][0]), 13, Palette.SOFT))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 8)

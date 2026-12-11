@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/game_world.gd" id="2"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/systems/heatmap_system.gd" id="18"]
 [ext_resource type="Script" path="res://scripts/systems/save_system.gd" id="19"]
 [ext_resource type="Script" path="res://scripts/world/decor.gd" id="20"]
+[ext_resource type="Script" path="res://scripts/systems/environment_system.gd" id="21"]
 
 [node name="Main" type="Node2D"]
 process_mode = 3
@@ -90,6 +91,9 @@ script = ExtResource("15")
 
 [node name="EconomySystem" type="Node" parent="Systems"]
 script = ExtResource("8")
+
+[node name="EnvironmentSystem" type="Node" parent="Systems"]
+script = ExtResource("21")
 
 [node name="HeatmapSystem" type="Node" parent="Systems"]
 script = ExtResource("18")

@@ -14,6 +14,7 @@ cost = 60
 upkeep = 3
 energy_output = 12.0
 link_radius = 3.5
+water_use = 20.0
 max_health = 100.0
 shape = 0
 palette_color = &"white"

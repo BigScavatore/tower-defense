@@ -51,6 +51,9 @@ static func problems(networks: Array) -> Array:
 					&"ferma":
 						out.append({"text": "%s fermo il %d%% del tempo." % [name, pct],
 							"action": "Ripara o rimetti in positivo il bilancio.", "severity": 1, "structure": s})
+		if s.cooling_factor() < 1.0:
+			out.append({"text": "%s surriscaldato: nessuna pozza con acqua entro %s caselle." % [name, StructureInfo._n(GameState.balance.cooling_radius)],
+				"action": "Spostalo vicino a una pozza piena, o lascia riposare le pozze (la falda le ricarica).", "severity": 2, "structure": s})
 		if GameState.is_unlocked(&"energy") and s.data.energy_use > 0.0 and s.is_working() and not s.powered and not s.data.is_tower():
 			out.append({"text": "%s non collegata alla rete elettrica." % name, "action": "Costruisci un Traliccio vicino.", "severity": 2, "structure": s})
 		if GameState.is_unlocked(&"ammo") and s.data.is_factory():
@@ -68,5 +71,18 @@ static func problems(networks: Array) -> Array:
 				out.append({"text": "Rete %d al %d%%: tutte le sue torri sparano più lentamente." % [net["id"], int(net["ratio"] * 100)],
 					"action": "Aggiungi un Generatore (manca %d energia)." % int(ceil(net["required"] - net["produced"])),
 					"severity": 1, "structure": net["consumers"][0]})
+	if GameState.is_unlocked(&"environment"):
+		for sec in GameState.world.map.open_sectors:
+			var e: Dictionary = GameState.env.get(sec, {})
+			if e.is_empty():
+				continue
+			var nm: String = GameState.world.map.sectors[sec].display_name
+			if e["aquifer"] < 40.0:
+				out.append({"text": "Falda di %s al %d%%: le pozze si ricaricano piano." % [nm, int(e["aquifer"])],
+					"action": "Riduci i consumi d'acqua del settore e non riempire altre pozze.", "severity": 1, "structure": null})
+			if e["pollution"] >= GameState.balance.polluted_threshold * 0.7:
+				out.append({"text": "Inquinamento di %s a %d (acqua inquinata a %d, mutazioni a %d)." % [nm, int(e["pollution"]),
+					int(GameState.balance.polluted_threshold), int(GameState.balance.mutation_threshold)],
+					"action": "Meno Miniere e Fabbriche nel settore; le pozze piene filtrano l'inquinamento.", "severity": 1, "structure": null})
 	out.sort_custom(func(a, b): return a["severity"] > b["severity"])
 	return out

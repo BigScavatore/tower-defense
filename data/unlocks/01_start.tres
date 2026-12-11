@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"01_start"
 wave = 1
 flag = &"start"
-title = "Benvenuta, comandante!"
+title = "Ciao, comandante!"
 text = "I nemici seguono la vecchia strada scura fino alla Base. Costruisci Mitragliere e Cannoni [B] accanto al percorso, poi premi Avvia ondata."

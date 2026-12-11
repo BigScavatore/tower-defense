@@ -69,8 +69,9 @@ func build_wave(n: int) -> Array:
 	var out: Array = []
 	for i in list.size():
 		var lane: Dictionary = lanes[i % lanes.size()]
-		var total_hp: float = hp_mult * lane.get("hp_mult", 1.0)
-		out.append({"enemy": list[i], "lane": lane, "hp_mult": hp_mult,
+		var mut := Rules.mutation_bonus(lane["sector"])
+		var total_hp: float = hp_mult * (1.0 + mut) * lane.get("hp_mult", 1.0)
+		out.append({"enemy": list[i], "lane": lane, "hp_mult": hp_mult * (1.0 + mut),
 			"bounty": int(round(list[i].bounty * (1.0 + curve.bounty_hp_scaling * (total_hp - 1.0))))})
 	return out
 

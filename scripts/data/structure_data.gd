@@ -29,6 +29,12 @@ enum Shape { SQUARE, CIRCLE, DIAMOND, TRIANGLE, CROSS, PYLON, CRATE, FACTORY, MI
 ## Raggio di collegamento alla rete (in caselle). Solo generatori, tralicci e Base.
 @export var link_radius := 0.0
 
+@export_group("Ambiente")
+## Acqua di raffreddamento consumata a ogni ondata (da una pozza entro il raggio di raffreddamento).
+@export var water_use := 0.0
+## Inquinamento aggiunto al settore a ogni ondata.
+@export var pollution := 0.0
+
 @export_group("Munizioni")
 @export var ammo_type: AmmoType = AmmoType.NONE
 @export var ammo_per_shot := 0.0

@@ -188,3 +188,35 @@ leggibile per il giocatore.
   su bianco) al passaggio e quando sono attivi; "Avvia ondata" è bianco pieno.
 - Attorno ai settori c'è una cornice di terra di nessuno (3 caselle) con rovine, relitti,
   alberi morti e pilastri runici: solo decorazione, non costruibile.
+
+## Scelte con conseguenze a lungo termine (ispirato a "La logica del fallimento" di Dörner)
+Obiettivo: come negli esperimenti di Dörner (Tanaland, Lohhausen), le decisioni hanno
+**effetti collaterali e ritardati** in un sistema di variabili collegate. Valori in `data/balance.tres`
+(gruppo Ambiente); logica in `scripts/systems/environment_system.gd`.
+
+- **Pozze d'acqua** in ogni settore, spesso sulle caselle migliori vicino al percorso.
+  Si possono **riempire** (Ispeziona → clic sulla pozza → "Riempi", 30 soldi): subito la casella
+  diventa costruibile; a lungo termine la **falda** del settore cala del 20%, si perde una fonte
+  d'acqua e un filtro contro l'inquinamento. La casella riempita resta visibile (terra smossa).
+- **Raffreddamento**: Generatori (20), Laser (25) e Fabbriche (15) consumano acqua a ogni ondata
+  dalla pozza più piena entro 4 caselle. Senz'acqua si **surriscaldano**: rendimento −40%
+  (energia prodotta, cadenza, produzione di munizioni), icona del termometro.
+- **Falda**: ricarica ogni pozza di 22 a ondata × falda%. Consumare più di quanto si ricarica
+  la abbassa (sovrasfruttamento); se non è sfruttata risale di 2 a ondata. Effetto ritardato:
+  le pozze si svuotano ondate dopo la scelta che le ha condannate.
+- **Inquinamento**: Miniere (+6) e Fabbriche (+3) a ondata; cala di 1 più 1,5 per ogni pozza con
+  acqua (le pozze filtrano: riempirle peggiora anche l'inquinamento). Oltre 30 l'acqua è
+  inquinata e **corrode** chi la usa (−6 stato a ondata, con l'usura attiva); oltre 50 i demoni
+  che entrano da quel settore **mutano** (+0,6% vita per punto oltre la soglia).
+- **Trasparenza**: rispetto a Dörner, che nascondeva gli effetti, qui vale la regola d'oro del
+  documento. Gli effetti **immediati** sono sempre scritti (anteprima, pannello della pozza).
+  Quelli **a lungo termine** sono indicati come tendenza, ma non con il loro valore composto
+  futuro, che emerge giocando.
+- **Registro delle conseguenze** (Panoramica → Ambiente): quando un effetto si manifesta
+  (pozza prosciugata, falda sotto 70/40/15%, surriscaldamento, acqua inquinata, mutazioni)
+  viene scritto con la catena di decisioni che l'hanno causato ("← Ondata 2: riempita la
+  pozza..."). Le conseguenze dell'ondata compaiono anche nel rapporto di fine ondata.
+  È la parte "di riflessione" degli esperimenti: capire a posteriori perché è andata così.
+- Le pozze si possono riempire fin dall'ondata 1, quando non servono ancora: è una tentazione
+  voluta. Il raffreddamento si attiva con l'ondata 3 (insieme all'energia), l'inquinamento con
+  le Miniere (ondata 5). L'ingegnera spiega entrambi.

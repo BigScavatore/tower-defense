@@ -51,7 +51,7 @@ func tick(interval: float) -> void:
 	for f in GameState.structures:
 		if not f.data.is_factory() or not f.is_working():
 			continue
-		var eff: float = f.wear_efficiency() * (f.energy_ratio if f.data.energy_use > 0.0 else 1.0)
+		var eff: float = f.efficiency() * (f.energy_ratio if f.data.energy_use > 0.0 else 1.0)
 		if f.data.energy_use > 0.0 and not f.powered:
 			eff = 0.0
 		var amount: float = f.data.factory_rate * interval * eff

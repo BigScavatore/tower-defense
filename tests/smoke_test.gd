@@ -220,18 +220,46 @@ func _run() -> void:
 	check(main.layer == "heat_breach", "livello calore: sfondamenti")
 	bus.request_layer.emit("heat")
 	check(main.layer == "", "livello calore spento")
+	# --- ambiente e conseguenze a lungo termine ---
+	gs.unlock(&"environment")
+	var env = main.get_node("Systems/EnvironmentSystem")
+	var pond := Vector2i(30, 16)
+	check(world.map.build_block_reason(pond, mg) != "", "pozza non costruibile")
+	var aq0: float = gs.env[&"center"]["aquifer"]
+	gs.money += 500
+	bus.request_fill_pond.emit(pond)
+	check(world.map.build_block_reason(pond, mg) == "" and gs.env[&"center"]["aquifer"] < aq0, "pozza riempita: casella libera, falda %d -> %d" % [aq0, gs.env[&"center"]["aquifer"]])
+	# un generatore lontano dall'acqua si surriscalda, la causa viene registrata
+	var gen2 = world.place_structure(gs.defs[&"generator"], Vector2i(31, 12))
+	env.update_cooling()
+	check(not gen2.cooled and gen2.cooling_factor() < 1.0, "generatore senz'acqua: surriscaldato")
+	gs.begin_prep()
+	var eff: Array = Stats.consequences.filter(func(e): return e["kind"] == "effect" and String(e["text"]).contains("surriscaldato"))
+	check(not eff.is_empty() and not eff.back()["causes"].is_empty(), "conseguenza registrata con le cause: %s" % [eff.back()["causes"] if not eff.is_empty() else []])
+	# inquinamento: miniere -> acqua inquinata -> mutazioni
+	gs.env[&"center"]["pollution"] = 80.0
+	var lane0 = world.map.active_lanes()[0]
+	var hp_before: float = 0.0
+	for x in main.get_node("Systems/WaveSystem").build_wave(gs.wave):
+		if x["lane"]["sector"] == &"center":
+			hp_before = x["hp_mult"]
+			break
+	check(load("res://scripts/rules.gd").mutation_bonus(&"center") > 0.0, "inquinamento alto: demoni mutati (+%d%%)" % int(load("res://scripts/rules.gd").mutation_bonus(&"center") * 100))
+	await play_wave()
+	check(Stats.consequences.any(func(e): return e["kind"] == "effect" and String(e["text"]).contains("inquinata")), "effetto 'acqua inquinata' registrato")
+	gs.env[&"center"]["pollution"] = 0.0
 	# --- salvataggio e caricamento ---
 	var sv = main.get_node("Systems/SaveSystem")
 	check(FileAccess.file_exists("user://savegame.json"), "salvataggio automatico in preparazione")
 	sv.save_game()
-	var snap := {"money": gs.money, "wave": gs.wave, "n": gs.structures.size(), "flags": gs.flags.size(),
+	var snap := {"ponds": gs.ponds.size(), "aq": gs.env[&"center"]["aquifer"], "cons": Stats.consequences.size(), "money": gs.money, "wave": gs.wave, "n": gs.structures.size(), "flags": gs.flags.size(),
 		"sectors": world.map.open_sectors.size(), "hist": Stats.history.size(), "kills": Stats.record(gs.structures[1].uid)["kills"]}
 	var uid1: int = gs.structures[1].uid
 	check(sv.load_game(), "caricamento riuscito")
 	await frames(5)
-	var snap2 := {"money": gs.money, "wave": gs.wave, "n": gs.structures.size(), "flags": gs.flags.size(),
+	var snap2 := {"ponds": gs.ponds.size(), "aq": gs.env[&"center"]["aquifer"], "cons": Stats.consequences.size(), "money": gs.money, "wave": gs.wave, "n": gs.structures.size(), "flags": gs.flags.size(),
 		"sectors": world.map.open_sectors.size(), "hist": Stats.history.size(), "kills": Stats.record(uid1)["kills"]}
-	check(str(snap) == str(snap2), "stato identico dopo il caricamento %s" % str(snap2))
+	check(str(snap) == str(snap2), "stato identico dopo il caricamento %s vs %s" % [str(snap), str(snap2)])
 	await play_wave()
 	check(gs.wave == snap["wave"] + 1, "si gioca normalmente dopo il caricamento")
 	print("Base: ", gs.base_health, "  soldi: ", int(gs.money), "  ondata: ", gs.wave)

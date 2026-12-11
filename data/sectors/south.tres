@@ -11,6 +11,7 @@ description = "Poche risorse, nemici normali. Una scelta prudente."
 rect = Rect2i(16, 24, 16, 12)
 path = PackedVector2Array(20, 35, 20, 30, 28, 30, 28, 26, 25, 26, 25, 20, 24, 20, 24, 19)
 ore = PackedVector2Array(23, 33)
+water = PackedVector2Array(24, 28, 18, 33)
 risk = 1
 risk_hp_mult = 1.0
 supersedes = &""

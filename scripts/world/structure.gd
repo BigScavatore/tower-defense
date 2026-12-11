@@ -29,6 +29,9 @@ var stock_unit_cost := 0.0
 var in_depot_range := true
 ## Deposito che rifornisce la torre (per i livelli di visualizzazione).
 var supplier: Node = null
+## Raffreddata ad acqua? Impostato dal sistema Ambiente (solo per chi consuma acqua).
+var cooled := true
+var cool_pond := Vector2i(-1, -1)
 ## Ultimo motivo di inattività (per le icone e il pannello).
 var idle_reason: StringName = IDLE_ACTIVE
 
@@ -60,6 +63,18 @@ func wear_efficiency() -> float:
 	return 1.0 if p >= thr else p / thr
 
 
+## Rendimento ridotto se manca l'acqua di raffreddamento.
+func cooling_factor() -> float:
+	if data.water_use > 0.0 and GameState.is_unlocked(&"environment") and not cooled:
+		return GameState.balance.overheat_efficiency
+	return 1.0
+
+
+## Rendimento complessivo: usura x raffreddamento.
+func efficiency() -> float:
+	return wear_efficiency() * cooling_factor()
+
+
 func is_working() -> bool:
 	return not shutdown and health > 0.0
 
@@ -73,7 +88,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var reason := _block_reason()
 	if reason == IDLE_ACTIVE:
-		var mult := energy_ratio * wear_efficiency()
+		var mult := energy_ratio * efficiency()
 		_cooldown = maxf(_cooldown - delta * mult, 0.0)
 		var target := _find_target()
 		if target == null:

@@ -34,6 +34,7 @@ func _ready() -> void:
 
 
 @onready var save_system: Node = $Systems/SaveSystem
+@onready var env_system: Node = $Systems/EnvironmentSystem
 
 
 func start_game() -> void:
@@ -171,6 +172,7 @@ func _on_key(k: int) -> void:
 		KEY_ESCAPE:
 			set_mode(Mode.INSPECT)
 			select(null)
+			EventBus.terrain_selected.emit(Vector2i(-1, -1))
 		KEY_ENTER, KEY_KP_ENTER: GameState.start_wave()
 		KEY_SPACE: set_paused(not paused)
 		KEY_F1: set_speed(1)
@@ -192,6 +194,7 @@ func _on_click(c: Vector2i) -> void:
 	match mode:
 		Mode.INSPECT:
 			select(hit)
+			EventBus.terrain_selected.emit(c if hit == null and world.map.is_pond(c) else Vector2i(-1, -1))
 		Mode.BUILD, Mode.LINK:
 			try_build(build_def, c)
 		Mode.DEMOLISH:
@@ -220,6 +223,10 @@ func _process(_delta: float) -> void:
 			Mode.INSPECT:
 				if hover:
 					info = [[hover.data.display_name, Palette.WHITE]]
+				elif world.map.is_pond(c):
+					var pd: Dictionary = GameState.ponds.get(c, {})
+					info = [["Pozza d'acqua — %d / %d" % [int(pd.get("volume", 0)), int(GameState.balance.pond_capacity)], Palette.WHITE],
+						["Clic per i dettagli e per riempirla", Palette.SOFT]]
 	preview.set_state(st)
 	if info != _last_info:
 		_last_info = info
@@ -264,4 +271,39 @@ func _build_info(d: StructureData, c: Vector2i, st: Dictionary) -> Array:
 				lines.append(["Produce %s energia" % StructureInfo._n(d.energy_output), Palette.GOOD])
 			lines.append(["Collegato a %d nodi della rete" % links if links > 0 else "Nessun nodo vicino: rete separata",
 				Palette.GOOD if links > 0 or d.energy_output > 0.0 else Palette.BAD])
+	if GameState.is_unlocked(&"ammo"):
+		if d.uses_ammo():
+			var r := Logistics.nearest_depot(center)
+			if r["depot"]:
+				st["depot_line"] = {"to": r["depot"].center(), "ok": r["in_range"]}
+			if r["in_range"]:
+				lines.append(["Nel raggio di un deposito: sì (trasporto %.2f a munizione)" % (r["dist_tiles"] * GameState.balance.transport_cost_per_tile), Palette.GOOD])
+			else:
+				lines.append(["Nel raggio di un deposito: NO", Palette.BAD])
+		if d.is_depot():
+			var fac := 0
+			var towers := 0
+			for s in GameState.structures:
+				if s.data.is_factory() and center.distance_to(s.center()) <= s.data.factory_radius * GameMap.TILE:
+					fac += 1
+				if s.data.uses_ammo() and center.distance_to(s.center()) <= d.depot_radius * GameMap.TILE:
+					towers += 1
+			lines.append(["Fabbriche che lo riforniscono: %d" % fac, Palette.GOOD if fac > 0 else Palette.BAD])
+			lines.append(["Torri servite: %d" % towers, Palette.SOFT])
+		if d.is_factory():
+			var deps := 0
+			for s in Logistics.depots():
+				if s.data.category != StructureData.Category.BASE and center.distance_to(s.center()) <= d.factory_radius * GameMap.TILE:
+					deps += 1
+			lines.append(["Depositi raggiungibili: %d" % deps, Palette.GOOD if deps > 0 else Palette.BAD])
+	if d.water_use > 0.0 and GameState.is_unlocked(&"environment"):
+		var pond = env_system.pond_for(center, d.water_use)
+		if pond != null:
+			st["water_line"] = {"to": world.map.cell_to_world(pond), "ok": true}
+			lines.append(["Raffreddamento: pozza nel raggio (consuma %d acqua a ondata)" % int(d.water_use), Palette.GOOD])
+			lines.append(["A lungo termine: svuota la pozza; troppo consumo abbassa la falda", Palette.SOFT])
+		else:
+			lines.append(["Raffreddamento: NESSUNA pozza con acqua → rendimento −%d%%" % int((1.0 - GameState.balance.overheat_efficiency) * 100), Palette.BAD])
+	if d.pollution > 0.0:
+		lines.append(["A lungo termine: inquina il settore (+%d a ondata)" % int(d.pollution), Palette.WARN])
 	return lines

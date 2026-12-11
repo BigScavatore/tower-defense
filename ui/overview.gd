@@ -11,6 +11,7 @@ var _chart: Control
 var _tree: Tree
 var _logistics_box: VBoxContainer
 var _problems_box: VBoxContainer
+var _env_box: VBoxContainer
 var _sort_col := 5
 var _sort_asc := true
 var _was_paused := false
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_build_structures()
 	_logistics_box = _scroll_tab("Logistica")
 	_problems_box = _scroll_tab("Problemi")
+	_env_box = _scroll_tab("Ambiente")
 	visible = false
 	EventBus.request_overview.connect(toggle)
 	EventBus.energy_updated.connect(func(i): _networks = i.get("networks", []))
@@ -116,6 +118,7 @@ func refresh() -> void:
 		1: _refresh_structures()
 		2: _refresh_logistics()
 		3: _refresh_problems()
+		4: _refresh_environment()
 
 
 # --- BILANCIO -----------------------------------------------------------------
@@ -373,3 +376,77 @@ func _refresh_problems() -> void:
 		var s = p["structure"]
 		btn.pressed.connect(func(): go_to(s))
 		_problems_box.add_child(btn)
+
+
+# --- AMBIENTE E CONSEGUENZE ---------------------------------------------------------------
+
+func _bar_row(box: Control, label_text: String, value: float, max_v: float, note: String, alert: bool) -> void:
+	var row := HBoxContainer.new()
+	var l := UITheme.label(label_text, 14, Palette.SOFT)
+	l.custom_minimum_size.x = 130
+	row.add_child(l)
+	var bar := ProgressBar.new()
+	bar.max_value = max_v
+	bar.value = value
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(200, 14)
+	row.add_child(bar)
+	row.add_child(UITheme.label("  " + note, 14, Palette.BAD if alert else Palette.LIGHT))
+	box.add_child(row)
+
+
+func _refresh_environment() -> void:
+	var b := _env_box
+	UITheme.clear(b)
+	var bal := GameState.balance
+	var map: GameMap = GameState.world.map
+	b.add_child(UITheme.title_label("AMBIENTE DEI SETTORI APERTI", 11, Palette.ACCENT))
+	for id in map.open_sectors:
+		var e: Dictionary = GameState.env.get(id, {})
+		if e.is_empty():
+			continue
+		var full := 0
+		var low := 0
+		var filled := 0
+		for c in GameState.ponds:
+			if map.water_cells.get(c) != id:
+				continue
+			var p: Dictionary = GameState.ponds[c]
+			if p["filled"]:
+				filled += 1
+			elif p["volume"] < bal.pond_capacity * 0.15:
+				low += 1
+			else:
+				full += 1
+		b.add_child(UITheme.label(map.sectors[id].display_name, 16, Palette.WHITE))
+		var aq: float = e["aquifer"]
+		_bar_row(b, "Falda", aq, 100, "%d%%%s" % [int(aq), "  ▼ bassa" if aq < 40 else ""], aq < 40)
+		var pol: float = e["pollution"]
+		var mut := Rules.mutation_bonus(id)
+		var note := "%d" % int(pol)
+		if pol >= bal.polluted_threshold:
+			note += "  ! acqua inquinata"
+		if mut > 0.0:
+			note += "  !! demoni mutati +%d%% vita" % int(mut * 100)
+		_bar_row(b, "Inquinamento", pol, 100, note, pol >= bal.polluted_threshold)
+		b.add_child(UITheme.label("Pozze: %d con acqua · %d secche · %d riempite" % [full, low, filled], 14, Palette.SOFT))
+	var hot := GameState.structures.filter(func(s): return s.cooling_factor() < 1.0)
+	if not hot.is_empty():
+		b.add_child(UITheme.label("Surriscaldate: " + ", ".join(hot.map(func(s): return Advisor.label(s))), 15, Palette.BAD))
+	b.add_child(HSeparator.new())
+	b.add_child(UITheme.title_label("REGISTRO DELLE CONSEGUENZE", 11, Palette.ACCENT))
+	b.add_child(UITheme.label("Ogni effetto a lungo termine, con le decisioni che lo hanno causato (le più recenti in alto).", 13, Palette.SOFT))
+	var any := false
+	for i in range(Stats.consequences.size() - 1, -1, -1):
+		var e: Dictionary = Stats.consequences[i]
+		if e["kind"] != "effect":
+			continue
+		any = true
+		b.add_child(UITheme.label("Ondata %d — %s" % [e["wave"], e["text"]], 15, Palette.WHITE))
+		for cause in e["causes"]:
+			b.add_child(UITheme.label("      ← " + String(cause), 14, Palette.SOFT))
+	if not any:
+		b.add_child(UITheme.label("Ancora nessun effetto. Le scelte di oggi si vedranno più avanti.", 15, Palette.SOFT))
+	var decisions := Stats.consequences.filter(func(e): return e["kind"] == "decision" and e["cat"] == "fill")
+	if not decisions.is_empty():
+		b.add_child(UITheme.label("Pozze riempite finora: %d" % decisions.size(), 14, Palette.WARN))

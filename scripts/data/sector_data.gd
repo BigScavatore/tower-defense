@@ -12,6 +12,8 @@ extends Resource
 @export var path := PackedVector2Array()
 ## Caselle con giacimenti di minerale.
 @export var ore := PackedVector2Array()
+## Pozze d'acqua: raffreddano Generatori, Laser e Fabbriche; si possono riempire per costruire.
+@export var water := PackedVector2Array()
 ## 1 = basso, 2 = medio, 3 = alto.
 @export var risk := 1
 ## Moltiplicatore di vita dei nemici che entrano da questo settore.

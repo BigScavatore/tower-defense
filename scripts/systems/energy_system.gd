@@ -81,7 +81,7 @@ func recompute() -> void:
 	for i in n:
 		var net: Dictionary = networks[comp[i]]
 		net["nodes"].append(nodes[i])
-		net["produced"] += nodes[i].data.energy_output * nodes[i].wear_efficiency()
+		net["produced"] += nodes[i].data.energy_output * nodes[i].efficiency()
 		for j in range(i + 1, n):
 			if comp[j] == comp[i] and Logistics.nodes_linked(nodes[i].center(), nodes[i].data.link_radius, nodes[j]):
 				net["edges"].append([nodes[i].center(), nodes[j].center()])

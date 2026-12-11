@@ -51,6 +51,8 @@ static func status_icons(st: Structure) -> Array:
 		out.append("energy")
 	if st.data.uses_ammo() and GameState.is_unlocked(&"ammo") and st.ammo < st.data.ammo_per_shot:
 		out.append("ammo")
+	if st.cooling_factor() < 1.0:
+		out.append("heat")
 	if GameState.is_unlocked(&"wear") and st.health_pct() < GameState.balance.wear_threshold:
 		out.append("wrench")
 	return out
