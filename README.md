@@ -1,6 +1,6 @@
 # Wasteland — prototipo tower defense gestionale
 
-Prototipo giocabile in **Godot 4.7** (GDScript). Grafica in bianco e nero ad alta definizione (caselle 64x64). Apri la cartella con Godot 4.7.x e premi
+Prototipo giocabile in **Godot 4.7** (GDScript). Grafica in pixel art bianco e nero, stile sala giochi (disegni in `assets/pixelart/`). Apri la cartella con Godot 4.7.x e premi
 Play (F5). Una sola partita persistente: si salva da sola all'inizio di ogni preparazione e
 si ricarica all'avvio.
 

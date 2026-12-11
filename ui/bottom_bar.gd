@@ -59,7 +59,7 @@ func _ready() -> void:
 	_start = Button.new()
 	_start.text = "AVVIA ONDATA  [Invio]"
 	_start.add_theme_font_override("font", UITheme.title_font())
-	_start.add_theme_font_size_override("font_size", 22)
+	_start.add_theme_font_size_override("font_size", 13)
 	_start.custom_minimum_size = Vector2(250, 48)
 	_start.tooltip_text = "Fa partire la prossima ondata. Prima di farlo puoi costruire senza limiti di tempo."
 	_start.focus_mode = Control.FOCUS_NONE

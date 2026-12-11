@@ -1,0 +1,13 @@
+; divieto: struttura ferma
+..kkkkkkkk..
+.kkwwwwwwkk.
+kkwwwwwwwwkk
+kwwwwwwwwwwk
+kwwwwwwwwwwk
+kwkkkkkkkkwk
+kwkkkkkkkkwk
+kwwwwwwwwwwk
+kwwwwwwwwwwk
+kkwwwwwwwwkk
+.kkwwwwwwkk.
+..kkkkkkkk..

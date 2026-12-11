@@ -1,22 +1,29 @@
 class_name Painter
 extends RefCounted
-## Piccolo motore di disegno su Image per la grafica segnaposto ad alta definizione.
-## Disegna a risoluzione doppia (sovracampionamento) e alla fine riduce: bordi morbidi.
-## Le coordinate sono sempre nello spazio finale (es. 0..64).
+## Piccolo motore di disegno su Image per la grafica segnaposto in pixel art.
+## Le coordinate sono sempre nello spazio finale (es. 0..64). La tela interna ha
+## risoluzione w*ss: con ss = 0.5 ogni pixel della tela diventa un blocco 2x2 a schermo.
+## Alla fine (pixel mode) i grigi vengono ridotti a 4 toni con retinatura ordinata (Bayer)
+## e la tela viene ingrandita senza filtro: pixel netti come nei giochi da sala anni '80.
 
 var img: Image
-var ss := 2
+var ss := 2.0
 var w := 64
 var h := 64
 ## Aloni luminosi: applicati alla fine, sopra tutto e senza contorno.
 var _glows: Array = []
 
 
-func _init(width: int, height: int, supersample := 2) -> void:
+## Toni della pixel art (dal nero al bianco).
+const LEVELS := [0.04, 0.30, 0.66, 0.95]
+const BAYER := [0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0]
+
+
+func _init(width: int, height: int, supersample := 0.5) -> void:
 	w = width
 	h = height
 	ss = supersample
-	img = Image.create_empty(w * ss, h * ss, false, Image.FORMAT_RGBA8)
+	img = Image.create_empty(maxi(int(w * ss), 1), maxi(int(h * ss), 1), false, Image.FORMAT_RGBA8)
 
 
 ## Riduce alla dimensione finale.
@@ -24,9 +31,35 @@ func finish() -> Image:
 	for gl in _glows:
 		_apply_glow(gl[0], gl[1], gl[2], gl[3])
 	_glows.clear()
-	if ss > 1:
+	if ss < 1.0:
+		quantize()
+		img.resize(w, h, Image.INTERPOLATE_NEAREST)
+	elif ss > 1.0:
 		img.resize(w, h, Image.INTERPOLATE_LANCZOS)
 	return img
+
+
+## Riduce a 4 toni di grigio con retinatura ordinata; trasparenza a soglia (anch'essa retinata).
+func quantize() -> void:
+	for py in img.get_height():
+		for px in img.get_width():
+			var c := img.get_pixel(px, py)
+			if c.a <= 0.0:
+				continue
+			var th: float = (BAYER[(py % 4) * 4 + (px % 4)] + 0.5) / 16.0
+			if c.a < th:
+				img.set_pixel(px, py, Color(0, 0, 0, 0))
+				continue
+			var v := clampf(c.r * 0.3 + c.g * 0.59 + c.b * 0.11, 0.0, 1.0)
+			var out: float = LEVELS[0]
+			for i in range(LEVELS.size() - 1):
+				var a: float = LEVELS[i]
+				var b: float = LEVELS[i + 1]
+				if v <= b or i == LEVELS.size() - 2:
+					var t := clampf((v - a) / (b - a), 0.0, 1.0)
+					out = b if t > th else a
+					break
+			img.set_pixel(px, py, Palette.gray(out))
 
 
 # --- utilità interne -------------------------------------------------------------
@@ -189,6 +222,8 @@ func _apply_glow(cx: float, cy: float, rr: float, strength: float) -> void:
 
 ## Granulosità sui pixel già disegnati (sporco, ruggine, polvere).
 func grain(amount: float, seed_v: int, area := Rect2(-1, -1, -1, -1)) -> void:
+	if ss < 1.0:
+		amount *= 0.3  # in pixel art la grana diventerebbe solo rumore
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_v
 	var r := Rect2i(0, 0, img.get_width(), img.get_height())

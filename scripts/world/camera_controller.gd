@@ -1,10 +1,11 @@
 extends Camera2D
 ## Camera: WASD/frecce o tasto centrale per spostarsi, rotellina per lo zoom a scatti.
 
-const ZOOMS := [0.5, 0.65, 0.85, 1.0, 1.25]
+## Scatti che mantengono i pixel quadrati: 1 pixel del disegno = 1, 2, 3 o 4 pixel a schermo.
+const ZOOMS := [0.5, 1.0, 1.5, 2.0]
 const PAN_SPEED := 900.0
 
-var _zoom_i := 2
+var _zoom_i := 1
 var _dragging := false
 var bounds := Rect2(0, 0, 768, 576)
 var _goal := Vector2.ZERO

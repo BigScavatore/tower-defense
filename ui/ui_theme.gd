@@ -1,8 +1,8 @@
 class_name UITheme
 ## Tema dell'interfaccia in bianco e nero, stile terminale tecnico di un mondo in rovina.
-## Titoli: Saira Stencil One. Testi e numeri: Chakra Petch (pulito e leggibile).
+## Titoli: Press Start 2P (pixel). Testi e numeri: Chakra Petch (pulito e leggibile).
 
-const TITLE_FONT_PATH := "res://assets/fonts/SairaStencilOne-Regular.ttf"
+const TITLE_FONT_PATH := "res://assets/fonts/PressStart2P-Regular.ttf"
 const BODY_FONT_PATH := "res://assets/fonts/ChakraPetch-Medium.ttf"
 const BOLD_FONT_PATH := "res://assets/fonts/ChakraPetch-Bold.ttf"
 
@@ -95,7 +95,7 @@ static func build() -> Theme:
 	t.set_color("font_unselected_color", "TabContainer", Palette.SOFT)
 	t.set_color("font_hovered_color", "TabContainer", Palette.WHITE)
 	t.set_font("font", "TabContainer", title_font())
-	t.set_font_size("font_size", "TabContainer", 17)
+	t.set_font_size("font_size", "TabContainer", 12)
 	var bar_bg := panel_style(Palette.BLACK, Palette.MID, 1.0)
 	bar_bg.set_content_margin_all(0)
 	bar_bg.shadow_size = 0
@@ -119,8 +119,7 @@ static func title_label(text: String, size := 16, color := Palette.WHITE) -> Lab
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", title_font())
-	# il carattere stencil è più piccolo del pixel art: compensa
-	l.add_theme_font_size_override("font_size", int(size * 1.6))
+	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	return l
 

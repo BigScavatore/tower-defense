@@ -1,6 +1,7 @@
 extends Node2D
-## Effetti visivi dei colpi. Ascolta EventBus.fx_shot: nessuna logica di gioco.
+## Effetti visivi dei colpi in stile sala giochi (blocchi di pixel). Nessuna logica di gioco.
 
+const P := 4.0
 var _fx: Array = []
 
 
@@ -9,12 +10,12 @@ func _ready() -> void:
 
 
 func _on_shot(from: Vector2, to: Vector2, kind: StringName) -> void:
-	var life := 0.08
+	var life := 0.1
 	match kind:
-		&"shell": life = 0.35
+		&"shell": life = 0.36
 		&"pulse": life = 0.45
 		&"beam": life = 0.12
-	_fx.append({"a": from - Vector2(0, 20), "b": to - Vector2(0, 12), "k": kind, "t": life, "life": life})
+	_fx.append({"a": from - Vector2(0, 20), "b": to - Vector2(0, 40), "k": kind, "t": life, "life": life})
 
 
 func _process(delta: float) -> void:
@@ -24,6 +25,10 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _px(p: Vector2, s := P, c := Palette.WHITE) -> void:
+	draw_rect(Rect2((p / 2.0).floor() * 2.0 - Vector2(s, s) * 0.5, Vector2(s, s)), c)
+
+
 func _draw() -> void:
 	for f in _fx:
 		var k: float = f["t"] / f["life"]
@@ -31,18 +36,30 @@ func _draw() -> void:
 		var b: Vector2 = f["b"]
 		match f["k"]:
 			&"bullet":
-				draw_line(a.lerp(b, 1.0 - k), b, Color(Palette.WHITE, k), 2.0)
-				draw_circle(b, 4.0 * k, Color(Palette.WHITE, k))
+				# proiettile: due blocchi che volano verso il bersaglio
+				var p := a.lerp(b, 1.0 - k)
+				_px(p, 6)
+				_px(p.lerp(a, 0.08), 4, Palette.LIGHT)
+				if k < 0.3:
+					for d in [Vector2(-6, 0), Vector2(6, 0), Vector2(0, -6), Vector2(0, 6)]:
+						_px(b + d, 4)
 			&"beam":
-				draw_line(a, b, Color(Palette.WHITE, 0.25 * k), 12.0)
-				draw_line(a, b, Color(Palette.WHITE, 0.6 * k), 5.0)
-				draw_line(a, b, Color(1, 1, 1, k), 1.6)
-				draw_circle(b, 6.0, Color(1, 1, 1, 0.7 * k))
+				var n := int(a.distance_to(b) / 6.0)
+				for i in n:
+					_px(a.lerp(b, float(i) / maxf(n, 1)), 6 if i % 2 == 0 else 4)
+				_px(b, 10)
 			&"shell":
-				var r := 14.0 + (1.0 - k) * 56.0
-				draw_circle(b, r * 0.7, Color(Palette.LIGHT, k * 0.45))
-				draw_arc(b, r, 0, TAU, 32, Color(Palette.WHITE, k), 3.0)
-				draw_line(a, a.lerp(b, 0.3), Color(Palette.WHITE, k * 0.5), 3.0)
+				var r := 10.0 + (1.0 - k) * 52.0
+				var steps := 16
+				for i in steps:
+					var ang := TAU * i / steps
+					_px(b + Vector2(cos(ang), sin(ang) * 0.6) * r, 8 if k > 0.5 else 4)
+				if k > 0.6:
+					draw_rect(Rect2(b - Vector2(10, 8), Vector2(20, 16)), Palette.WHITE)
 			&"pulse":
-				for i in 2:
-					draw_arc(a + Vector2(0, 20), 16.0 + (1.0 - k) * (120.0 - i * 30.0), 0, TAU, 48, Color(Palette.WHITE, k * (0.9 - i * 0.4)), 2.0)
+				var r := 16.0 + (1.0 - k) * 110.0
+				var steps := 24
+				for i in steps:
+					if i % 2 == 0:
+						var ang := TAU * i / steps
+						_px(a + Vector2(0, 20) + Vector2(cos(ang), sin(ang) * 0.6) * r, 4)

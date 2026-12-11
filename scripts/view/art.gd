@@ -1,6 +1,7 @@
 class_name Art
-## Grafica segnaposto ad alta definizione, in bianco e nero, generata via codice
-## (scripts/view/painter.gd). Stile: tecnologia avanzata, rovine post-apocalittiche e
+## Grafica segnaposto in pixel art bianco e nero: personaggi disegnati a mano pixel per pixel
+## (assets/pixelart/*.txt), strutture e terreno generati via codice (scripts/view/painter.gd)
+## e ridotti a 4 toni con retinatura. Stile: tecnologia avanzata, rovine post-apocalittiche e
 ## tocchi fantasy (cristalli d'etere, rune).
 ## Se esiste res://assets/sprites/<nome>.png viene usato quel file al posto del segnaposto:
 ## per la grafica definitiva basta aggiungere i PNG con i nomi elencati in assets/sprites/README.md.
@@ -21,10 +22,19 @@ static func _fetch(name: String, gen: Callable) -> Texture2D:
 		tex = load(path)
 	else:
 		var img: Image = gen.call()
-		img.generate_mipmaps()
 		tex = ImageTexture.create_from_image(img)
 	_cache[name] = tex
 	return tex
+
+
+## Disegno a mano (assets/pixelart/<nome>.txt) ingrandito di PX, o null se non esiste.
+static func _hand_drawn(name: String, scale := PX) -> Image:
+	if not FileAccess.file_exists(PIXELART_DIR + name + ".txt"):
+		return null
+	var art := _read_pixelart(name)
+	var img: Image = _pixelart_image(art["base"])
+	img.resize(img.get_width() * scale, img.get_height() * scale, Image.INTERPOLATE_NEAREST)
+	return img
 
 
 static func g(v: float, a := 1.0) -> Color:
@@ -43,9 +53,89 @@ static func tiles() -> Texture2D:
 	return _fetch("tiles", func():
 		var strip := Image.create_empty(T * 6, T, false, Image.FORMAT_RGBA8)
 		for i in 6:
-			var tile := _tile(i)
+			var tile := _tile_px(i)
+			tile.resize(T, T, Image.INTERPOLATE_NEAREST)
 			strip.blit_rect(tile, Rect2i(0, 0, T, T), Vector2i(i * T, 0))
 		return strip)
+
+
+## Caselle in pixel art (32x32, poi ingrandite x2): pochi pixel, nessuna sfumatura.
+static func _tile_px(i: int) -> Image:
+	var n := T / PX
+	var img := Image.create_empty(n, n, false, Image.FORMAT_RGBA8)
+	var K := Palette.gray(0.04)
+	var D := Palette.gray(0.13)
+	var D2 := Palette.gray(0.23)
+	var L := Palette.gray(0.66)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 100 + i
+	match i:
+		0, 1, 3, 5:
+			# suolo: terra bruciata grigio scuro, sassolini chiari e crepe nere
+			img.fill(D2)
+			for k in 6:
+				img.set_pixel(rng.randi() % n, rng.randi() % n, D)
+			for k in 3:
+				var x := rng.randi() % n
+				var y := rng.randi() % n
+				img.set_pixel(x, y, L)
+				img.set_pixel(mini(x + 1, n - 1), y, D)
+			var cracks := 1 if i == 0 else 2
+			for k in cracks:
+				var x := rng.randi() % n
+				var y := rng.randi() % n
+				for step in rng.randi_range(4, 7):
+					img.set_pixel(x, y, D)
+					x = clampi(x + rng.randi_range(0, 1), 0, n - 1)
+					y = clampi(y + rng.randi_range(-1, 1), 0, n - 1)
+			if i == 3:
+				_stamp(img, CRYSTAL, Vector2i(8, 9))
+			if i == 5:
+				# pietre di confine del sentiero futuro
+				for k in 4:
+					var x := 3 + k * 8
+					for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+						img.set_pixel(x + d.x, 15 + d.y, L)
+					img.set_pixel(x + 2, 16, K)
+					img.set_pixel(x, 17, K)
+					img.set_pixel(x + 1, 17, K)
+		2:
+			# strada: asfalto nero con ghiaia
+			img.fill(K)
+			for k in 26:
+				img.set_pixel(rng.randi() % n, rng.randi() % n, D)
+			for k in 4:
+				img.set_pixel(rng.randi() % n, rng.randi() % n, D2)
+		4:
+			# terra di nessuno
+			img.fill(K)
+			for k in 14:
+				img.set_pixel(rng.randi() % n, rng.randi() % n, D)
+	return img
+
+
+const CRYSTAL := [
+	"......k.........",
+	".....kwk........",
+	".....kwlk...k...",
+	"..k..kwlk..kwk..",
+	".kwk.kwlk..kwlk.",
+	".kwlkkwwlk.kwlk.",
+	".kwlkkwwlkkwwlk.",
+	"..kwlkwwlkkwlk..",
+	"..kwlkwwllkwlk..",
+	"..kkwkwwlkwlkk..",
+	".kddkkkkkkkkddk.",
+	"..kkkkkkkkkkkk..",
+]
+
+
+static func _stamp(img: Image, rows: Array, at: Vector2i) -> void:
+	for y in rows.size():
+		var r: String = rows[y]
+		for x in r.length():
+			if PIX_COLORS.has(r[x]):
+				img.set_pixel(at.x + x, at.y + y, Palette.gray(PIX_COLORS[r[x]]))
 
 
 static func _ground(p: Painter, seed_v: int, base := 0.33) -> void:
@@ -67,7 +157,7 @@ static func _ground(p: Painter, seed_v: int, base := 0.33) -> void:
 
 
 static func _tile(i: int) -> Image:
-	var p := Painter.new(T, T, 1)
+	var p := Painter.new(T, T, 0.5)
 	match i:
 		0:
 			_ground(p, 11)
@@ -134,7 +224,7 @@ const DECOR_KINDS := ["ruin", "wreck", "tree", "pillar", "rocks"]
 
 static func decor(kind: String) -> Texture2D:
 	return _fetch("decor_" + kind, func():
-		var p := Painter.new(128, 128, 2)
+		var p := Painter.new(128, 128, 0.5)
 		match kind:
 			"ruin":
 				_shadow(p, 66, 112, 54, 12)
@@ -203,11 +293,13 @@ static func decor(kind: String) -> Texture2D:
 
 static func structure(d: StructureData) -> Texture2D:
 	var name := d.sprite_name if d.sprite_name != "" else "structure_" + String(d.id)
-	return _fetch(name, func(): return _gen_structure(d))
+	return _fetch(name, func():
+		var hand := _hand_drawn(name)
+		return hand if hand else _gen_structure(d))
 
 
 static func _gen_structure(d: StructureData) -> Image:
-	var p := Painter.new(T * d.size.x, T * d.size.y, 2)
+	var p := Painter.new(T * d.size.x, T * d.size.y, 0.5)
 	match d.id:
 		&"base": _draw_base(p)
 		&"machinegun": _draw_machinegun(p)
@@ -509,105 +601,90 @@ static func _draw_generic(p: Painter, d: StructureData) -> void:
 	_finish_ink(p, 1)
 
 
-# --- nemici chibi ------------------------------------------------------------------------
+# --- personaggi in pixel art (disegnati a mano in assets/pixelart/*.txt) ------------------
 
-static func enemy(d: EnemyData, hurt := false) -> Texture2D:
-	var base := d.sprite_name if d.sprite_name != "" else "enemy_" + String(d.id)
-	var name := base + ("_hurt" if hurt else "")
-	return _fetch(name, func(): return _gen_enemy(d, hurt))
+const PIXELART_DIR := "res://assets/pixelart/"
+## Ogni pixel dei disegni diventa un blocco PX x PX a schermo (zoom 1).
+const PX := 2
+const PIX_COLORS := {"k": 0.04, "d": 0.30, "l": 0.66, "w": 0.95}
 
 
-static func _gen_enemy(d: EnemyData, hurt: bool) -> Image:
-	var p := Painter.new(T, T, 2)
-	var hy := 25.0
-	var hr := 15.0
-	match d.id:
-		&"fast":
-			hr = 13.0
-			hy = 27.0
-			# sciarpa al vento (linee di velocità)
-			p.path(PackedVector2Array([Vector2(28, 42), Vector2(16, 44), Vector2(6, 40)]), 3.0, g(0.82))
-			p.path(PackedVector2Array([Vector2(28, 44), Vector2(18, 48), Vector2(9, 47)]), 2.4, g(0.7))
-		&"flying":
-			hy = 24.0
-			# ali da pipistrello meccaniche
-			for sx in [-1.0, 1.0]:
-				var w := PackedVector2Array([Vector2(32 + sx * 8, 34), Vector2(32 + sx * 30, 14), Vector2(32 + sx * 27, 30),
-					Vector2(32 + sx * 22, 26), Vector2(32 + sx * 19, 38), Vector2(32 + sx * 13, 33)])
-				p.poly(w, g(0.32))
-				p.line(Vector2(32 + sx * 8, 34), Vector2(32 + sx * 30, 14), 1.2, g(0.7))
-				p.line(Vector2(32 + sx * 12, 31), Vector2(32 + sx * 22, 26), 0.8, g(0.6))
-	if not d.flying:
-		_shadow(p, 32, 58, 13, 4)
-		# piedini
-		p.ellipse(26, 56, 4, 2.6, g(0.18))
-		p.ellipse(38, 56, 4, 2.6, g(0.18))
-	# corpicino
-	var body_v := 0.36
-	if d.id == &"armored":
-		body_v = 0.5
-	p.sphere(32, 47, 11, 9, body_v, 0.3)
-	if d.id == &"armored":
-		# spallacci di lamiera rivettata
-		p.sphere(21, 43, 6, 5, 0.62)
-		p.sphere(43, 43, 6, 5, 0.62)
-		p.rivets(PackedVector2Array([Vector2(20, 42), Vector2(44, 42), Vector2(32, 48)]), 0.9)
-	# testa grande
-	match d.id:
-		&"basic":
-			# cappuccio con piccole corna
-			p.poly(PackedVector2Array([Vector2(19, 18), Vector2(15, 4), Vector2(25, 13)]), g(0.7))
-			p.poly(PackedVector2Array([Vector2(45, 18), Vector2(49, 4), Vector2(39, 13)]), g(0.7))
-			p.sphere(32, hy, hr + 2, hr + 1, 0.3, 0.3)
-			p.ellipse(32, hy + 3, hr - 3, hr - 4, g(0.86))
-		&"fast":
-			# orecchie da volpe
-			p.poly(PackedVector2Array([Vector2(20, 22), Vector2(17, 4), Vector2(29, 14)]), g(0.55))
-			p.poly(PackedVector2Array([Vector2(44, 22), Vector2(47, 4), Vector2(35, 14)]), g(0.55))
-			p.poly(PackedVector2Array([Vector2(21, 19), Vector2(19, 9), Vector2(26, 15)]), g(0.9))
-			p.poly(PackedVector2Array([Vector2(43, 19), Vector2(45, 9), Vector2(38, 15)]), g(0.9))
-			p.sphere(32, hy, hr, hr, 0.85, 0.25)
-		&"armored":
-			p.sphere(32, hy, hr + 1, hr, 0.85, 0.25)
-			# elmo con cresta
-			p.poly(PackedVector2Array([Vector2(16, hy), Vector2(18, hy - 12), Vector2(32, hy - 17), Vector2(46, hy - 12), Vector2(48, hy)]), g(0.5))
-			p.rect(30, hy - 21, 4, 9, g(0.7))
-			p.rect(16, hy - 2, 32, 3, g(0.3))
-		&"flying":
-			p.sphere(32, hy, hr, hr, 0.85, 0.25)
-			# occhialoni da aviatore sulla fronte
-			p.rect(17, hy - 11, 30, 3, g(0.25))
-			p.ring(25, hy - 10, 4.5, 4, 1.6, g(0.3))
-			p.ring(39, hy - 10, 4.5, 4, 1.6, g(0.3))
-			p.circle(25, hy - 10, 3, g(0.95))
-			p.circle(39, hy - 10, 3, g(0.95))
-		_:
-			p.sphere(32, hy, hr, hr, 0.85, 0.25)
-	# viso: occhi grandi da anime
-	var ey := hy + 3.0
-	if hurt:
-		for sx in [-1.0, 1.0]:
-			var ex: float = 32 + sx * 6.5
-			p.line(Vector2(ex - 3 * sx, ey - 3), Vector2(ex + 2 * sx, ey), 1.6, g(0.05))
-			p.line(Vector2(ex + 2 * sx, ey), Vector2(ex - 3 * sx, ey + 3), 1.6, g(0.05))
-		p.ellipse(32, ey + 7, 2.6, 2.2, g(0.1))
-		# goccia di sudore
-		p.poly(PackedVector2Array([Vector2(45, hy - 8), Vector2(47, hy - 3), Vector2(43, hy - 3)]), g(1.0))
-		p.circle(45, hy - 3, 2, g(1.0))
+## Legge un disegno a caratteri: k nero, d grigio scuro, l grigio chiaro, w bianco, . vuoto.
+## Una sezione "@hurt x y" contiene la variante del viso da ferito (. = invariato).
+static func _read_pixelart(name: String) -> Dictionary:
+	var path := PIXELART_DIR + name + ".txt"
+	var base: Array = []
+	var hurt: Array = []
+	var hurt_at := Vector2i.ZERO
+	var cur := base
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("Disegno mancante: " + path)
+		return {"base": ["k"], "hurt": [], "hurt_at": hurt_at}
+	while not f.eof_reached():
+		var line := f.get_line().rstrip("\r")
+		if line.begins_with(";") or line.strip_edges() == "":
+			continue
+		if line.begins_with("@hurt"):
+			var parts := line.split(" ", false)
+			hurt_at = Vector2i(int(parts[1]), int(parts[2]))
+			cur = hurt
+			continue
+		cur.append(line)
+	return {"base": base, "hurt": hurt, "hurt_at": hurt_at}
+
+
+static func _pixelart_image(rows: Array, overlay: Array = [], at := Vector2i.ZERO) -> Image:
+	var wd := 0
+	for r in rows:
+		wd = maxi(wd, r.length())
+	var img := Image.create_empty(wd, rows.size(), false, Image.FORMAT_RGBA8)
+	for y in rows.size():
+		var r: String = rows[y]
+		for x in r.length():
+			var ch := r[x]
+			if PIX_COLORS.has(ch):
+				img.set_pixel(x, y, Palette.gray(PIX_COLORS[ch]))
+	for y in overlay.size():
+		var r: String = overlay[y]
+		for x in r.length():
+			var ch := r[x]
+			if PIX_COLORS.has(ch) and at.x + x < wd and at.y + y < rows.size():
+				img.set_pixel(at.x + x, at.y + y, Palette.gray(PIX_COLORS[ch]))
+	return img
+
+
+## Secondo fotogramma dell'animazione (stile sala giochi: 2 pose che si alternano).
+## A terra: la gamba sinistra si alza di un pixel. In volo: le ali si abbassano di un pixel.
+static func _second_frame(img: Image, flying: bool) -> Image:
+	var out := img.duplicate() as Image
+	var W := img.get_width()
+	var H := img.get_height()
+	if flying:
+		for y in range(H - 1, 0, -1):
+			for x in W:
+				if (x < 10 or x > 21) and y < 24:
+					out.set_pixel(x, y, img.get_pixel(x, y - 1))
 	else:
-		for sx in [-1.0, 1.0]:
-			var ex: float = 32 + sx * 6.5
-			p.ellipse(ex, ey, 3.6, 4.8, g(0.04))
-			p.ellipse(ex, ey + 1.2, 2.4, 3.0, g(0.35))
-			p.circle(ex - 1.2, ey - 2.0, 1.3, g(1.0))
-			p.circle(ex + 1.2, ey + 2.2, 0.6, g(1.0))
-			p.line(Vector2(ex - 3, ey - 7 - (1.0 if d.id == &"armored" else 0.0)), Vector2(ex + 2.5, ey - 6 + (sx * 1.5 if d.id == &"armored" else 0.0)), 1.0, g(0.1))
-		p.line(Vector2(30.5, ey + 7), Vector2(33.5, ey + 7), 1.0, g(0.1))
-	# guance
-	p.ellipse(22, ey + 5, 2.4, 1.2, g(0.6, 0.7))
-	p.ellipse(42, ey + 5, 2.4, 1.2, g(0.6, 0.7))
-	p.outline(1.2)
-	return p.finish()
+		var start := int(H * 0.68)
+		for y in range(start, H - 1):
+			for x in range(0, W / 2):
+				out.set_pixel(x, y, img.get_pixel(x, y + 1))
+		for x in range(0, W / 2):
+			out.set_pixel(x, H - 1, Color(0, 0, 0, 0))
+	return out
+
+
+static func enemy(d: EnemyData, hurt := false, frame := 0) -> Texture2D:
+	var base := d.sprite_name if d.sprite_name != "" else "enemy_" + String(d.id)
+	var name := base + ("_hurt" if hurt else "") + ("_b" if frame == 1 else "")
+	return _fetch(name, func():
+		var art := _read_pixelart(base)
+		var img: Image = _pixelart_image(art["base"], art["hurt"] if hurt else [], art["hurt_at"])
+		if frame == 1:
+			img = _second_frame(img, d.flying)
+		img.resize(img.get_width() * PX, img.get_height() * PX, Image.INTERPOLATE_NEAREST)
+		return img)
 
 
 # --- icone di stato (sempre lo stesso significato) --------------------------------------
@@ -615,11 +692,13 @@ static func _gen_enemy(d: EnemyData, hurt: bool) -> Image:
 ## "energy" = fulmine (niente energia), "ammo" = cassa (niente munizioni),
 ## "wrench" = chiave (usura sotto il 50%), "stop" = struttura ferma.
 static func icon(name: String) -> Texture2D:
-	return _fetch("icon_" + name, func(): return _gen_icon(name))
+	return _fetch("icon_" + name, func():
+		var hand := _hand_drawn("icon_" + name)
+		return hand if hand else _gen_icon(name))
 
 
 static func _gen_icon(name: String) -> Image:
-	var p := Painter.new(24, 24, 3)
+	var p := Painter.new(24, 24, 0.5)
 	p.circle(12, 12, 11, g(0.05))
 	p.ring(12, 12, 11, 11, 1.2, g(0.95))
 	match name:
@@ -645,66 +724,18 @@ static func _gen_icon(name: String) -> Image:
 
 static func portrait() -> Texture2D:
 	return _fetch("portrait_engineer", func():
-		var p := Painter.new(128, 128, 2)
-		p.rect(0, 0, 128, 128, g(0.13))
-		# sfondo: cerchio tecnico con tacche runiche
-		p.ring(64, 64, 58, 58, 1.0, g(0.35))
-		p.ring(64, 64, 50, 50, 0.6, g(0.26))
-		for i in 24:
-			var a := TAU * i / 24.0
-			p.line(Vector2(64 + cos(a) * 51, 64 + sin(a) * 51), Vector2(64 + cos(a) * 56, 64 + sin(a) * 56), 0.8, g(0.4))
-		# capelli dietro (caschetto voluminoso)
-		p.ellipse(64, 60, 44, 42, g(0.19))
-		p.poly(PackedVector2Array([Vector2(20, 60), Vector2(108, 60), Vector2(112, 104), Vector2(92, 96), Vector2(36, 96), Vector2(16, 104)]), g(0.19))
-		# collo e giacca da tecnica
-		p.rect(54, 90, 20, 16, g(0.74))
-		p.poly(PackedVector2Array([Vector2(10, 128), Vector2(28, 104), Vector2(54, 98), Vector2(64, 112), Vector2(74, 98), Vector2(100, 104), Vector2(118, 128)]), g(0.30))
-		p.poly(PackedVector2Array([Vector2(54, 98), Vector2(64, 112), Vector2(58, 128), Vector2(44, 104)]), g(0.55))
-		p.poly(PackedVector2Array([Vector2(74, 98), Vector2(64, 112), Vector2(70, 128), Vector2(84, 104)]), g(0.5))
-		p.rivets(PackedVector2Array([Vector2(32, 114), Vector2(96, 114)]), 1.6)
-		p.rect(84, 112, 16, 6, g(0.7))
-		p.line(Vector2(86, 115), Vector2(98, 115), 1.0, g(0.2))
-		# viso
-		p.ellipse(64, 68, 30, 31, g(0.87))
-		p.ellipse(64, 84, 21, 13, g(0.87))
-		# occhi grandi da anime
-		for sx in [-1.0, 1.0]:
-			var ex: float = 64 + sx * 14
-			p.ellipse(ex, 72, 8, 10, g(0.04))
-			p.ellipse(ex, 74, 6, 7.5, g(0.4))
-			p.ellipse(ex, 76, 4, 4.5, g(0.62))
-			p.circle(ex - 2.5 * sx, 68, 2.8, g(1.0))
-			p.circle(ex + 2.5 * sx, 79, 1.2, g(1.0))
-			p.line(Vector2(ex - 8, 58 + sx * 0.6), Vector2(ex + 7, 57 - sx * 0.6), 1.8, g(0.12))
-		p.line(Vector2(60, 93), Vector2(67, 92), 1.4, g(0.3))
-		p.ellipse(46, 86, 5, 2, g(0.68, 0.6))
-		p.ellipse(82, 86, 5, 2, g(0.68, 0.6))
-		# frangia spettinata a ciocche
-		var tufts := [[24, 30, 30, 70], [34, 26, 42, 60], [46, 24, 52, 56], [58, 24, 62, 58], [68, 24, 74, 57], [80, 26, 86, 60], [92, 30, 100, 72]]
-		for f in tufts:
-			p.poly(PackedVector2Array([Vector2(f[0] - 6, f[1]), Vector2(f[0] + 12, f[1] - 2), Vector2(f[2], f[3])]), g(0.21))
-		p.ellipse(64, 34, 40, 16, g(0.21))
-		for x in [44.0, 62.0, 80.0]:
-			p.line(Vector2(x, 24), Vector2(x + 4, 44), 1.2, g(0.46))
-		# occhialoni da saldatrice sulla testa
-		p.poly(PackedVector2Array([Vector2(22, 30), Vector2(106, 30), Vector2(104, 36), Vector2(24, 36)]), g(0.1))
-		for x in [48.0, 80.0]:
-			p.ellipse(x, 27, 13, 8, g(0.55))
-			p.ellipse(x, 27, 9.5, 5.5, g(0.16))
-			p.line(Vector2(x - 6, 29), Vector2(x - 1, 23.5), 1.4, g(0.8))
-		# auricolare con antenna
-		p.sphere(34, 72, 6, 8, 0.55)
-		p.line(Vector2(31, 66), Vector2(20, 44), 1.4, g(0.62))
-		p.circle(20, 44, 2.2, g(1.0))
-		p.glow(20, 44, 8, 0.6)
-		p.outline(1.0)
-		p.grain(0.03, 99)
-		return p.finish())
+		var art := _read_pixelart("portrait_engineer")
+		var img: Image = _pixelart_image(art["base"])
+		img.resize(img.get_width() * 3, img.get_height() * 3, Image.INTERPOLATE_NEAREST)
+		return img)
 
 
 static func lock_icon() -> Texture2D:
 	return _fetch("icon_lock", func():
-		var p := Painter.new(64, 64, 2)
+		var hand := _hand_drawn("icon_lock")
+		if hand:
+			return hand
+		var p := Painter.new(64, 64, 0.5)
 		p.ring(32, 32, 30, 30, 1.2, g(0.7))
 		p.ring(32, 32, 26, 26, 0.6, g(0.5))
 		for i in 12:
@@ -719,7 +750,7 @@ static func lock_icon() -> Texture2D:
 		return p.finish())
 
 
-## Versione ingrandita (o ridotta) di una texture, per le icone dell'interfaccia.
+## Versione ingrandita di una texture per le icone dell'interfaccia (fattore intero, pixel netti).
 static func scaled(tex: Texture2D, px: int) -> Texture2D:
 	var key := "%s_px%d" % [tex.get_instance_id(), px]
 	if _cache.has(key):
@@ -728,8 +759,13 @@ static func scaled(tex: Texture2D, px: int) -> Texture2D:
 	if img.is_compressed():
 		img.decompress()
 	img.clear_mipmaps()
-	var k := float(px) / maxf(img.get_width(), img.get_height())
-	img.resize(maxi(int(img.get_width() * k), 1), maxi(int(img.get_height() * k), 1), Image.INTERPOLATE_LANCZOS)
+	var side := maxi(img.get_width(), img.get_height())
+	if px >= side:
+		var k := maxi(px / side, 1)
+		img.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
+	else:
+		var k := maxi(side / px, 1)
+		img.resize(maxi(img.get_width() / k, 1), maxi(img.get_height() / k, 1), Image.INTERPOLATE_NEAREST)
 	var t := ImageTexture.create_from_image(img)
 	_cache[key] = t
 	return t

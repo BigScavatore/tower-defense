@@ -1,0 +1,13 @@
+; cassa barrata: niente munizioni
+..kkkkkkkk..
+.kkkkkkkkkk.
+kkkkkkkkkwkk
+kkwwwwwwwkkk
+kkwkkkkkwwkk
+kkwwwwwwkwkk
+kkwkkkkwkwkk
+kkwwwwkwwwkk
+kkkkkwkkkkkk
+kkkkwkkkkkkk
+.kkkkkkkkkk.
+..kkkkkkkk..

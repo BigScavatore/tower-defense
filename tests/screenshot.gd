@@ -69,6 +69,10 @@ func _run() -> void:
 			bus.request_overview.emit()
 			var ov = main.get_node("UI/HUD").get_children().filter(func(c): return c.has_method("open_overview"))[0]
 			ov._tabs.current_tab = int(scenario.substr(8))
+	if scenario == "near":
+		main.get_node("Camera")._set_zoom(3)
+		main.get_node("Camera").position = gs.world.map.cell_to_world(Vector2i(19, 15))
+		gs.start_wave()
 	if scenario == "far":
 		main.get_node("Camera")._set_zoom(0)
 		gs.start_wave()

@@ -150,27 +150,33 @@ leggibile per il giocatore.
 - L'avviso grande "Preparazione" compare solo all'ondata 1: dopo, al suo posto c'è il rapporto.
 - Il dialogo dell'ingegnera sta in basso al centro per non coprire il menu Costruisci.
 
-## Revisione grafica: bianco e nero ad alta definizione
-- **Tutto in scala di grigi** (`ui/palette.gd`). Il significato non è più affidato al colore:
-  - ciò che richiede attenzione è il **più chiaro e contrastato** (problemi, avvisi), ciò che va
-    bene è in tono calmo;
+## Revisione grafica: pixel art in bianco e nero, stile sala giochi
+- **Pixel netti, niente sfumature**: 4 toni (nero, grigio scuro, grigio chiaro, bianco), filtro
+  "nearest". Ogni pixel dei disegni è un blocco 2x2 a zoom 1; gli scatti di zoom (0,5 / 1 /
+  1,5 / 2) tengono i pixel quadrati (1, 2, 3, 4 pixel a schermo).
+- Definizione: casella 32x32 pixel di disegno (64 px a schermo), **Base 64x64**, personaggi
+  **32x48**, ritratto dell'ingegnera **48x48** mostrato x3 (144 px).
+- **Personaggi, torri, edifici, icone e Base disegnati a mano pixel per pixel** in file di
+  testo (`assets/pixelart/*.txt`: k nero, d grigio scuro, l grigio chiaro, w bianco, . vuoto).
+  Si modificano con qualsiasi editor di testo; un PNG con lo stesso nome in `assets/sprites/`
+  li sostituisce.
+- Nemici con **proporzioni anime classiche** (figure intere, non palline): Fante predone con
+  capelli a punte e lama, Veloce corriera con coda di cavallo, Corazzato in armatura
+  potenziata con visore, Volante ragazza con ali meccaniche. Animazione a **2 pose** che si
+  alternano (passo / battito d'ali), come gli invasori di Space Invaders; viso da ferito sotto
+  metà vita (sezione `@hurt` del disegno).
+- Terreno generato a pixel: terra bruciata, strada d'asfalto nero, cristalli d'etere, pietre
+  del sentiero futuro. Le decorazioni della terra di nessuno restano generate via codice
+  (ridotte a 4 toni con retinatura), perché sono solo sfondo.
+- Effetti dei colpi fatti di blocchi di pixel (proiettili, raggio a trattini, esplosioni ad anello).
+- Il significato non è affidato al colore ma a luminosità e simboli:
+  - ciò che richiede attenzione è il **più chiaro e contrastato**, ciò che va bene è in tono calmo;
   - casella non valida = tratteggio con una **X**, valida = contorno pieno;
-  - collegato = linea piena, non collegato o parziale = **tratteggio**; assente = X;
+  - collegato = linea piena, parziale o assente = **tratteggio**, scollegato = X;
   - tabella Strutture: migliori con **▲** su riga scura, peggiori con **▼** su riga chiara;
   - soldi negativi con "▼ IN ROSSO", problemi con "!!" / "!" / "·" per gravità.
-- **Caselle da 64x64 px** (prima 16x16), Base 128x128. La camera parte a zoom 0,85 (scatti
-  0,5 / 0,65 / 0,85 / 1 / 1,25). Con l'alta definizione il filtro è lineare con mipmap.
-- Segnaposto disegnati via codice con un piccolo motore (`scripts/view/painter.gd`):
-  sovracampionamento x2, chiaroscuro con luce dall'alto a sinistra, contorno a inchiostro,
-  grana, graffi, aloni luminosi. Si generano in meno di mezzo secondo all'avvio.
-- Ambientazione: tecnologia avanzata in un mondo in rovina con elementi fantasy.
-  Cristalli d'etere (giacimenti, nucleo della Base, Laser), rune (Rallentatore, pilastri),
-  rottami, sacchetti di sabbia, lamiere rivettate, strada d'asfalto consumato su terra secca.
-  Nemici chibi: Fante incappucciato con cornetti, Veloce con orecchie da volpe e sciarpa,
-  Corazzato con elmo e spallacci, Volante con ali meccaniche e occhialoni.
-- Attorno ai settori c'è una **cornice di terra di nessuno** (3 caselle) con rovine, relitti,
+- Caratteri: **Press Start 2P** (pixel) per i titoli, **Chakra Petch** per testi e numeri.
+- Interfaccia stile terminale: pannelli neri con bordo sottile; i pulsanti si invertono (nero
+  su bianco) al passaggio e quando sono attivi; "Avvia ondata" è bianco pieno.
+- Attorno ai settori c'è una cornice di terra di nessuno (3 caselle) con rovine, relitti,
   alberi morti e pilastri runici: solo decorazione, non costruibile.
-- Caratteri: **Saira Stencil One** per i titoli (stencil militare, al posto del pixel font che
-  non si sposa con l'alta definizione) e **Chakra Petch** per testi e numeri.
-- Interfaccia stile terminale: pannelli neri con bordo sottile; i pulsanti si invertono
-  (nero su bianco) al passaggio e quando sono attivi; "Avvia ondata" è bianco pieno.

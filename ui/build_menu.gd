@@ -31,7 +31,7 @@ func _rebuild() -> void:
 	var i := 1
 	for d in GameState.buildable_defs():
 		var b := Button.new()
-		b.icon = Art.scaled(Art.structure(d), 36)
+		b.icon = Art.scaled(Art.structure(d), 32)
 		b.text = "%d  %s   %d" % [i, d.display_name, d.cost]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(230, 34)
