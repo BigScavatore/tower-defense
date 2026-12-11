@@ -49,8 +49,30 @@ func _run() -> void:
 			placed += 1
 	check(placed >= 3, "piazzate %d mitragliere" % placed)
 	check(world.map.build_block_reason(Vector2i(18, 15), mg) != "", "percorso non costruibile")
+	var bus = root.get_node("EventBus")
+	var ctrl = main
+	bus.request_mode.emit(1, null)
+	check(ctrl.mode == 1, "modalità Costruisci")
+	bus.request_mode.emit(3, null)
+	check(ctrl.mode == 3, "modalità Demolisci")
+	bus.request_mode.emit(0, null)
+	var victim = world.map.structure_at(Vector2i(17, 19))
+	if victim:
+		var m0: float = gs.money
+		bus.request_demolish.emit(victim)
+		await frames(2)
+		check(gs.money > m0 and world.map.structure_at(Vector2i(17, 19)) == null, "demolizione con rimborso")
+		world.place_structure(mg, Vector2i(17, 19))
 	var money_before: float = gs.money
-	await play_wave()
+	gs.start_wave()
+	await frames(30)
+	bus.request_pause.emit(true)
+	check(paused, "pausa attiva")
+	bus.request_pause.emit(false)
+	bus.request_speed.emit(3)
+	check(Engine.time_scale == 3.0, "velocità x3")
+	while gs.phase == gs.Phase.WAVE:
+		await physics_frame
 	check(gs.wave == 2, "ondata 1 completata (ora prossima = %d)" % gs.wave)
 	check(gs.money > money_before, "taglie incassate (%d -> %d)" % [money_before, gs.money])
 	await play_wave()

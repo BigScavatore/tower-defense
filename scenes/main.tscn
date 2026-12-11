@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world/game_world.gd" id="2"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/systems/economy_system.gd" id="8"]
 [ext_resource type="Script" path="res://ui/hud.gd" id="9"]
 [ext_resource type="Resource" path="res://data/waves/wave_curve.tres" id="10"]
+[ext_resource type="Script" path="res://scripts/view/build_preview.gd" id="11"]
 
 [node name="Main" type="Node2D"]
 process_mode = 3
@@ -38,6 +39,11 @@ z_index = 2
 [node name="Fx" type="Node2D" parent="World"]
 z_index = 6
 script = ExtResource("5")
+
+[node name="Preview" type="Node2D" parent="World"]
+process_mode = 3
+z_index = 10
+script = ExtResource("11")
 
 [node name="Camera" type="Camera2D" parent="."]
 script = ExtResource("6")

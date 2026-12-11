@@ -19,9 +19,19 @@ func _run() -> void:
 	for c in [Vector2i(19, 14), Vector2i(20, 18), Vector2i(17, 19)]:
 		if gs.world.map.build_block_reason(c, mg) == "":
 			gs.world.place_structure(mg, c)
-	if main.has_method("screenshot_setup"):
-		main.screenshot_setup()
-	gs.start_wave()
+	var scenario := args[2] if args.size() > 2 else "wave"
+	var bus = root.get_node("EventBus")
+	if scenario == "wave" or scenario == "select":
+		gs.start_wave()
+	if scenario == "select":
+		bus.request_select.emit(gs.world.map.structure_at(Vector2i(20, 18)))
+	if scenario == "build":
+		bus.request_mode.emit(1, gs.defs[&"cannon"])
+		var cam: Camera2D = main.get_node("Camera")
+		var cell := Vector2i(20, 15)
+		var wp: Vector2 = gs.world.map.cell_to_world(cell)
+		var sp: Vector2 = (wp - cam.get_screen_center_position()) * cam.zoom + root.get_visible_rect().size * 0.5
+		root.warp_mouse(sp)
 	var t := 0.0
 	while t < secs:
 		await process_frame

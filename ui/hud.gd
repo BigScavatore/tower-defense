@@ -1,37 +1,60 @@
 extends Control
-## Interfaccia minima (Tappa 1): soldi, ondata, vita Base, pulsante Avvia ondata.
+## Radice dell'interfaccia: compone barre, menu, pannelli e avvisi.
 
-var _info: Label
-var _start: Button
-var _hint: Label
+var _gameover: PanelContainer
+var _paused: Label
 
 
 func _ready() -> void:
 	theme = UITheme.build()
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var top := PanelContainer.new()
-	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	add_child(top)
-	_info = UITheme.label("")
-	top.add_child(_info)
-	_start = Button.new()
-	_start.text = "Avvia ondata [Invio]"
-	_start.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_start.position = Vector2(-240, -60)
-	_start.size = Vector2(220, 44)
-	_start.pressed.connect(GameState.start_wave)
-	add_child(_start)
-	_hint = UITheme.label("[B] Mitragliera   clic sinistro: piazza   clic destro/Esc: annulla", 14, Palette.FOG)
-	_hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_hint.position = Vector2(16, -40)
-	add_child(_hint)
+	_add(preload("res://ui/top_bar.gd"))
+	_add(preload("res://ui/bottom_bar.gd"))
+	_add(preload("res://ui/build_menu.gd"))
+	_add(preload("res://ui/side_panel.gd"))
+	_add(preload("res://ui/banner.gd"))
+	_paused = UITheme.title_label("PAUSA", 28, Palette.WHITE)
+	_paused.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_paused.position.y = 70
+	_paused.add_theme_constant_override("outline_size", 8)
+	_paused.add_theme_color_override("font_outline_color", Palette.INK)
+	_paused.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_paused.visible = false
+	add_child(_paused)
+	EventBus.pause_changed.connect(func(p): _paused.visible = p)
+	_build_gameover()
+	_add(preload("res://ui/cursor_info.gd"))
 
 
-func _process(_delta: float) -> void:
-	var phase := "PREPARAZIONE" if GameState.phase == GameState.Phase.PREP else "ONDATA"
-	if GameState.phase == GameState.Phase.GAMEOVER:
-		phase = "BASE DISTRUTTA"
-	_info.text = "Soldi: %d    Ondata: %d    Base: %d/%d    Fase: %s" % [
-		int(GameState.money), GameState.wave, GameState.base_health, GameState.balance.base_max_health, phase]
-	_start.disabled = GameState.phase != GameState.Phase.PREP
+func _add(script: Script) -> Control:
+	var c: Control = script.new()
+	add_child(c)
+	return c
+
+
+func _build_gameover() -> void:
+	_gameover = PanelContainer.new()
+	_gameover.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_gameover.add_theme_stylebox_override("panel", UITheme.panel_style(Palette.INK, Palette.RED))
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	_gameover.add_child(col)
+	col.add_child(UITheme.title_label("BASE DISTRUTTA", 24, Palette.RED))
+	var info := UITheme.label("", 16)
+	info.name = "Info"
+	col.add_child(info)
+	var b := Button.new()
+	b.text = "Nuova partita"
+	b.tooltip_text = "Ricomincia da capo."
+	b.custom_minimum_size = Vector2(0, 44)
+	b.pressed.connect(func(): EventBus.request_new_game.emit())
+	col.add_child(b)
+	_gameover.visible = false
+	add_child(_gameover)
+	EventBus.game_over.connect(func():
+		info.text = "Hai resistito fino all'ondata %d." % GameState.wave
+		_gameover.visible = true
+		_gameover.reset_size()
+		_gameover.position = (get_viewport_rect().size - _gameover.size) * 0.5)

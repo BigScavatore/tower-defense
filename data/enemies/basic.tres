@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"basic"
-display_name = "Base"
-description = "Nemico equilibrato."
+display_name = "Fante"
+description = "Nemico di tipo base, equilibrato."
 max_health = 30.0
 speed = 1.4
 bounty = 4

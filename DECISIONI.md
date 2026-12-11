@@ -32,3 +32,18 @@ leggibile per il giocatore.
 - Le torri mirano al nemico più avanti lungo il percorso.
 - Camera: WASD/frecce o tasto centrale per spostarsi, rotellina per lo zoom a scatti interi
   (x2..x5, default x3) per mantenere i pixel nitidi.
+
+## Interfaccia (Tappa 2)
+- Il nemico "Base" del documento si chiama **Fante** in gioco, per non confonderlo con la Base.
+- Modalità predefinita: **Ispeziona**. Clic destro o Esc tornano sempre a Ispeziona.
+- Tasti: B/C/I/X modalità, 1-9 struttura nel menu Costruisci, Invio avvia l'ondata,
+  Spazio pausa, F1/F2/F3 velocità x1/x2/x3, E/R/H livelli di visualizzazione, Tab Panoramica.
+  WASD/frecce spostano la camera (quindi le velocità non sono su 1/2/3, usati dal menu).
+- In pausa si può comunque costruire, ispezionare e demolire.
+- Il cursore del sistema cambia forma (freccia / croce / mano / divieto) e in più la casella
+  sotto il mouse è evidenziata col colore della modalità.
+- Il riquadro accanto al cursore mostra costo, manutenzione e il motivo se la casella non è valida.
+- Il pulsante Rete [C] resta visibile ma disattivato finché l'energia non è sbloccata:
+  il suggerimento dice quando arriva.
+- Demolire restituisce il 50% del valore residuo (costo × stato) e il rimborso è registrato
+  alla voce "rimborsi".

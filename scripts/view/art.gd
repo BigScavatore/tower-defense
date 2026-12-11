@@ -303,3 +303,15 @@ static func lock_icon() -> Texture2D:
 		_rect(img, 7, 9, 2, 3, Palette.INK)
 		_outline(img, Palette.INK)
 		return img)
+
+
+## Versione ingrandita (pixel netti) di una texture, per icone dell'interfaccia.
+static func scaled(tex: Texture2D, factor: int) -> Texture2D:
+	var key := "%s_x%d" % [tex.get_instance_id(), factor]
+	if _cache.has(key):
+		return _cache[key]
+	var img := tex.get_image()
+	img.resize(img.get_width() * factor, img.get_height() * factor, Image.INTERPOLATE_NEAREST)
+	var t := ImageTexture.create_from_image(img)
+	_cache[key] = t
+	return t
