@@ -102,10 +102,10 @@ func _wastes(ledger: Dictionary) -> Array:
 	var items: Array = []
 	for k in idle:
 		if idle[k] >= 1.0:
-			items.append([idle[k], "Torri ferme per %s: %d secondi-torre in totale" % [StructureInfo.IDLE_NAMES.get(k, String(k)), int(idle[k])]])
+			items.append([idle[k], "Navi ferme per %s: %d secondi-nave in totale" % [StructureInfo.IDLE_NAMES.get(k, String(k)), int(idle[k])]])
 	var tr: float = -ledger.get(&"trasporto", 0.0)
 	if tr >= 1.0:
-		items.append([tr * 3.0, "Trasporto munizioni: %d (depositi lontani dalle torri)" % int(tr)])
+		items.append([tr * 3.0, "Trasporto munizioni: %d (hangar lontani dalle navi)" % int(tr)])
 	var rp: float = -ledger.get(&"riparazioni", 0.0)
 	if rp >= 1.0:
 		items.append([rp * 2.0, "Riparazioni: %d" % int(rp)])

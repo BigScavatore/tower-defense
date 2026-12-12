@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"pylon"
-display_name = "Traliccio"
-description = "Estende la rete elettrica. Ogni traliccio attraversato fa perdere il 2% di energia."
+display_name = "Ripetitore"
+description = "Estende la rete elettrica. Ogni ripetitore attraversato fa perdere il 2% di energia."
 category = 1
 unlock_flag = &"energy"
 menu_order = 11

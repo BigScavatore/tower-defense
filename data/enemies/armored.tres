@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"armored"
 display_name = "Corazzato"
-description = "Lento e resistente. Riduce del 70% il danno delle munizioni leggere."
+description = "Bruto corazzato con piastre di metallo: lento, riduce del 70% il danno delle munizioni leggere."
 max_health = 75.0
 speed = 0.9
 bounty = 12

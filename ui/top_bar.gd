@@ -34,7 +34,7 @@ func _ready() -> void:
 	_phase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mid.add_child(_phase)
 	_wave = _stat(row, "Numero di ondata e nemici in arrivo.")
-	_base = _stat(row, "Vita della Base. A zero la partita finisce.")
+	_base = _stat(row, "Vita della Stazione madre. A zero la partita finisce.")
 	EventBus.mode_changed.connect(_on_mode)
 	EventBus.wave_preview_ready.connect(func(i): _preview = i)
 	EventBus.forecast_updated.connect(func(v): _forecast_value = v)
@@ -79,7 +79,7 @@ func _process(_d: float) -> void:
 	elif GameState.phase == GameState.Phase.WAVE:
 		w += "  ·  in campo %d" % GameState.enemies.size()
 	_wave.text = w
-	_base.text = "Base  %d/%d" % [GameState.base_health, GameState.balance.base_max_health]
+	_base.text = "Stazione  %d/%d" % [GameState.base_health, GameState.balance.base_max_health]
 	_base.add_theme_color_override("font_color", Palette.GOOD if GameState.base_health > GameState.balance.base_max_health / 2 else Palette.BAD)
 	match GameState.phase:
 		GameState.Phase.PREP:

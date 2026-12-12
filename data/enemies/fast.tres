@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"fast"
 display_name = "Veloce"
-description = "Poca vita, alta velocità."
+description = "Segugio infernale scheletrico: poca vita, molto veloce."
 max_health = 16.0
 speed = 2.6
 bounty = 4

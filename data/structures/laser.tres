@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"laser"
-display_name = "Laser"
-description = "Danno continuo senza munizioni, ma consuma molta energia."
+display_name = "Fregata laser"
+description = "Raggio continuo senza munizioni, ma consuma molta energia e ghiaccio per raffreddarsi. Vaporizza i detriti orbitali del suo asteroide."
 category = 0
 unlock_flag = &"energy"
 menu_order = 3

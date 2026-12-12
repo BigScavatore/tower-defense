@@ -52,6 +52,24 @@ extends Resource
 @export var mutation_threshold := 50.0
 @export var mutation_hp_per_point := 0.006
 
+## Detriti vaporizzati a ogni ondata da ogni Fregata laser in funzione sul suo asteroide.
+@export var laser_debris_clean := 2.5
+## Detriti lasciati da ogni demone distrutto (di più se ucciso da un'esplosione).
+@export var kill_debris := 0.1
+@export var explosive_kill_debris := 0.5
+## Oltre questa soglia i detriti si moltiplicano da soli (effetto Kessler).
+@export var kessler_threshold := 40.0
+@export var kessler_growth := 0.08
+## Stabilità dell'asteroide persa a ogni ondata per ogni Trivella, e per ogni ghiaccio spianato.
+@export var drill_instability := 3.0
+@export var fill_instability := 5.0
+@export var stability_regen := 1.0
+## Sotto questa stabilità ci sono scosse; sotto l'altra si aprono fratture.
+@export var tremor_threshold := 60.0
+@export var tremor_hits := 2
+@export var tremor_damage := 15.0
+@export var fracture_threshold := 30.0
+
 @export_group("Usura")
 ## Costo riparazione = costo struttura * frazione mancante * fattore.
 @export var repair_cost_factor := 0.6

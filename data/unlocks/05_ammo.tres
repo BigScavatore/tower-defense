@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"05_ammo"
 wave = 5
 flag = &"ammo"
-title = "Munizioni e nuovi settori"
-text = "Le munizioni non sono più infinite: le Fabbriche riempiono i Depositi, i Depositi riforniscono le torri vicine. Attenzione: Miniere e Fabbriche inquinano il settore, e le pozze piene sono il suo filtro. Scegli anche il primo settore da aprire!"
+title = "Munizioni e nuovi asteroidi"
+text = "Le munizioni non sono più infinite: le Fonderie riempiono gli Hangar, gli Hangar riforniscono le navi vicine. Attenzione: Trivelle, Fonderie ed esplosioni lasciano detriti in orbita, e le trivelle rendono instabile l'asteroide. Scegli anche il primo asteroide da raggiungere!"

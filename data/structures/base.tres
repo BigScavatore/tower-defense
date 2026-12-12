@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"base"
-display_name = "Base"
-description = "Il cuore della colonia. Produce un po' di energia e di munizioni (deposito piccolo, raggio 4). Se la sua vita arriva a zero la partita finisce."
+display_name = "Stazione madre"
+description = "Il cuore della flotta. Produce un po' di energia e di munizioni (hangar piccolo, raggio 4). Se la sua vita arriva a zero la partita finisce."
 category = 2
 cost = 0
 upkeep = 0

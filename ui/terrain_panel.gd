@@ -20,7 +20,7 @@ func _ready() -> void:
 	add_child(col)
 	var head := HBoxContainer.new()
 	col.add_child(head)
-	var t := UITheme.title_label("POZZA D'ACQUA", 11, Palette.ACCENT)
+	var t := UITheme.title_label("GHIACCIO", 11, Palette.ACCENT)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
 	var close := Button.new()
@@ -38,7 +38,7 @@ func _ready() -> void:
 	_fill = Button.new()
 	_fill.custom_minimum_size.y = 40
 	_fill.focus_mode = Control.FOCUS_NONE
-	_fill.tooltip_text = "Riempie la pozza: la casella diventa costruibile. Non si torna indietro."
+	_fill.tooltip_text = "Spiana la lastra: la casella diventa una piattaforma costruibile. Non si torna indietro."
 	_fill.pressed.connect(func(): EventBus.request_fill_pond.emit(cell))
 	col.add_child(_fill)
 	visible = false
@@ -76,7 +76,7 @@ func _refresh() -> void:
 	var e: Dictionary = GameState.env.get(sec, {})
 	_line("(%d,%d) · %s" % [cell.x, cell.y, GameState.world.map.sectors[sec].display_name], Palette.SOFT, 13)
 	var vol: float = p["volume"]
-	_line("Acqua: %d / %d%s" % [int(vol), int(b.pond_capacity), "  ▼ QUASI SECCA" if vol < b.pond_capacity * 0.15 else ""],
+	_line("Ghiaccio: %d / %d%s" % [int(vol), int(b.pond_capacity), "  ▼ QUASI ESAURITO" if vol < b.pond_capacity * 0.15 else ""],
 		Palette.BAD if vol < b.pond_capacity * 0.15 else Palette.LIGHT, 16)
 	var bar := ProgressBar.new()
 	bar.max_value = b.pond_capacity
@@ -84,19 +84,20 @@ func _refresh() -> void:
 	bar.show_percentage = false
 	bar.custom_minimum_size.y = 12
 	_box.add_child(bar)
-	_line("Ricarica a ondata: +%d (falda del settore %d%%)" % [int(b.pond_recharge * e.get("aquifer", 100.0) / 100.0), int(e.get("aquifer", 100.0))])
+	_line("Si riforma a ondata: +%d (riserva dell'asteroide %d%%)" % [int(b.pond_recharge * e.get("aquifer", 100.0) / 100.0), int(e.get("aquifer", 100.0))])
 	var pol: float = e.get("pollution", 0.0)
-	_line("Acqua %s (inquinamento del settore %d)" % ["INQUINATA" if pol >= b.polluted_threshold else "pulita", int(pol)],
+	_line("Detriti in orbita: %d%s" % [int(pol), "  ! micrometeoriti" if pol >= b.polluted_threshold else ""],
 		Palette.BAD if pol >= b.polluted_threshold else Palette.LIGHT)
+	_line("Stabilità dell'asteroide: %d%%" % int(e.get("stability", 100.0)), Palette.BAD if e.get("stability", 100.0) < b.tremor_threshold else Palette.LIGHT)
 	var users: Array = []
 	for s in GameState.structures:
 		if s.data.water_use > 0.0 and s.cool_pond == cell:
 			users.append("%s (−%d)" % [Advisor.label(s), int(s.data.water_use)])
 	_line("Raffredda: " + (", ".join(users) if not users.is_empty() else "nessuno"), Palette.SOFT)
 	_box.add_child(HSeparator.new())
-	_line("Se la riempi:", Palette.WHITE)
+	_line("Se la spiani:", Palette.WHITE)
 	_line("• subito: +1 casella costruibile", Palette.GOOD)
-	_line("• a lungo termine: falda del settore −%d%%, una fonte d'acqua in meno per Generatori, Laser e Fabbriche, un filtro in meno contro l'inquinamento" % int(b.fill_pond_cost * 0 + b.fill_aquifer_loss), Palette.WARN)
+	_line("• a lungo termine: riserva di ghiaccio dell'asteroide −%d%%, stabilità −%d%%, una fonte di raffreddamento in meno per Reattori, Fregate laser e Fonderie" % [int(b.fill_aquifer_loss), int(b.fill_instability)], Palette.WARN)
 	var occupied := GameState.world.map.structure_at(cell) != null
-	_fill.text = "Riempi la pozza  (−%d)" % int(b.fill_pond_cost)
+	_fill.text = "Spiana il ghiaccio  (−%d)" % int(b.fill_pond_cost)
 	_fill.disabled = occupied or not GameState.can_afford(b.fill_pond_cost) or not GameState.world.map.is_open(cell)

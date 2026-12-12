@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"slow"
-display_name = "Rallentatore"
-description = "Nessun danno: rallenta tutti i nemici a terra nel raggio. Poca energia."
+display_name = "Nave stasi"
+description = "Nessun danno: il suo campo di stasi rallenta i demoni a terra nel raggio. Poca energia."
 category = 0
 unlock_flag = &"energy"
 menu_order = 4

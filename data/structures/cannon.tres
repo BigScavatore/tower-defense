@@ -4,9 +4,10 @@
 
 [resource]
 script = ExtResource("1")
+pollution = 0.0
 id = &"cannon"
-display_name = "Cannone"
-description = "Lento ma potente, danno ad area. Usa munizioni pesanti: ottimo contro i Corazzati."
+display_name = "Cannoniera"
+description = "Nave pesante con un grosso cannone: lenta, danno ad area, munizioni pesanti. Ottima contro i Corazzati, ma le esplosioni lasciano detriti in orbita."
 category = 0
 unlock_flag = &"start"
 menu_order = 2

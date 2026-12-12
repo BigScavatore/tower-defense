@@ -148,7 +148,7 @@ func _run() -> void:
 	# --- economia e usura ---
 	var econ = main.get_node("Systems/EconomySystem")
 	var mine = gs.defs[&"mine"]
-	check(world.map.build_block_reason(Vector2i(20, 20), mine) != "", "miniera solo su giacimento")
+	check(world.map.build_block_reason(Vector2i(20, 20), mine) != "", "trivella solo su cristalli")
 	var mn = world.place_structure(mine, Vector2i(17, 17))
 	check(mn != null, "miniera su giacimento")
 	var m1: float = gs.money
@@ -246,8 +246,16 @@ func _run() -> void:
 			break
 	check(load("res://scripts/rules.gd").mutation_bonus(&"center") > 0.0, "inquinamento alto: demoni mutati (+%d%%)" % int(load("res://scripts/rules.gd").mutation_bonus(&"center") * 100))
 	await play_wave()
-	check(Stats.consequences.any(func(e): return e["kind"] == "effect" and String(e["text"]).contains("inquinata")), "effetto 'acqua inquinata' registrato")
+	check(Stats.consequences.any(func(e): return e["kind"] == "effect" and String(e["text"]).contains("detriti")), "effetto 'detriti in orbita' registrato")
+	check(Stats.consequences.any(func(e): return e["kind"] == "effect" and String(e["text"]).contains("Kessler")), "effetto Kessler registrato")
 	gs.env[&"center"]["pollution"] = 0.0
+	# stabilità: trivelle -> scosse e fratture
+	gs.env[&"center"]["stability"] = 25.0
+	var cracks0: int = world.map.cracks.size()
+	await play_wave()
+	check(world.map.cracks.size() > cracks0, "stabilità bassa: si apre una frattura")
+	check(Stats.consequences.any(func(e): return e["kind"] == "effect" and String(e["text"]).contains("Scossa")), "scossa registrata con le cause")
+	gs.env[&"center"]["stability"] = 100.0
 	# --- salvataggio e caricamento ---
 	var sv = main.get_node("Systems/SaveSystem")
 	check(FileAccess.file_exists("user://savegame.json"), "salvataggio automatico in preparazione")

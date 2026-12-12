@@ -4,7 +4,10 @@ extends Node2D
 ## Solo dati e domande sulla griglia; il disegno del terreno è affidato al TileMapLayer.
 
 const TILE := 64
-enum Tile { GRASS, GRASS2, PATH, ORE, VOID, TRAIL, WATER, WATER_LOW, DRY, POLLUTED, FILLED }
+## GRASS/GRASS2 = superficie dell'asteroide, PATH = rotta dei demoni, VOID = spazio profondo,
+## WATER.. = depositi di ghiaccio (pieno, scarso, esaurito, coperto di detriti, spianato),
+## LANE = rotta che attraversa il vuoto, TRAIL_SPACE = rotta futura nel vuoto, CRACK = frattura.
+enum Tile { GRASS, GRASS2, PATH, ORE, VOID, TRAIL, WATER, WATER_LOW, DRY, POLLUTED, FILLED, LANE, TRAIL_SPACE, CRACK }
 const SECTORS_DIR := "res://data/sectors/"
 ## Caselle di cornice decorativa attorno ai settori.
 const MARGIN := 3
@@ -18,6 +21,10 @@ var bounds := Rect2i()
 var path_cells: Dictionary = {}
 var ore_cells: Dictionary = {}
 var water_cells: Dictionary = {}
+## Caselle di spazio aperto dentro il rettangolo di un settore (fuori dalla sagoma dell'asteroide).
+var space_cells: Dictionary = {}
+## Fratture aperte dall'instabilità dell'asteroide (non più costruibili).
+var cracks: Dictionary = {}
 ## Vector2i -> struttura che occupa la casella
 var occupied: Dictionary = {}
 
@@ -53,8 +60,41 @@ func reset_sectors() -> void:
 			ore_cells[Vector2i(p)] = true
 		for p in s.water:
 			water_cells[Vector2i(p)] = s.id
+	_carve_asteroids()
 	if locked_overlay:
 		locked_overlay.queue_redraw()
+
+
+## Ogni settore è un asteroide dalla sagoma irregolare: le caselle fuori sono spazio aperto.
+## Rotte, giacimenti, ghiaccio e Base restano sempre sull'asteroide (o su un ponte di rotta).
+func _carve_asteroids() -> void:
+	space_cells.clear()
+	var base_cell := GameState.balance.base_cell
+	for s in sectors.values():
+		var r: Rect2i = s.rect
+		var cx := r.position.x + r.size.x * 0.5
+		var cy := r.position.y + r.size.y * 0.5
+		var rx := r.size.x * 0.5 - 1.1
+		var ry := r.size.y * 0.5 - 0.9
+		var seed_v := float(String(s.id).hash() % 1000)
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				var c := Vector2i(x, y)
+				if path_cells.has(c) or ore_cells.has(c) or water_cells.has(c):
+					continue
+				if Rect2i(base_cell, Vector2i(2, 2)).grow(1).has_point(c):
+					continue
+				var dx := (x + 0.5 - cx) / rx
+				var dy := (y + 0.5 - cy) / ry
+				var ang := atan2(dy, dx)
+				var radius := 1.0 + 0.10 * sin(3.0 * ang + seed_v) + 0.05 * sin(7.0 * ang + seed_v * 0.37)
+				var v := pow(pow(absf(dx), 2.6) + pow(absf(dy), 2.6), 1.0 / 2.6)
+				if v > radius:
+					space_cells[c] = true
+
+
+func is_space(c: Vector2i) -> bool:
+	return sector_of(c) == &"" or space_cells.has(c)
 
 
 func open_sector(id: StringName) -> void:
@@ -104,14 +144,28 @@ func _paint() -> void:
 			if sector_of(c) == &"":
 				terrain.set_cell(c, 0, Vector2i(Tile.VOID, 0))
 				continue
-			var t := Tile.GRASS if (x * 7 + y * 13) % 5 != 0 else Tile.GRASS2
+			var t := Tile.GRASS if posmod(x * 7 + y * 13 + (x * y) % 5, 9) != 0 else Tile.GRASS2
+			if space_cells.has(c):
+				t = Tile.VOID
+			if cracks.has(c):
+				t = Tile.CRACK
 			if path_cells.has(c):
-				t = Tile.PATH if active.has(c) else Tile.TRAIL
+				if space_cells_or_edge(c):
+					t = Tile.LANE if active.has(c) else Tile.TRAIL_SPACE
+				else:
+					t = Tile.PATH if active.has(c) else Tile.TRAIL
 			elif ore_cells.has(c):
 				t = Tile.ORE
 			elif water_cells.has(c):
 				t = _water_tile(c)
 			terrain.set_cell(c, 0, Vector2i(t, 0))
+
+
+## Una casella di rotta è "nel vuoto" se ha spazio aperto su due lati opposti.
+func space_cells_or_edge(c: Vector2i) -> bool:
+	var h := is_space(c + Vector2i.LEFT) and is_space(c + Vector2i.RIGHT)
+	var v := is_space(c + Vector2i.UP) and is_space(c + Vector2i.DOWN)
+	return h or v
 
 
 func _water_tile(c: Vector2i) -> int:
@@ -175,18 +229,22 @@ func build_block_reason(c: Vector2i, d: StructureData) -> String:
 			var cc := c + Vector2i(x, y)
 			if sector_of(cc) == &"":
 				return "Fuori mappa"
+			if space_cells.has(cc):
+				return "Spazio aperto: fuori dall'asteroide"
+			if cracks.has(cc):
+				return "Frattura dell'asteroide"
 			if not is_open(cc):
-				return "Settore bloccato"
+				return "Asteroide non ancora raggiunto"
 			if path_cells.has(cc):
 				return "Sul percorso" if active_path_cell(cc) else "Percorso futuro"
 			if occupied.has(cc):
 				return "Casella occupata"
 			if is_pond(cc):
-				return "Pozza d'acqua (Ispeziona per riempirla)"
+				return "Ghiaccio (Ispeziona per spianarlo)"
 			if d.requires_ore and not ore_cells.has(cc):
-				return "Serve un giacimento"
+				return "Serve un giacimento di cristalli"
 			if not d.requires_ore and ore_cells.has(cc):
-				return "Giacimento: solo Miniere"
+				return "Cristalli: solo Trivelle"
 	return ""
 
 

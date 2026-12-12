@@ -27,7 +27,7 @@ static func describe(d: StructureData) -> String:
 			lines.append("Munizioni %s: %s per colpo (scorta %d)" % [
 				"leggere" if d.ammo_type == StructureData.AmmoType.LIGHT else "pesanti", _n(d.ammo_per_shot), int(d.ammo_capacity)])
 		if d.is_depot():
-			lines.append("Deposito: %d munizioni, raggio %s" % [int(d.depot_capacity), _n(d.depot_radius)])
+			lines.append("Hangar: %d munizioni, raggio %s" % [int(d.depot_capacity), _n(d.depot_radius)])
 		if d.is_factory():
 			lines.append("Produce %s munizioni/s (costo %s l'una), raggio %s" % [_n(d.factory_rate), _n(d.factory_cost_per_unit), _n(d.factory_radius)])
 	if d.income_per_wave > 0:

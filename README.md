@@ -1,4 +1,4 @@
-# Wasteland — prototipo tower defense gestionale
+# Wasteland — tower defense gestionale tra gli asteroidi
 
 Prototipo giocabile in **Godot 4.7** (GDScript). Grafica in pixel art bianco e nero, stile sala giochi (disegni in `assets/pixelart/`). Apri la cartella con Godot 4.7.x e premi
 Play (F5). Una sola partita persistente: si salva da sola all'inizio di ogni preparazione e
@@ -15,9 +15,11 @@ si ricarica all'avvio.
   Da qui si può anche iniziare una **Nuova partita**.
 - Camera: WASD / frecce o tasto centrale del mouse; rotellina per lo zoom.
 
-Ogni scelta ha anche **effetti a lungo termine** (acqua, falda, inquinamento): riempire una
-pozza dà spazio subito ma toglie acqua dopo; le cause degli effetti sono nel registro della
-Panoramica, scheda Ambiente. Vedi `DECISIONI.md`.
+Ogni mappa è un asteroide di una costellazione; le torri sono navicelle. Ogni scelta ha anche
+**effetti a lungo termine** (ghiaccio, detriti orbitali, stabilità dell'asteroide): spianare il
+ghiaccio dà spazio subito ma toglie raffreddamento dopo, le trivelle danno soldi ma provocano
+scosse e fratture, le esplosioni riempiono l'orbita di detriti. Le cause degli effetti sono nel
+registro della Panoramica, scheda Ambiente. Vedi `DECISIONI.md`.
 
 Sblocco progressivo: ondate 1-2 solo Mitragliera e Cannone; ondata 3 energia; ondata 5
 munizioni e primo settore; ondata 7 manutenzione e usura; ondata 8 volanti e Antiaereo.

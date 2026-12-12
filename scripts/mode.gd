@@ -13,7 +13,7 @@ const NAMES := {
 const HINTS := {
 	INSPECT: "Clic su una struttura per vederne i dati",
 	BUILD: "Clic: piazza   ·   1-9: cambia struttura   ·   Clic destro/Esc: annulla",
-	LINK: "Clic: piazza un Traliccio   ·   Clic destro/Esc: annulla",
+	LINK: "Clic: piazza un Ripetitore   ·   Clic destro/Esc: annulla",
 	DEMOLISH: "Clic su una struttura per demolirla (rimborso indicato)",
 }
 

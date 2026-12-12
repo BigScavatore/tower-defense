@@ -5,9 +5,9 @@ const INCOME_KEYS := [&"taglie", &"miniere"]
 const EXPENSE_KEYS := [&"manutenzione", &"munizioni", &"trasporto", &"riparazioni"]
 const INVEST_KEYS := [&"costruzione", &"rimborsi", &"bonifiche"]
 const KEY_NAMES := {
-	&"taglie": "Taglie", &"miniere": "Miniere", &"manutenzione": "Manutenzione",
+	&"taglie": "Taglie", &"miniere": "Trivelle", &"manutenzione": "Manutenzione",
 	&"munizioni": "Munizioni", &"trasporto": "Trasporto", &"riparazioni": "Riparazioni",
-	&"costruzione": "Costruzioni", &"rimborsi": "Rimborsi demolizioni", &"bonifiche": "Pozze riempite",
+	&"costruzione": "Costruzioni", &"rimborsi": "Rimborsi demolizioni", &"bonifiche": "Ghiaccio spianato",
 }
 
 ## voce -> importo, per il periodo in corso (entrate positive, uscite negative).

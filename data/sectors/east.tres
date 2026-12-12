@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"east"
-display_name = "Rovine Est"
+display_name = "Asteroide Ferro"
 direction = "E"
-description = "Risorse discrete, nemici un po' più resistenti."
+description = "Cristalli discreti, demoni un po' più resistenti."
 rect = Rect2i(32, 12, 16, 12)
 path = PackedVector2Array(47, 14, 42, 14, 42, 21, 36, 21, 36, 19, 28, 19, 28, 18, 25, 18)
 ore = PackedVector2Array(39, 17, 45, 22)

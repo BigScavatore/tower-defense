@@ -52,6 +52,7 @@ func save_game() -> void:
 		"env": GameState.env,
 		"ponds": GameState.ponds.keys().map(func(c): return [c.x, c.y, GameState.ponds[c]["volume"], GameState.ponds[c]["filled"]]),
 		"consequences": Stats.consequences,
+		"cracks": map.cracks.keys().map(func(c): return [c.x, c.y]),
 		"stats": {"records": Stats.records, "ledger": Stats.ledger, "last_ledger": Stats.last_ledger,
 			"history": Stats.history, "heat": heat},
 	}
@@ -95,7 +96,8 @@ func load_game() -> bool:
 	GameState.pending_sector_choice = bool(data["pending_sector_choice"])
 	for sec in data.get("env", {}):
 		var e: Dictionary = data["env"][sec]
-		GameState.env[StringName(sec)] = {"aquifer": float(e["aquifer"]), "pollution": float(e["pollution"]), "flags": e.get("flags", {})}
+		GameState.env[StringName(sec)] = {"aquifer": float(e["aquifer"]), "pollution": float(e["pollution"]),
+			"stability": float(e.get("stability", 100.0)), "flags": e.get("flags", {})}
 	for p in data.get("ponds", []):
 		GameState.ponds[Vector2i(int(p[0]), int(p[1]))] = {"volume": float(p[2]), "filled": bool(p[3])}
 	for e in data.get("consequences", []):
@@ -104,6 +106,9 @@ func load_game() -> bool:
 		Stats.consequences.append(e)
 	Stats._next_cons = Stats.consequences.size() + 1
 	map.reset_sectors()
+	map.cracks.clear()
+	for c in data.get("cracks", []):
+		map.cracks[Vector2i(int(c[0]), int(c[1]))] = true
 	for x in data["open_sectors"]:
 		map.open_sectors[StringName(x[0])] = int(x[1])
 	map.repaint()

@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"03b_environment"
 wave = 3
 flag = &"environment"
-title = "Acqua e falda"
-text = "Generatori e Laser vanno raffreddati con l'acqua delle pozze vicine. Le pozze si ricaricano dalla falda: se la sfrutti troppo, o le riempi per far spazio, l'acqua finisce. Gli effetti arrivano dopo: li trovi in Panoramica, scheda Ambiente."
+title = "Ghiaccio e riserva"
+text = "Reattori, Fregate laser e Fonderie vanno raffreddati col ghiaccio dell'asteroide. Il ghiaccio si riforma dalla riserva del nucleo: se lo sfrutti troppo o lo spiani per far spazio, finisce. Gli effetti arrivano dopo: li trovi in Panoramica, scheda Ambiente."
