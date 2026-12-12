@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="StructureData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/structure_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"antiair"
+display_name = "Antiaereo"
+description = "Colpisce solo i nemici volanti. Usa munizioni leggere."
+category = 0
+unlock_flag = &"air"
+menu_order = 5
+cost = 60
+upkeep = 3
+energy_use = 1.0
+ammo_type = 1
+ammo_per_shot = 0.4
+ammo_capacity = 30.0
+fire_range = 4.5
+damage = 9.0
+fire_rate = 2.5
+targets_ground = false
+targets_air = true
+max_health = 100.0
+wear_per_shot = 0.05
+shape = 3
+palette_color = &"mid"
+sprite_name = "tower_antiair"

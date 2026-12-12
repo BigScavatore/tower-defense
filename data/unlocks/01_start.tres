@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UnlockStep" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unlock_step.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"01_start"
+wave = 1
+flag = &"start"
+title = "Ciao, comandante!"
+text = "I nemici seguono la vecchia strada scura fino alla Base. Costruisci Mitragliere e Cannoni [B] accanto al percorso, poi premi Avvia ondata."

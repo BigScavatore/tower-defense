@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="GameBalance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/game_balance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+start_money = 250.0
+base_max_health = 25
+base_cell = Vector2i(23, 17)
+start_flags = PackedStringArray("start", "heatmap")
+sector_choice_every = 5
+pylon_loss = 0.02
+refill_interval = 1.0
+transport_cost_per_tile = 0.03
+red_waves_for_shutdown = 2
+shutdown_fraction = 0.3
+demolish_refund = 0.5
+fill_pond_cost = 30.0
+pond_capacity = 100.0
+pond_recharge = 22.0
+fill_aquifer_loss = 20.0
+aquifer_regen = 2.0
+overdraw_aquifer_factor = 0.15
+cooling_radius = 4.0
+overheat_efficiency = 0.6
+pollution_decay = 1.0
+pond_filter = 1.5
+polluted_threshold = 30.0
+corrosion_wear = 6.0
+mutation_threshold = 50.0
+mutation_hp_per_point = 0.006
+repair_cost_factor = 0.6
+wear_threshold = 0.5
+contact_radius = 1.0

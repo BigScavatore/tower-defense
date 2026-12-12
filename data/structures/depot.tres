@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StructureData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/structure_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"depot"
+display_name = "Deposito"
+description = "Conserva munizioni e rifornisce ogni secondo le torri entro il suo raggio. Più la torre è lontana, più costa il trasporto."
+category = 1
+unlock_flag = &"ammo"
+menu_order = 13
+cost = 40
+upkeep = 2
+depot_capacity = 120.0
+depot_radius = 4.0
+max_health = 80.0
+shape = 6
+palette_color = &"soft"
+sprite_name = "building_depot"

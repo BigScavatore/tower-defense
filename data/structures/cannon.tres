@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StructureData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/structure_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cannon"
+display_name = "Cannone"
+description = "Lento ma potente, danno ad area. Usa munizioni pesanti: ottimo contro i Corazzati."
+category = 0
+unlock_flag = &"start"
+menu_order = 2
+cost = 70
+upkeep = 4
+energy_use = 2.0
+ammo_type = 2
+ammo_per_shot = 1.0
+ammo_capacity = 20.0
+fire_range = 3.5
+damage = 16.0
+fire_rate = 0.7
+splash_radius = 1.0
+targets_ground = true
+targets_air = false
+max_health = 100.0
+wear_per_shot = 0.15
+shape = 1
+palette_color = &"soft"
+sprite_name = "tower_cannon"

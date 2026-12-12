@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UnlockStep" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unlock_step.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"03_energy"
+wave = 3
+flag = &"energy"
+title = "Arriva l'energia"
+text = "Da ora le torri consumano energia: la Base ne produce poca. Costruisci Generatori e Tralicci [C] e guarda la rete col tasto E."

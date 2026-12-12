@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"armored"
+display_name = "Corazzato"
+description = "Lento e resistente. Riduce del 70% il danno delle munizioni leggere."
+max_health = 75.0
+speed = 0.9
+bounty = 12
+base_damage = 2
+light_ammo_reduction = 0.7
+structure_dps = 1.5
+palette_color = &"mid"
+sprite_name = "enemy_armored"

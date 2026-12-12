@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"basic"
+display_name = "Fante"
+description = "Nemico di tipo base, equilibrato."
+max_health = 30.0
+speed = 1.4
+bounty = 5
+base_damage = 1
+flying = false
+light_ammo_reduction = 0.0
+structure_dps = 0.8
+palette_color = &"white"
+sprite_name = "enemy_basic"

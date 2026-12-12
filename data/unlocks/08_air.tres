@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UnlockStep" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unlock_step.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"08_air"
+wave = 8
+flag = &"air"
+title = "Nemici volanti!"
+text = "I Volanti ignorano il percorso e puntano dritti alla Base. Solo l'Antiaereo può colpirli."

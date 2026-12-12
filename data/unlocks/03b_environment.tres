@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UnlockStep" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unlock_step.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"03b_environment"
+wave = 3
+flag = &"environment"
+title = "Acqua e falda"
+text = "Generatori e Laser vanno raffreddati con l'acqua delle pozze vicine. Le pozze si ricaricano dalla falda: se la sfrutti troppo, o le riempi per far spazio, l'acqua finisce. Gli effetti arrivano dopo: li trovi in Panoramica, scheda Ambiente."

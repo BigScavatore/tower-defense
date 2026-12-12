@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="UnlockStep" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unlock_step.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"07_wear"
+wave = 7
+flag = &"wear"
+title = "Manutenzione e usura"
+text = "Ogni struttura ora costa manutenzione a fine ondata e si usura sparando. Ripara quelle sotto il 50% e controlla i conti nella Panoramica [Tab]."

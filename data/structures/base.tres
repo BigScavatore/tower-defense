@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="StructureData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/structure_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"base"
+display_name = "Base"
+description = "Il cuore della colonia. Produce un po' di energia e di munizioni (deposito piccolo, raggio 4). Se la sua vita arriva a zero la partita finisce."
+category = 2
+cost = 0
+upkeep = 0
+energy_output = 6.0
+link_radius = 5.0
+depot_capacity = 60.0
+depot_radius = 4.0
+factory_rate = 1.5
+factory_cost_per_unit = 0.4
+max_health = 100.0
+shape = 9
+palette_color = &"light"
+sprite_name = "structure_base"
+size = Vector2i(2, 2)
