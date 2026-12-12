@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"mine"
-display_name = "Miniera"
-description = "Si costruisce solo su un giacimento. Produce reddito a fine ondata."
+display_name = "Trivella"
+description = "Si costruisce su un giacimento di cristalli: reddito a fine ondata. Libera detriti e rende instabile l'asteroide."
 category = 1
 unlock_flag = &"ammo"
 menu_order = 14

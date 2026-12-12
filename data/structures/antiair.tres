@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"antiair"
-display_name = "Antiaereo"
-description = "Colpisce solo i nemici volanti. Usa munizioni leggere."
+display_name = "Intercettore"
+description = "Caccia con lanciamissili: colpisce solo i demoni volanti. Munizioni leggere."
 category = 0
 unlock_flag = &"air"
 menu_order = 5

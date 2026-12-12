@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"machinegun"
-display_name = "Mitragliera"
-description = "Economica e veloce. Danno basso, usa munizioni leggere. Poco efficace sui Corazzati."
+display_name = "Caccia"
+description = "Piccolo caccia veloce: cadenza alta, danno basso, munizioni leggere. Poco efficace sui Corazzati."
 category = 0
 unlock_flag = &"start"
 menu_order = 1

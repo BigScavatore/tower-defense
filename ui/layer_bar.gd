@@ -3,8 +3,8 @@ extends HBoxContainer
 
 var _buttons: Dictionary = {}
 const LAYERS := [
-	["network", "Rete", "E", "Rete elettrica: collegamenti e torri senza energia.", &"energy"],
-	["supply", "Rifornimenti", "R", "Depositi, fabbriche e raggi di rifornimento.", &"ammo"],
+	["network", "Rete", "E", "Rete elettrica: collegamenti e navi senza energia.", &"energy"],
+	["supply", "Rifornimenti", "R", "Hangar, fonderie e raggi di rifornimento.", &"ammo"],
 	["heat", "Calore", "H", "Mappa di calore: dove passano, dove muoiono e dove sfondano i nemici.", &"heatmap"],
 ]
 

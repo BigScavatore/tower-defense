@@ -19,8 +19,8 @@ func _ready() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	add_child(col)
-	col.add_child(UITheme.title_label("SCEGLI IL SETTORE", 13, Palette.ACCENT))
-	var info := UITheme.label("Spazio e giacimenti in più, ma anche nemici. Passa col mouse su una scheda per vederla sulla mappa.", 13, Palette.SOFT)
+	col.add_child(UITheme.title_label("SCEGLI IL PROSSIMO ASTEROIDE", 13, Palette.ACCENT))
+	var info := UITheme.label("Spazio e cristalli in più, ma anche nuovi demoni. Passa col mouse su una scheda per vederlo sulla mappa.", 13, Palette.SOFT)
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD
 	col.add_child(info)
 	var sc := ScrollContainer.new()
@@ -61,13 +61,13 @@ func _card(o: Dictionary) -> Control:
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(nm)
 	head.add_child(UITheme.title_label(RISK_NAMES.get(r, "?"), 9, RISK_COLORS.get(r, Palette.WHITE)))
-	c.add_child(UITheme.label("Risorse: %d giacimenti di minerale" % o["ore"], 13, Palette.POWER))
-	var entry := "Ingresso nemici: bordo %s" % DIR_NAMES.get(o["direction"], o["direction"])
+	c.add_child(UITheme.label("Risorse: %d giacimenti di cristalli" % o["ore"], 13, Palette.POWER))
+	var entry := "Rotta dei demoni: da %s" % DIR_NAMES.get(o["direction"], o["direction"])
 	if o["supersedes"] != &"":
-		entry += " (sposta quello attuale, percorso più lungo)"
+		entry += " (sposta la rotta attuale, più lunga)"
 	else:
-		entry += " (un ingresso in più)"
-	entry += ", attivo dalla prossima ondata"
+		entry += " (una rotta in più)"
+	entry += ", attiva dalla prossima ondata"
 	var e := UITheme.label(entry, 13, Palette.BAD.lightened(0.2))
 	e.autowrap_mode = TextServer.AUTOWRAP_WORD
 	c.add_child(e)
@@ -77,9 +77,9 @@ func _card(o: Dictionary) -> Control:
 	rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(rl)
 	var b := Button.new()
-	b.text = "Apri"
+	b.text = "Vai"
 	b.focus_mode = Control.FOCUS_NONE
-	b.tooltip_text = "Apre il settore %s. Non si torna indietro." % o["name"]
+	b.tooltip_text = "Porta la flotta su %s. Non si torna indietro." % o["name"]
 	var id: StringName = o["id"]
 	b.pressed.connect(func(): EventBus.request_open_sector.emit(id))
 	row.add_child(b)

@@ -8,4 +8,4 @@ id = &"03_energy"
 wave = 3
 flag = &"energy"
 title = "Arriva l'energia"
-text = "Da ora le torri consumano energia: la Base ne produce poca. Costruisci Generatori e Tralicci [C] e guarda la rete col tasto E."
+text = "Da ora le navi consumano energia: la Stazione ne produce poca. Costruisci Reattori e Ripetitori [C] e guarda la rete col tasto E."

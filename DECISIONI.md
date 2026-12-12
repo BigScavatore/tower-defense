@@ -220,3 +220,37 @@ Obiettivo: come negli esperimenti di Dörner (Tanaland, Lohhausen), le decisioni
 - Le pozze si possono riempire fin dall'ondata 1, quando non servono ancora: è una tentazione
   voluta. Il raffreddamento si attiva con l'ondata 3 (insieme all'energia), l'inquinamento con
   le Miniere (ondata 5). L'ingegnera spiega entrambi.
+
+## Tema spaziale: costellazione di asteroidi
+- Ogni settore è un **asteroide** dalla sagoma irregolare (superellisse con bordo ondulato,
+  `GameMap._carve_asteroids`); le caselle fuori sono **spazio aperto**, non costruibile. Rotte,
+  cristalli, ghiaccio e Stazione restano sempre sull'asteroide. Dove la rotta attraversa il
+  vuoto è segnata da **boe luminose**.
+- Le **torri sono navicelle** sospese su una piattaforma d'attracco: Caccia (ex Mitragliera),
+  Cannoniera (Cannone), Fregata laser (Laser), Intercettore (Antiaereo), Nave stasi
+  (Rallentatore). Impianti: Stazione madre (Base), Reattore (Generatore), Ripetitore
+  (Traliccio), Fonderia (Fabbrica), Hangar munizioni (Deposito), Trivella (Miniera).
+  Gli `id` nei dati non cambiano: cambiano solo nomi, descrizioni e grafica.
+- I nemici restano demoni (strisciano sulla roccia e attraversano il vuoto); i Volanti sono
+  gargoyle.
+- Terra di nessuno: spazio profondo con pianeti ad anelli, asteroidi minori, satelliti,
+  comete e relitti.
+
+## Ambiente spaziale: tre variabili intrecciate (sostituisce acqua e inquinamento)
+Nel codice restano i nomi interni `ponds/water` (= ghiaccio), `aquifer` (= riserva del nucleo)
+e `pollution` (= detriti orbitali).
+- **Ghiaccio**: raffredda Reattori, Fregate laser e Fonderie (come prima l'acqua).
+  **Spianare** una lastra (30 soldi) la trasforma in piattaforma costruibile: riserva −20%,
+  stabilità −5%.
+- **Detriti orbitali** (effetto Kessler): li producono Trivelle (+6), Fonderie (+3) e ogni
+  demone distrutto (+0,1; **+0,5 se esploso dalla Cannoniera**). Ogni Fregata laser in
+  funzione ne vaporizza 2,5 a ondata. Oltre 40 si moltiplicano da soli (+8% a ondata, crescita
+  non lineare). Oltre 30 i micrometeoriti usurano tutte le strutture dell'asteroide; oltre 50
+  i demoni che arrivano da lì si corazzano con i rottami (più vita).
+- **Stabilità dell'asteroide**: ogni Trivella toglie 3 a ondata; senza trivelle risale di 1.
+  Sotto 60: **scosse** che danneggiano 2 strutture a caso a ondata. Sotto 30: si apre una
+  **frattura** permanente a ondata, che inghiotte ciò che c'è sopra.
+- Compromessi voluti: la Cannoniera (forte contro i Corazzati) sporca l'orbita; la Fregata
+  laser la pulisce ma consuma ghiaccio ed energia; le Trivelle danno soldi ma consumano
+  l'asteroide.
+- Tutto viene scritto nel **Registro delle conseguenze** con la catena delle cause.

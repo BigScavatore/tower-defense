@@ -3,7 +3,7 @@ extends PanelContainer
 ## Schede: Bilancio, Strutture, Logistica, Problemi.
 
 const LineChart := preload("res://ui/line_chart.gd")
-const COLS := ["Nome", "Settore", "Stato %", "Danno", "Uccisioni", "Costo/ucc.", "Inattività", "Manut./ondata"]
+const COLS := ["Nome", "Asteroide", "Stato %", "Danno", "Uccisioni", "Costo/ucc.", "Inattività", "Manut./ondata"]
 
 var _tabs: TabContainer
 var _balance_box: VBoxContainer
@@ -320,7 +320,7 @@ func _refresh_logistics() -> void:
 		for d in GameState.structures:
 			if d.data.is_depot():
 				var row := HBoxContainer.new()
-				var name: String = "Base" if d.data.category == StructureData.Category.BASE else Advisor.label(d)
+				var name: String = "Stazione" if d.data.category == StructureData.Category.BASE else Advisor.label(d)
 				var l := UITheme.label(name, 15)
 				l.custom_minimum_size.x = 200
 				row.add_child(l)
@@ -340,7 +340,7 @@ func _refresh_logistics() -> void:
 				var t: float = lw.get("time", {}).get(&"munizioni", 0.0) if not lw.is_empty() else 0.0
 				if t > 0.0:
 					any = true
-					var btn := _link_button("%s — %ds senza munizioni%s" % [Advisor.label(s), int(t), "" if s.in_depot_range else " (fuori dal raggio dei depositi)"], s)
+					var btn := _link_button("%s — %ds senza munizioni%s" % [Advisor.label(s), int(t), "" if s.in_depot_range else " (fuori dal raggio degli hangar)"], s)
 					b.add_child(btn)
 		if not any:
 			b.add_child(UITheme.label("Nessuna.", 15, Palette.GOOD))
@@ -400,7 +400,7 @@ func _refresh_environment() -> void:
 	UITheme.clear(b)
 	var bal := GameState.balance
 	var map: GameMap = GameState.world.map
-	b.add_child(UITheme.title_label("AMBIENTE DEI SETTORI APERTI", 11, Palette.ACCENT))
+	b.add_child(UITheme.title_label("AMBIENTE DEGLI ASTEROIDI RAGGIUNTI", 11, Palette.ACCENT))
 	for id in map.open_sectors:
 		var e: Dictionary = GameState.env.get(id, {})
 		if e.is_empty():
@@ -420,16 +420,25 @@ func _refresh_environment() -> void:
 				full += 1
 		b.add_child(UITheme.label(map.sectors[id].display_name, 16, Palette.WHITE))
 		var aq: float = e["aquifer"]
-		_bar_row(b, "Falda", aq, 100, "%d%%%s" % [int(aq), "  ▼ bassa" if aq < 40 else ""], aq < 40)
+		_bar_row(b, "Riserva ghiaccio", aq, 100, "%d%%%s" % [int(aq), "  ▼ bassa" if aq < 40 else ""], aq < 40)
 		var pol: float = e["pollution"]
 		var mut := Rules.mutation_bonus(id)
 		var note := "%d" % int(pol)
 		if pol >= bal.polluted_threshold:
-			note += "  ! acqua inquinata"
+			note += "  ! micrometeoriti"
+		if pol >= bal.kessler_threshold:
+			note += "  !! effetto Kessler"
 		if mut > 0.0:
-			note += "  !! demoni mutati +%d%% vita" % int(mut * 100)
-		_bar_row(b, "Inquinamento", pol, 100, note, pol >= bal.polluted_threshold)
-		b.add_child(UITheme.label("Pozze: %d con acqua · %d secche · %d riempite" % [full, low, filled], 14, Palette.SOFT))
+			note += "  !! demoni corazzati +%d%% vita" % int(mut * 100)
+		_bar_row(b, "Detriti orbitali", pol, 100, note, pol >= bal.polluted_threshold)
+		var stab: float = e.get("stability", 100.0)
+		var snote := "%d%%" % int(stab)
+		if stab < bal.fracture_threshold:
+			snote += "  !! fratture"
+		elif stab < bal.tremor_threshold:
+			snote += "  ! scosse"
+		_bar_row(b, "Stabilità", stab, 100, snote, stab < bal.tremor_threshold)
+		b.add_child(UITheme.label("Ghiaccio: %d lastre · %d esaurite · %d spianate" % [full, low, filled], 14, Palette.SOFT))
 	var hot := GameState.structures.filter(func(s): return s.cooling_factor() < 1.0)
 	if not hot.is_empty():
 		b.add_child(UITheme.label("Surriscaldate: " + ", ".join(hot.map(func(s): return Advisor.label(s))), 15, Palette.BAD))
@@ -449,4 +458,4 @@ func _refresh_environment() -> void:
 		b.add_child(UITheme.label("Ancora nessun effetto. Le scelte di oggi si vedranno più avanti.", 15, Palette.SOFT))
 	var decisions := Stats.consequences.filter(func(e): return e["kind"] == "decision" and e["cat"] == "fill")
 	if not decisions.is_empty():
-		b.add_child(UITheme.label("Pozze riempite finora: %d" % decisions.size(), 14, Palette.WARN))
+		b.add_child(UITheme.label("Lastre di ghiaccio spianate finora: %d" % decisions.size(), 14, Palette.WARN))

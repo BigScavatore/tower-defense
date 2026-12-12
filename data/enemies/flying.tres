@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"flying"
 display_name = "Volante"
-description = "Ignora il percorso e vola dritto verso la Base. Solo l'Antiaereo lo colpisce."
+description = "Gargoyle alato: attraversa il vuoto dritto verso la Stazione. Solo l'Intercettore lo colpisce."
 max_health = 18.0
 speed = 1.5
 bounty = 7

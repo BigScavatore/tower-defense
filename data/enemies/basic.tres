@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"basic"
 display_name = "Fante"
-description = "Nemico di tipo base, equilibrato."
+description = "Diavoletto che striscia sulla roccia degli asteroidi. Equilibrato."
 max_health = 30.0
 speed = 1.4
 bounty = 5

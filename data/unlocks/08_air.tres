@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"08_air"
 wave = 8
 flag = &"air"
-title = "Nemici volanti!"
-text = "I Volanti ignorano il percorso e puntano dritti alla Base. Solo l'Antiaereo può colpirli."
+title = "Demoni volanti!"
+text = "I gargoyle attraversano il vuoto dritti verso la Stazione. Solo l'Intercettore può colpirli."

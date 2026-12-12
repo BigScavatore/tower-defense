@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"depot"
-display_name = "Deposito"
-description = "Conserva munizioni e rifornisce ogni secondo le torri entro il suo raggio. Più la torre è lontana, più costa il trasporto."
+display_name = "Hangar munizioni"
+description = "Conserva munizioni e rifornisce ogni secondo le navi nel raggio. Più la nave è lontana, più costa il trasporto."
 category = 1
 unlock_flag = &"ammo"
 menu_order = 13

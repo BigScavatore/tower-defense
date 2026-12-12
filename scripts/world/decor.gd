@@ -24,7 +24,7 @@ func _place() -> void:
 			for d in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
 				if map.sector_of(c + d) != &"":
 					free = false
-			if free and rng.randf() < 0.45:
+			if free and rng.randf() < 0.3:
 				var kind: String = Art.DECOR_KINDS[rng.randi() % Art.DECOR_KINDS.size()]
 				var jitter := Vector2(rng.randf_range(-16, 16), rng.randf_range(-16, 16))
 				_items.append([kind, Vector2(c * GameMap.TILE) + jitter, rng.randf() < 0.5])

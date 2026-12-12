@@ -122,9 +122,9 @@ func _refresh() -> void:
 		_row("Produce", "%s energia" % StructureInfo._n(d.energy_output * s.efficiency()))
 	if GameState.is_unlocked(&"ammo") and d.uses_ammo():
 		_row("Munizioni", "%d / %d" % [int(s.ammo), int(d.ammo_capacity)], Palette.GOOD if s.ammo >= d.ammo_per_shot else Palette.BAD)
-		_row("Deposito vicino", "sì" if s.in_depot_range else "NO", Palette.GOOD if s.in_depot_range else Palette.BAD)
+		_row("Hangar vicino", "sì" if s.in_depot_range else "NO", Palette.GOOD if s.in_depot_range else Palette.BAD)
 	if GameState.is_unlocked(&"ammo") and d.is_depot():
-		_row("Scorta deposito", "%d / %d" % [int(s.stock), int(d.depot_capacity)])
+		_row("Scorta hangar", "%d / %d" % [int(s.stock), int(d.depot_capacity)])
 	if GameState.is_unlocked(&"ammo") and d.is_factory():
 		_row("Produzione", "%s / s" % StructureInfo._n(d.factory_rate))
 	if d.income_per_wave > 0:

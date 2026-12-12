@@ -5,8 +5,8 @@
 [resource]
 script = ExtResource("1")
 id = &"generator"
-display_name = "Generatore"
-description = "Produce energia per le strutture collegate alla sua rete."
+display_name = "Reattore"
+description = "Produce energia per le strutture collegate. Va raffreddato col ghiaccio."
 category = 1
 unlock_flag = &"energy"
 menu_order = 10

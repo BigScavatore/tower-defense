@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"west"
-display_name = "Canyon Ovest"
+display_name = "Asteroide Cenere"
 direction = "O"
-description = "Allunga il percorso attuale: l'ingresso ovest si sposta più lontano dalla Base."
+description = "Allunga la rotta attuale: l'ingresso ovest si sposta più lontano dalla Stazione."
 rect = Rect2i(0, 12, 16, 12)
 path = PackedVector2Array(0, 20, 6, 20, 6, 14, 11, 14, 11, 13, 18, 13, 18, 21, 21, 21, 21, 17, 22, 17)
 ore = PackedVector2Array(3, 16, 9, 18)

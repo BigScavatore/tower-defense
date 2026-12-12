@@ -24,7 +24,7 @@ func _ready() -> void:
 	col.add_child(row)
 	_mode_buttons[Mode.BUILD] = _big(row, "Costruisci", "B", "Scegli una struttura e piazzala sulla mappa. Vedrai costo, raggio e collegamenti prima di confermare.",
 		func(): EventBus.request_mode.emit(Mode.BUILD, null), _icon_build())
-	_mode_buttons[Mode.LINK] = _big(row, "Rete", "C", "Piazza tralicci per estendere la rete elettrica. Mostra la rete.",
+	_mode_buttons[Mode.LINK] = _big(row, "Rete", "C", "Piazza ripetitori per estendere la rete elettrica. Mostra la rete.",
 		func(): EventBus.request_mode.emit(Mode.LINK, null), Art.icon("energy"))
 	_mode_buttons[Mode.INSPECT] = _big(row, "Ispeziona", "I", "Clic su una struttura per vederne statistiche e azioni.",
 		func(): EventBus.request_mode.emit(Mode.INSPECT, null), Art.icon("wrench"))
@@ -118,7 +118,7 @@ func _refresh() -> void:
 	var prep := GameState.phase == GameState.Phase.PREP
 	_start.visible = prep
 	_start.disabled = not GameState.can_start_wave()
-	_start.tooltip_text = "Prima scegli il settore da aprire." if GameState.pending_sector_choice else "Fa partire la prossima ondata. Prima di farlo puoi costruire senza limiti di tempo."
+	_start.tooltip_text = "Prima scegli il prossimo asteroide." if GameState.pending_sector_choice else "Fa partire la prossima ondata. Prima di farlo puoi costruire senza limiti di tempo."
 	_wave_box.visible = GameState.phase == GameState.Phase.WAVE
 	_pause.text = "Riprendi [Spazio]" if get_tree().paused else "Pausa [Spazio]"
 
@@ -126,5 +126,5 @@ func _refresh() -> void:
 func _process(_d: float) -> void:
 	var energy := GameState.is_unlocked(&"energy")
 	_mode_buttons[Mode.LINK].disabled = not energy
-	_mode_buttons[Mode.LINK].tooltip_text = "Piazza tralicci per estendere la rete elettrica." if energy else "Si sblocca quando compare l'energia."
+	_mode_buttons[Mode.LINK].tooltip_text = "Piazza ripetitori per estendere la rete elettrica." if energy else "Si sblocca quando compare l'energia."
 	_start.disabled = not GameState.can_start_wave()

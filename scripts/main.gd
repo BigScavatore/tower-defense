@@ -225,8 +225,8 @@ func _process(_delta: float) -> void:
 					info = [[hover.data.display_name, Palette.WHITE]]
 				elif world.map.is_pond(c):
 					var pd: Dictionary = GameState.ponds.get(c, {})
-					info = [["Pozza d'acqua — %d / %d" % [int(pd.get("volume", 0)), int(GameState.balance.pond_capacity)], Palette.WHITE],
-						["Clic per i dettagli e per riempirla", Palette.SOFT]]
+					info = [["Lastra di ghiaccio — %d / %d" % [int(pd.get("volume", 0)), int(GameState.balance.pond_capacity)], Palette.WHITE],
+						["Clic per i dettagli e per spianarla", Palette.SOFT]]
 	preview.set_state(st)
 	if info != _last_info:
 		_last_info = info
@@ -277,9 +277,9 @@ func _build_info(d: StructureData, c: Vector2i, st: Dictionary) -> Array:
 			if r["depot"]:
 				st["depot_line"] = {"to": r["depot"].center(), "ok": r["in_range"]}
 			if r["in_range"]:
-				lines.append(["Nel raggio di un deposito: sì (trasporto %.2f a munizione)" % (r["dist_tiles"] * GameState.balance.transport_cost_per_tile), Palette.GOOD])
+				lines.append(["Nel raggio di un hangar: sì (trasporto %.2f a munizione)" % (r["dist_tiles"] * GameState.balance.transport_cost_per_tile), Palette.GOOD])
 			else:
-				lines.append(["Nel raggio di un deposito: NO", Palette.BAD])
+				lines.append(["Nel raggio di un hangar: NO", Palette.BAD])
 		if d.is_depot():
 			var fac := 0
 			var towers := 0
@@ -288,22 +288,22 @@ func _build_info(d: StructureData, c: Vector2i, st: Dictionary) -> Array:
 					fac += 1
 				if s.data.uses_ammo() and center.distance_to(s.center()) <= d.depot_radius * GameMap.TILE:
 					towers += 1
-			lines.append(["Fabbriche che lo riforniscono: %d" % fac, Palette.GOOD if fac > 0 else Palette.BAD])
-			lines.append(["Torri servite: %d" % towers, Palette.SOFT])
+			lines.append(["Fonderie che lo riforniscono: %d" % fac, Palette.GOOD if fac > 0 else Palette.BAD])
+			lines.append(["Navi servite: %d" % towers, Palette.SOFT])
 		if d.is_factory():
 			var deps := 0
 			for s in Logistics.depots():
 				if s.data.category != StructureData.Category.BASE and center.distance_to(s.center()) <= d.factory_radius * GameMap.TILE:
 					deps += 1
-			lines.append(["Depositi raggiungibili: %d" % deps, Palette.GOOD if deps > 0 else Palette.BAD])
+			lines.append(["Hangar raggiungibili: %d" % deps, Palette.GOOD if deps > 0 else Palette.BAD])
 	if d.water_use > 0.0 and GameState.is_unlocked(&"environment"):
 		var pond = env_system.pond_for(center, d.water_use)
 		if pond != null:
 			st["water_line"] = {"to": world.map.cell_to_world(pond), "ok": true}
-			lines.append(["Raffreddamento: pozza nel raggio (consuma %d acqua a ondata)" % int(d.water_use), Palette.GOOD])
-			lines.append(["A lungo termine: svuota la pozza; troppo consumo abbassa la falda", Palette.SOFT])
+			lines.append(["Raffreddamento: ghiaccio nel raggio (consuma %d a ondata)" % int(d.water_use), Palette.GOOD])
+			lines.append(["A lungo termine: esaurisce il ghiaccio; troppo consumo svuota la riserva", Palette.SOFT])
 		else:
-			lines.append(["Raffreddamento: NESSUNA pozza con acqua → rendimento −%d%%" % int((1.0 - GameState.balance.overheat_efficiency) * 100), Palette.BAD])
+			lines.append(["Raffreddamento: NESSUN ghiaccio nel raggio → rendimento −%d%%" % int((1.0 - GameState.balance.overheat_efficiency) * 100), Palette.BAD])
 	if d.pollution > 0.0:
-		lines.append(["A lungo termine: inquina il settore (+%d a ondata)" % int(d.pollution), Palette.WARN])
+		lines.append(["A lungo termine: detriti in orbita (+%d a ondata)" % int(d.pollution), Palette.WARN])
 	return lines

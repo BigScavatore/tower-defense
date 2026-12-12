@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"center"
-display_name = "Settore Centrale"
+display_name = "Asteroide Madre"
 direction = ""
-description = "La zona della Base."
+description = "L'asteroide della Stazione."
 rect = Rect2i(16, 12, 16, 12)
 path = PackedVector2Array(16, 13, 18, 13, 18, 21, 21, 21, 21, 17, 22, 17)
 ore = PackedVector2Array(29, 14, 17, 17)

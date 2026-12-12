@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 id = &"south"
-display_name = "Paludi Sud"
+display_name = "Asteroide Brina"
 direction = "S"
-description = "Poche risorse, nemici normali. Una scelta prudente."
+description = "Pochi cristalli, demoni normali. Una scelta prudente."
 rect = Rect2i(16, 24, 16, 12)
 path = PackedVector2Array(20, 35, 20, 30, 28, 30, 28, 26, 25, 26, 25, 20, 24, 20, 24, 19)
 ore = PackedVector2Array(23, 33)

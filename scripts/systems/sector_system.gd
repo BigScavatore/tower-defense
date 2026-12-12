@@ -35,5 +35,5 @@ func open_sector(id: StringName) -> void:
 	GameState.pending_sector_choice = false
 	EventBus.sector_opened.emit(id)
 	var s: SectorData = GameState.world.map.sectors[id]
-	EventBus.engineer_says.emit("Settore aperto: " + s.display_name,
-		"Prepara le difese: dalla prossima ondata i nemici entreranno anche dal riquadro tratteggiato lampeggiante.")
+	EventBus.engineer_says.emit("Nuovo asteroide: " + s.display_name,
+		"Prepara le difese: dalla prossima ondata i demoni arriveranno anche dal riquadro tratteggiato lampeggiante.")

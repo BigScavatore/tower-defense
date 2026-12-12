@@ -42,7 +42,7 @@ func _refresh() -> void:
 		"network":
 			_box.add_child(UITheme.title_label("RETE ELETTRICA", 10, Palette.POWER))
 			if _networks.is_empty():
-				_line("Nessuna rete. Costruisci un Generatore.", Palette.BAD)
+				_line("Nessuna rete. Costruisci un Reattore.", Palette.BAD)
 			for net in _networks:
 				var col := Palette.GOOD if net["ratio"] >= 0.999 else (Palette.ACCENT if net["ratio"] >= 0.6 else Palette.BAD)
 				_line("Rete %d: prodotta %d / richiesta %d  →  cadenza %d%%" % [net["id"], int(round(net["produced"])),
@@ -60,12 +60,12 @@ func _refresh() -> void:
 			for d in GameState.structures:
 				if d.data.is_depot():
 					any = true
-					var name: String = "Base" if d.data.category == StructureData.Category.BASE else "Deposito #%d" % d.uid
+					var name: String = "Stazione" if d.data.category == StructureData.Category.BASE else "Hangar #%d" % d.uid
 					var pct: float = d.stock / d.data.depot_capacity
 					_line("%s: %d / %d" % [name, int(d.stock), int(d.data.depot_capacity)],
 						Palette.GOOD if pct > 0.3 else (Palette.ACCENT if pct > 0.05 else Palette.BAD))
 			if not any:
-				_line("Nessun deposito.", Palette.BAD)
+				_line("Nessun hangar.", Palette.BAD)
 			var out := 0
 			var empty := 0
 			for s in GameState.structures:
@@ -75,15 +75,15 @@ func _refresh() -> void:
 					elif s.ammo < s.data.ammo_per_shot:
 						empty += 1
 			if out > 0:
-				_line("%d torri fuori dal raggio di un deposito (X)" % out, Palette.BAD)
+				_line("%d navi fuori dal raggio di un hangar (X)" % out, Palette.BAD)
 			if empty > 0:
-				_line("%d torri senza munizioni (tratteggio)" % empty, Palette.WARN)
-			_line("Linea doppia: fabbrica → deposito · linea sottile: deposito → torre", Palette.SOFT)
+				_line("%d navi senza munizioni (tratteggio)" % empty, Palette.WARN)
+			_line("Linea doppia: fonderia → hangar · linea sottile: hangar → nave", Palette.SOFT)
 		"heat_pass", "heat_death", "heat_breach":
 			_box.add_child(UITheme.title_label("MAPPA DI CALORE", 10, Palette.WARN))
 			var names := {"heat_pass": ["Passaggi", "dove i nemici passano più tempo", Palette.ACCENT],
 				"heat_death": ["Uccisioni", "dove i nemici muoiono", Palette.BAD],
-				"heat_breach": ["Sfondamenti", "il percorso dei nemici che hanno raggiunto la Base", Palette.AIR]}
+				"heat_breach": ["Sfondamenti", "la rotta dei demoni che hanno raggiunto la Stazione", Palette.AIR]}
 			for k in ["heat_pass", "heat_death", "heat_breach"]:
 				var cur: bool = k == layer
 				_line(("▶ " if cur else "   ") + "%s: %s" % [names[k][0], names[k][1]], names[k][2] if cur else Palette.MID)

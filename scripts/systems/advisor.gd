@@ -14,7 +14,7 @@ static func problems(networks: Array) -> Array:
 	var out: Array = []
 	if GameState.money < 0.0:
 		out.append({"text": "Soldi in rosso (%d): dopo %d ondate in rosso alcune strutture si fermano." % [int(GameState.money), GameState.balance.red_waves_for_shutdown],
-			"action": "Demolisci le strutture con il costo per uccisione peggiore o costruisci Miniere.", "severity": 2, "structure": null})
+			"action": "Demolisci le strutture con il costo per uccisione peggiore o costruisci Trivelle.", "severity": 2, "structure": null})
 	for s in GameState.structures:
 		if s.data.category == StructureData.Category.BASE:
 			continue
@@ -33,18 +33,18 @@ static func problems(networks: Array) -> Array:
 				match idle[1]:
 					&"munizioni":
 						if not s.in_depot_range:
-							out.append({"text": "%s inattivo il %d%% del tempo: niente munizioni (fuori dal raggio di un deposito)." % [name, pct],
-								"action": "Costruisci un Deposito entro 4 caselle.", "severity": 2, "structure": s})
+							out.append({"text": "%s inattivo il %d%% del tempo: niente munizioni (fuori dal raggio di un hangar)." % [name, pct],
+								"action": "Costruisci un Hangar entro 4 caselle.", "severity": 2, "structure": s})
 						else:
-							out.append({"text": "%s inattivo il %d%% del tempo: niente munizioni (deposito vuoto)." % [name, pct],
-								"action": "Aggiungi una Fabbrica vicino al deposito.", "severity": 2, "structure": s})
+							out.append({"text": "%s inattivo il %d%% del tempo: niente munizioni (hangar vuoto)." % [name, pct],
+								"action": "Aggiungi una Fonderia vicino all'hangar.", "severity": 2, "structure": s})
 					&"energia":
 						if not s.powered:
 							out.append({"text": "%s inattivo il %d%% del tempo: niente energia (non collegato)." % [name, pct],
-								"action": "Costruisci un Traliccio o un Generatore vicino.", "severity": 2, "structure": s})
+								"action": "Costruisci un Ripetitore o un Reattore vicino.", "severity": 2, "structure": s})
 						else:
 							out.append({"text": "%s inattivo il %d%% del tempo: energia insufficiente." % [name, pct],
-								"action": "Aggiungi un Generatore alla sua rete.", "severity": 1, "structure": s})
+								"action": "Aggiungi un Reattore alla sua rete.", "severity": 1, "structure": s})
 					&"bersagli":
 						out.append({"text": "%s inattivo il %d%% del tempo: niente bersagli nel raggio." % [name, pct],
 							"action": "Spostalo più vicino al percorso (Demolisci e ricostruisci).", "severity": 0, "structure": s})
@@ -52,24 +52,24 @@ static func problems(networks: Array) -> Array:
 						out.append({"text": "%s fermo il %d%% del tempo." % [name, pct],
 							"action": "Ripara o rimetti in positivo il bilancio.", "severity": 1, "structure": s})
 		if s.cooling_factor() < 1.0:
-			out.append({"text": "%s surriscaldato: nessuna pozza con acqua entro %s caselle." % [name, StructureInfo._n(GameState.balance.cooling_radius)],
-				"action": "Spostalo vicino a una pozza piena, o lascia riposare le pozze (la falda le ricarica).", "severity": 2, "structure": s})
+			out.append({"text": "%s surriscaldato: nessun ghiaccio entro %s caselle." % [name, StructureInfo._n(GameState.balance.cooling_radius)],
+				"action": "Spostalo vicino a una lastra di ghiaccio, o lascia riposare il ghiaccio (la riserva lo riforma).", "severity": 2, "structure": s})
 		if GameState.is_unlocked(&"energy") and s.data.energy_use > 0.0 and s.is_working() and not s.powered and not s.data.is_tower():
-			out.append({"text": "%s non collegata alla rete elettrica." % name, "action": "Costruisci un Traliccio vicino.", "severity": 2, "structure": s})
+			out.append({"text": "%s non collegata alla rete elettrica." % name, "action": "Costruisci un Ripetitore vicino.", "severity": 2, "structure": s})
 		if GameState.is_unlocked(&"ammo") and s.data.is_factory():
 			var n := 0
 			for d in Logistics.depots():
 				if d.data.category != StructureData.Category.BASE and s.center().distance_to(d.center()) <= s.data.factory_radius * GameMap.TILE:
 					n += 1
 			if n == 0:
-				out.append({"text": "%s non ha depositi nel raggio: non produce." % name, "action": "Costruisci un Deposito entro %s caselle." % StructureInfo._n(s.data.factory_radius), "severity": 2, "structure": s})
+				out.append({"text": "%s non ha hangar nel raggio: non produce." % name, "action": "Costruisci un Hangar entro %s caselle." % StructureInfo._n(s.data.factory_radius), "severity": 2, "structure": s})
 		if GameState.is_unlocked(&"ammo") and s.data.is_depot() and s.stock < 1.0 and GameState.wave > 1:
-			out.append({"text": "%s vuoto." % name, "action": "Avvicina una Fabbrica o aggiungine una.", "severity": 1, "structure": s})
+			out.append({"text": "%s vuoto." % name, "action": "Avvicina una Fonderia o aggiungine una.", "severity": 1, "structure": s})
 	if GameState.is_unlocked(&"energy"):
 		for net in networks:
 			if net["ratio"] < 0.999 and not net["consumers"].is_empty():
-				out.append({"text": "Rete %d al %d%%: tutte le sue torri sparano più lentamente." % [net["id"], int(net["ratio"] * 100)],
-					"action": "Aggiungi un Generatore (manca %d energia)." % int(ceil(net["required"] - net["produced"])),
+				out.append({"text": "Rete %d al %d%%: tutte le sue navi sparano più lentamente." % [net["id"], int(net["ratio"] * 100)],
+					"action": "Aggiungi un Reattore (manca %d energia)." % int(ceil(net["required"] - net["produced"])),
 					"severity": 1, "structure": net["consumers"][0]})
 	if GameState.is_unlocked(&"environment"):
 		for sec in GameState.world.map.open_sectors:
@@ -78,11 +78,16 @@ static func problems(networks: Array) -> Array:
 				continue
 			var nm: String = GameState.world.map.sectors[sec].display_name
 			if e["aquifer"] < 40.0:
-				out.append({"text": "Falda di %s al %d%%: le pozze si ricaricano piano." % [nm, int(e["aquifer"])],
-					"action": "Riduci i consumi d'acqua del settore e non riempire altre pozze.", "severity": 1, "structure": null})
-			if e["pollution"] >= GameState.balance.polluted_threshold * 0.7:
-				out.append({"text": "Inquinamento di %s a %d (acqua inquinata a %d, mutazioni a %d)." % [nm, int(e["pollution"]),
-					int(GameState.balance.polluted_threshold), int(GameState.balance.mutation_threshold)],
-					"action": "Meno Miniere e Fabbriche nel settore; le pozze piene filtrano l'inquinamento.", "severity": 1, "structure": null})
+				out.append({"text": "Riserva di ghiaccio di %s al %d%%: il ghiaccio si riforma piano." % [nm, int(e["aquifer"])],
+					"action": "Consuma meno ghiaccio su questo asteroide e non spianare altre lastre.", "severity": 1, "structure": null})
+			var b := GameState.balance
+			if e["pollution"] >= b.polluted_threshold * 0.7:
+				out.append({"text": "Detriti attorno a %s: %d (micrometeoriti a %d, corazze dei demoni a %d, effetto Kessler a %d)." % [nm, int(e["pollution"]),
+					int(b.polluted_threshold), int(b.mutation_threshold), int(b.kessler_threshold)],
+					"action": "Una Fregata laser ripulisce l'orbita; meno Trivelle, Fonderie e Cannoniere.", "severity": 1, "structure": null})
+			if e.get("stability", 100.0) < b.tremor_threshold + 10.0:
+				out.append({"text": "Stabilità di %s al %d%% (scosse sotto %d, fratture sotto %d)." % [nm, int(e.get("stability", 100.0)),
+					int(b.tremor_threshold), int(b.fracture_threshold)],
+					"action": "Ferma o demolisci qualche Trivella: l'asteroide si assesta da solo.", "severity": 2 if e.get("stability", 100.0) < b.tremor_threshold else 1, "structure": null})
 	out.sort_custom(func(a, b): return a["severity"] > b["severity"])
 	return out

@@ -33,108 +33,136 @@ def barrel(c, x, y0, y1, w=6):
     c.rect(x + 1, y0, w - 2, 1, 'k')
 
 
-# --- torri ----------------------------------------------------------------------------------
+# --- torri: navicelle viste dall'alto, sospese su una piattaforma d'attracco -----------------
+def pad(c, y=52):
+    """Piattaforma d'attracco esagonale con luci e ombra della nave sospesa."""
+    c.poly([(14, y), (50, y), (58, y + 5), (50, y + 10), (14, y + 10), (6, y + 5)], 'd')
+    c.line(14, y, 49, y, 'l')
+    for x in (10, 32, 54):
+        c.px(x, y + 5, 'w')
+    c.ellipse(32, y + 5, 14, 3, 'k')
+
+
+def thrusters(c, xs, y):
+    for x in xs:
+        c.rect(x - 2, y, 5, 3, 'd')
+        c.px(x, y + 3, 'w'); c.px(x, y + 4, 'l'); c.px(x - 1, y + 4, 'l'); c.px(x + 1, y + 4, 'l')
+
+
 def machinegun():
+    """Caccia: piccolo caccia a delta con due mitragliatrici sulle ali."""
     c = Canvas(T, T)
-    barrel(c, 21, 2, 28)
-    barrel(c, 37, 2, 28)
-    sphere(c, 32, 30, 17, 12, 'l')
-    c.ellipse(32, 31, 9, 3.5, 'k'); c.ellipse(31, 30.5, 6, 1.5, 'd')
-    c.px(27, 30, 'w'); c.px(28, 30, 'w')
-    rivets(c, [(19, 30), (45, 30), (32, 39)])
-    sandbags(c, 42)
+    pad(c)
+    # ali a delta
+    c.poly([(32, 14), (56, 38), (54, 44), (34, 40), (30, 40), (10, 44), (8, 38)], 'd')
+    c.poly([(32, 14), (8, 38), (10, 44), (30, 40)], 'l')
+    c.line(12, 40, 28, 38, 'd'); c.line(36, 38, 52, 40, 'd')
+    # mitragliatrici sulle punte delle ali
+    for x in (10, 53):
+        cyl_v(c, x - 1, 20, 3, 20, 'l'); c.px(x, 19, 'k')
+    # fusoliera
+    c.poly([(32, 2), (38, 18), (38, 42), (26, 42), (26, 18)], 'l')
+    c.poly([(32, 2), (38, 18), (38, 42), (32, 42)], 'd')
+    c.poly([(32, 2), (38, 18), (38, 42), (32, 42)], 'd', 'l')
+    # abitacolo
+    c.ellipse(32, 20, 3.5, 6, 'k'); c.ellipse(31, 18, 1.5, 3, 'w')
+    rivets(c, [(29, 32), (35, 32)])
+    thrusters(c, (29, 35), 42)
     c.outline()
     return c
 
 
 def cannon():
+    """Cannoniera: nave tozza e corazzata con un grosso cannone a prua."""
     c = Canvas(T, T)
-    cyl_v(c, 25, 6, 14, 24, 'l')
-    for yy in (12, 19):
-        c.rect(24, yy, 16, 3, 'd'); c.line(24, yy, 39, yy, 'l')
-    box(c, 21, 1, 22, 7, 'l'); c.rect(25, 2, 14, 2, 'k')
-    sphere(c, 32, 36, 21, 15, 'l')
-    c.poly([(14, 36), (22, 26), (26, 38)], 'd')
-    c.poly([(50, 36), (42, 26), (38, 38)], 'd')
-    c.ellipse(32, 38, 10, 3.5, 'k'); c.ellipse(31, 37.5, 7, 1.5, 'd')
-    rivets(c, [(17, 38), (47, 38), (24, 46), (40, 46)])
-    c.rect(10, 50, 44, 8, 'd'); c.line(10, 50, 53, 50, 'l')
-    box(c, 6, 54, 52, 6, 'l')
-    rivets(c, [(12, 57), (32, 57), (52, 57)])
+    pad(c)
+    # scafo
+    box(c, 14, 16, 36, 30, 'l')
+    c.poly([(14, 16), (20, 10), (44, 10), (50, 16)], 'l')
+    c.poly([(20, 10), (44, 10), (42, 12), (22, 12)], 'w')
+    # piastre corazzate laterali
+    for x in (8, 50):
+        box(c, x, 20, 6, 22, 'd')
+        rivets(c, [(x + 3, 24), (x + 3, 36)])
+    # cannone
+    cyl_v(c, 27, 0, 10, 16, 'l')
+    c.rect(26, 0, 12, 3, 'd'); c.rect(28, 1, 8, 1, 'k')
+    c.rect(26, 8, 12, 2, 'd')
+    # torretta
+    sphere(c, 32, 26, 9, 7, 'l')
+    c.ellipse(32, 27, 4, 2, 'k')
+    c.line(18, 40, 46, 40, 'd')
+    thrusters(c, (20, 32, 44), 46)
     c.outline()
     return c
 
 
 def laser():
+    """Fregata laser: nave affusolata con un cristallo focalizzatore a prua."""
     c = Canvas(T, T)
-    # anello runico a terra
-    for a in range(0, 360, 3):
-        x = 32 + math.cos(math.radians(a)) * 27; y = 55 + math.sin(math.radians(a)) * 6.5
-        c.px(x, y, 'w' if a % 30 < 15 else 'l')
-    for a in range(0, 360, 40):
-        x = 32 + math.cos(math.radians(a)) * 22; y = 55 + math.sin(math.radians(a)) * 4.5
-        c.px(x, y, 'w'); c.px(x + 1, y - 1, 'w')
-    # treppiede
-    for fx, fy in ((10, 60), (54, 60), (32, 62)):
-        c.line(32, 42, fx, fy, 'k', 4); c.line(32, 42, fx, fy, 'd', 2)
-    sphere(c, 32, 42, 7, 5, 'd')
+    pad(c)
+    # pinne
+    c.poly([(26, 26), (12, 44), (16, 46), (28, 38)], 'd')
+    c.poly([(38, 26), (52, 44), (48, 46), (36, 38)], 'd')
+    c.line(14, 44, 26, 28, 'l')
+    # scafo lungo
+    c.poly([(32, 12), (37, 20), (37, 46), (27, 46), (27, 20)], 'l')
+    c.poly([(32, 12), (37, 20), (37, 46), (32, 46)], 'd', 'l')
+    for y in (26, 32, 38):
+        c.line(28, y, 36, y, 'd')
     # cristallo focalizzatore
-    top, bot = (32, 1), (32, 37)
-    c.poly([top, (46, 19), bot, (18, 19)], 'l')
-    c.poly([top, (32, 19), bot, (18, 19)], 'w')
-    c.poly([top, (46, 19), (32, 19)], 'w')
-    c.line(32, 19, 46, 19, 'd'); c.line(18, 19, 32, 19, 'l'); c.line(32, 2, 32, 36, 'l')
+    c.poly([(32, 0), (38, 7), (32, 15), (26, 7)], 'l')
+    c.poly([(32, 0), (32, 7), (32, 15), (26, 7)], 'w')
+    c.line(26, 7, 38, 7, 'd')
+    thrusters(c, (30, 34), 46)
     c.outline()
-    for x, y in ((8, 10), (56, 8), (52, 26), (12, 28)):
+    for x, y in ((20, 4), (44, 6), (41, 14)):
         c.px(x, y, 'w'); c.px(x - 1, y, 'l'); c.px(x + 1, y, 'l'); c.px(x, y - 1, 'l'); c.px(x, y + 1, 'l')
     return c
 
 
 def antiair():
+    """Intercettore: ali a freccia invertita con quattro lanciamissili, radar dorsale."""
     c = Canvas(T, T)
-    for x in (10, 19, 28):
-        barrel(c, x, 2, 26, 5)
-    sphere(c, 26, 30, 17, 11, 'l')
-    c.ellipse(26, 31, 9, 3, 'k')
-    # radar
-    c.line(42, 34, 50, 18, 'd', 3)
-    c.ellipse(52, 12, 10, 10, 'k')
-    sphere(c, 52, 12, 9, 9, 'l')
-    c.ellipse(52, 12, 5, 5, 'd'); c.ellipse(52, 12, 2, 2, 'w')
-    c.line(52, 12, 58, 4, 'k'); c.px(58, 4, 'w')
-    sandbags(c, 42)
+    pad(c)
+    c.poly([(26, 30), (6, 20), (4, 26), (24, 42)], 'l')
+    c.poly([(38, 30), (58, 20), (60, 26), (40, 42)], 'd')
+    c.line(6, 22, 24, 32, 'w')
+    # lanciamissili
+    for x in (8, 14, 50, 56):
+        c.rect(x - 1, 14, 3, 10, 'l'); c.px(x, 13, 'w'); c.line(x - 1, 23, x + 1, 23, 'd')
+    # fusoliera
+    c.poly([(32, 4), (37, 14), (37, 44), (27, 44), (27, 14)], 'l')
+    c.poly([(32, 4), (37, 14), (37, 44), (32, 44)], 'd', 'l')
+    c.ellipse(32, 17, 3, 5, 'k'); c.ellipse(31, 15.5, 1.2, 2.2, 'w')
+    # radar dorsale
+    c.ellipse(32, 32, 5, 5, 'k'); c.ellipse(32, 32, 4, 4, 'l'); c.ellipse(32, 32, 1.5, 1.5, 'w')
+    thrusters(c, (29, 35), 44)
     c.outline()
     return c
 
 
 def slow():
+    """Nave stasi: disco con orbe centrale e anello runico che rallenta i demoni."""
     c = Canvas(T, T)
-    # campo di stasi
-    for r, t in ((28, 'l'), (22, 'w'), (16, 'l')):
-        for a in range(0, 360, 4):
-            if (a // 4) % 3 == 0:
+    pad(c, 54)
+    for r, t in ((29, 'l'), (25, 'w')):
+        for a in range(0, 360, 3):
+            if (a // 3) % 4 == 0:
                 continue
-            c.px(32 + math.cos(math.radians(a)) * r, 54 + math.sin(math.radians(a)) * r * 0.22, t)
-    # obelisco
-    ob = [(22, 54), (42, 54), (38, 10), (32, 2), (26, 10)]
-    c.poly(ob, 'l')
-    c.poly([(32, 2), (38, 10), (42, 54), (32, 54)], 'd')
-    c.poly([(32, 2), (38, 10), (42, 54), (32, 54)], 'd', 'k')
-    c.poly([(26, 10), (32, 2), (32, 54), (22, 54)], 'l')
-    c.line(26, 10, 22, 54, 'w')
-    # rune incise
-    for y, kind in ((16, 0), (26, 1), (36, 2), (46, 0)):
-        if kind == 0:
-            c.path([(28, y), (31, y + 4), (34, y)], 'w')
-        elif kind == 1:
-            c.line(31, y - 1, 31, y + 5, 'w'); c.line(28, y + 2, 34, y + 2, 'w')
-        else:
-            c.path([(28, y + 4), (31, y), (34, y + 4)], 'w')
-    c.rect(18, 52, 28, 6, 'd'); c.line(18, 52, 45, 52, 'l')
+            c.px(32 + math.cos(math.radians(a)) * r, 28 + math.sin(math.radians(a)) * r * 0.55, t)
+    sphere(c, 32, 28, 20, 11, 'l')
+    c.ellipse(32, 30, 20, 5, 'd')
+    c.ellipse(32, 30, 20, 5, 'd', 'k')
+    for i in range(8):
+        a = math.radians(i * 45)
+        c.px(32 + math.cos(a) * 16, 29 + math.sin(a) * 8, 'w')
+    sphere(c, 32, 24, 7, 6, 'w')
+    c.ellipse(32, 24, 3, 3, 'k'); c.px(32, 24, 'w')
+    # rune sull'orlo
+    for x in (16, 24, 40, 48):
+        c.line(x, 33, x + 2, 35, 'w')
     c.outline()
-    c.ellipse(32, 3, 2.5, 2.5, 'w')
-    for d in ((-4, 0), (4, 0), (0, -4)):
-        c.px(32 + d[0], 3 + d[1], 'l')
     return c
 
 
@@ -264,54 +292,50 @@ def mine():
     return c
 
 
-# --- Base: cittadella 128x128 ----------------------------------------------------------------
+# --- Base: stazione madre 128x128 ---------------------------------------------------------
 def base():
     c = Canvas(128, 128)
-    # cristallo nucleo
-    c.poly([(64, 4), (80, 26), (64, 46), (48, 26)], 'l')
-    c.poly([(64, 4), (64, 26), (64, 46), (48, 26)], 'w')
-    c.poly([(64, 4), (80, 26), (64, 26)], 'w')
-    c.line(48, 26, 80, 26, 'd'); c.line(64, 5, 64, 45, 'l')
-    # torre centrale
-    box(c, 44, 40, 40, 50, 'l')
-    c.rect(44, 40, 40, 3, 'w')
-    for y in (50, 64):
-        for x in (50, 70):
-            c.rect(x, y, 8, 8, 'k'); c.rect(x + 1, y + 1, 6, 6, 'w'); c.line(x + 1, y + 4, x + 6, y + 4, 'l')
-    # mura merlate
-    box(c, 6, 60, 116, 44, 'l')
-    for x in range(6, 122, 12):
-        c.rect(x, 54, 7, 8, 'l'); c.rect(x, 54, 7, 2, 'w')
-    box(c, 44, 40, 40, 50, 'l')   # la torre davanti alle mura
-    c.rect(44, 40, 40, 3, 'w')
-    for y in (50, 64):
-        for x in (50, 70):
-            c.rect(x, y, 8, 8, 'k'); c.rect(x + 1, y + 1, 6, 6, 'w'); c.line(x + 1, y + 4, x + 6, y + 4, 'l')
-    # mattoni
-    for y in range(66, 102, 6):
-        c.line(7, y, 43, y, 'd'); c.line(85, y, 121, y, 'd')
-        off = 0 if (y // 6) % 2 == 0 else 6
-        for x in range(7 + off, 43, 12):
-            c.line(x, y - 5, x, y - 1, 'd')
-        for x in range(85 + off, 121, 12):
-            c.line(x, y - 5, x, y - 1, 'd')
-    # feritoie
-    for x in (18, 104):
-        c.rect(x, 72, 6, 10, 'k'); c.rect(x + 2, 74, 2, 6, 'd')
-    # portone
-    c.poly([(50, 104), (50, 88), (64, 80), (78, 88), (78, 104)], 'k')
-    for x in range(53, 77, 4):
-        c.line(x, 88, x, 103, 'd')
-    # basamento
-    c.rect(2, 104, 124, 12, 'd'); c.line(2, 104, 125, 104, 'l')
-    rivets(c, [(10, 110), (40, 110), (88, 110), (118, 110)])
-    # stendardi
-    for px_, d in ((24, 1), (104, -1)):
-        c.line(px_, 56, px_, 24, 'd', 2)
-        c.poly([(px_ + d, 25), (px_ + d * 16, 30), (px_ + d, 36)], 'l')
-        c.poly([(px_ + d, 25), (px_ + d * 16, 30), (px_ + d, 28)], 'w')
+    # pannelli solari sui bracci
+    for x0, d in ((4, 1), (100, -1)):
+        c.rect(x0, 40, 24, 40, 'k')
+        for gx in range(x0 + 1, x0 + 23, 6):
+            for gy in range(41, 79, 6):
+                c.rect(gx, gy, 5, 5, 'd')
+                c.px(gx, gy, 'l')
+        c.line(x0, 40, x0 + 23, 40, 'l')
+    c.rect(28, 58, 72, 6, 'd'); c.line(28, 58, 99, 58, 'l')
+    # anello abitativo
+    for a in range(360):
+        for r in range(34, 41):
+            t = 'l' if r < 37 else 'd'
+            if r == 34:
+                t = 'w'
+            c.px(64 + math.cos(math.radians(a)) * r, 62 + math.sin(math.radians(a)) * r * 0.62, t)
+    for a in range(0, 360, 30):
+        c.rect(64 + math.cos(math.radians(a)) * 37 - 1, 62 + math.sin(math.radians(a)) * 23 - 1, 3, 2, 'k')
+    # moduli sui raggi
+    for a in (0, 90, 180, 270):
+        x = 64 + math.cos(math.radians(a)) * 22; y = 62 + math.sin(math.radians(a)) * 14
+        c.line(64, 62, x, y, 'd', 3)
+    # mozzo centrale
+    sphere(c, 64, 62, 18, 14, 'l')
+    c.ellipse(64, 66, 18, 5, 'd', 'l')
+    for a in range(0, 360, 45):
+        c.px(64 + math.cos(math.radians(a)) * 12, 63 + math.sin(math.radians(a)) * 8, 'w')
+    # guglia d'attracco con nucleo di cristallo
+    cyl_v(c, 60, 18, 8, 34, 'l')
+    for y in (26, 34, 42):
+        c.rect(58, y, 12, 2, 'd')
+    c.poly([(64, 0), (74, 12), (64, 24), (54, 12)], 'l')
+    c.poly([(64, 0), (64, 12), (64, 24), (54, 12)], 'w')
+    c.line(54, 12, 74, 12, 'd')
+    # attracco inferiore
+    box(c, 54, 84, 20, 22, 'l')
+    c.rect(58, 100, 12, 6, 'k')
+    for x in (58, 62, 66):
+        c.px(x + 1, 103, 'w')
     c.outline()
-    for x, y in ((40, 10), (90, 6), (96, 20), (34, 22)):
+    for x, y in ((40, 10), (90, 6), (96, 20), (30, 24), (110, 100), (16, 104)):
         c.px(x, y, 'w'); c.px(x - 1, y, 'l'); c.px(x + 1, y, 'l'); c.px(x, y - 1, 'l'); c.px(x, y + 1, 'l')
     return c
 
@@ -360,12 +384,12 @@ def lock():
 if __name__ == '__main__':
     os.chdir(os.path.join(os.path.dirname(__file__), '..'))
     items = [
-        ("tower_machinegun", "Mitragliera", machinegun), ("tower_cannon", "Cannone", cannon),
-        ("tower_laser", "Laser", laser), ("tower_antiair", "Antiaereo", antiair),
-        ("tower_slow", "Rallentatore", slow), ("building_generator", "Generatore", generator),
-        ("building_pylon", "Traliccio", pylon), ("building_factory", "Fabbrica di munizioni", factory),
-        ("building_depot", "Deposito", depot), ("building_mine", "Miniera", mine),
-        ("structure_base", "Base: cittadella con nucleo di cristallo", base), ("icon_lock", "Settore bloccato", lock),
+        ("tower_machinegun", "Caccia", machinegun), ("tower_cannon", "Cannoniera", cannon),
+        ("tower_laser", "Fregata laser", laser), ("tower_antiair", "Intercettore", antiair),
+        ("tower_slow", "Nave stasi", slow), ("building_generator", "Reattore", generator),
+        ("building_pylon", "Ripetitore", pylon), ("building_factory", "Fonderia", factory),
+        ("building_depot", "Hangar munizioni", depot), ("building_mine", "Trivella", mine),
+        ("structure_base", "Stazione madre", base), ("icon_lock", "Asteroide bloccato", lock),
     ]
     for name, title, fn in items:
         write('assets/pixelart/%s.txt' % name, title + ' (generato da tools/make_structures.py)', fn(), None, scale=1)
